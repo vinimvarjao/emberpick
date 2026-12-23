@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.emberpick.launcher"
-    android:versionCode="2" android:versionName="0.1.1">
+    android:versionCode="3" android:versionName="0.2.0">
 
   <!-- Optional: last-used times for app sorting, when granted. -->
   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
@@ -26,6 +26,10 @@
   <!-- Self-update fallback: hands the APK to the system installer when `pm install`
        through the local tunnel is not available. -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+
+  <!-- The Bluetooth page: list paired devices, connect a speaker or headphones. -->
+  <uses-permission android:name="android.permission.BLUETOOTH"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
 
   <uses-feature android:name="android.software.leanback" android:required="false"/>
   <uses-feature android:name="android.software.live_tv" android:required="false"/>

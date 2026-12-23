@@ -17,7 +17,7 @@ undoable. English · [Português (Brasil)](README.pt-BR.md)
 | **Cost / licence** | Free, [GPL-3.0-or-later](LICENSE), no account, no analytics |
 | **Works on** | Fire TV Sticks and Fire TV Edition TVs (Android 5.1 / Fire OS 5 and later; see [Device testing](#device-testing)) |
 | **Needs root?** | No. Setup uses ADB, from the TV itself or from a computer |
-| **Recommendations** | Rate titles, get picks with a reason ("Because you loved …"); a *Together* profile blends two people |
+| **Recommendations** | Rate titles, get picks with a reason ("Because you loved …"); a *Together* profile blends everyone's taste |
 | **Where to watch** | Shows which of **your installed apps** has a title, and what else carries it |
 | **Languages** | English, Português (Brasil), Français, Deutsch, Español, 繁體中文 |
 | **Install** | Sideload `emberpick.apk` from the [latest release](https://github.com/vinimvarjao/emberpick/releases/latest) |
@@ -39,7 +39,7 @@ undoable. English · [Português (Brasil)](README.pt-BR.md)
 - **Checks the TV's health:** animation speed, ad-tracking settings, the screensaver, which
   Amazon telemetry packages are running, free memory and storage.
 
-<img src="screenshots/home.jpg" alt="Emberpick home screen on a Fire TV Stick: the user's apps in one row, then a Recommended for you row, a Watch later row and a To rewatch row, with Search, Explore and Fire TV buttons at the top. No ads." width="800">
+<img src="screenshots/home.jpg" alt="Emberpick home screen on a Fire TV Stick: the user's apps in one row, then a Recommended for you row, a Watch later row and a To rewatch row, with Search, Explore and settings buttons at the top. No ads." width="800">
 
 Emberpick on a Fire TV Stick (Portuguese interface; it follows the TV's language).
 
@@ -47,9 +47,9 @@ Emberpick on a Fire TV Stick (Portuguese interface; it follows the TV's language
 
 Discover is built into the launcher; it needs no other app and no account.
 
-1. **Pick who is watching.** There are two fixed profiles and a third, *Together*, for
-   watching as a couple: it blends both tastes and avoids anything either person rated
-   *Not for me*. The profile names live in `res/values/strings.xml` (`dc_name_*`).
+1. **Pick who is watching.** Up to six profiles, each with a name and an icon; add, edit or
+   remove them from the profile button at the top. With two or more there is also *Together*,
+   which blends their tastes and avoids anything any of them rated *Not for me*.
 2. **Rate titles.** *Loved it*, *Liked it*, *Not for me*, or *Watch later*. Ratings, lists and
    searches stay on the TV.
 3. **Get picks.** The *For You* ranking weighs what a profile loved and liked, skips what it
@@ -70,12 +70,14 @@ takes over if you give it a key. TMDB is optional: save a free key in
 
 ## What else is in it?
 
-- **Three designs.** **Classic** keeps your inputs and apps in rows under their headings.
-  **Dock** puts the first of your TV apps on a band at the bottom of the first screen, in four
-  sizes, with the rest one press down. **Compact** is smaller and flat: more on each screen,
-  with no zoom or animation. Settings → Home screen → Design.
-- **Backgrounds.** Eight colours, eight built-in landscapes (four drawn, four photos),
-  [your own photo](#your-own-background-photo), or Bing's image of the day.
+- **My screen** (Customize → My screen), with four layouts that preview as you move over
+  them: **Shelf** (apps first), **Cinema** (a suggestion large at the top), **Window** (a
+  large clock and your background, apps below) and **Calm** (a few very large tiles). Size,
+  accent colour, background and which rows appear are set there too. Each profile keeps its
+  own.
+- **Backgrounds.** Emberpick's own dark ground or seven colours, eight built-in landscapes
+  (four drawn, four photos), [your own photo](#your-own-background-photo), or Bing's image of
+  the day.
 - **HDMI and Composite inputs as tiles**, so switching source is one press from home.
 - **A Live TV tile** on TVs with a built-in tuner, while Amazon's Live TV app is switched
   on. It opens Live TV on the last channel you watched. **Live TV first** (Settings → Home
@@ -85,10 +87,13 @@ takes over if you give it a key. TMDB is optional: save a free key in
   or **Move**. **Hide** anything you do not want to see from the same menu.
 - **Rename an input** from the same menu, so HDMI 1 can read PlayStation. The tile keeps
   its place and its icon.
-- **Optional extras** on the Settings → Home screen page, all off until you switch them on: a
-  greeting and the date at the top, non-TV apps as wide tiles, all apps in one row instead
-  of TV apps and the rest apart, and Fire TV's own icons for Amazon Home, Settings and TV
-  Health.
+- **More apps.** A new install starts with some Amazon system apps and stores hidden. The
+  *More apps* tile opens any hidden app without bringing it back.
+- **Optional extras** on the Settings → Home screen page: the date beside the clock, non-TV
+  apps as wide tiles, all apps in one row instead of TV apps and the rest apart, and Fire
+  TV's own icons for Amazon Home, Settings and TV Health.
+- **A quick Bluetooth page** (the Bluetooth button at the top): connect or disconnect a
+  paired speaker or headphones with one press.
 - **Fire TV's own settings screens** (Settings → Fire TV settings): Network, Controllers &
   Bluetooth, Applications, My Fire TV, Display mirroring, Equipment control, Help and the
   rest, each opened straight from Emberpick where the TV allows it.
@@ -169,8 +174,8 @@ app came to the front: it cannot read what is on screen and does not receive key
    options is not there, open My Fire TV → About and press Select on the device name seven
    times.
 2. Open **Emberpick** from Amazon's app row. The first-run setup walks you through the
-   rest, then lets you choose the design and the background with your own home screen
-   beside the choices. Later, the same steps are under **Settings** → **Setup**, and
+   rest, then lets you choose the background with your own home screen beside the
+   choices. Later, the same steps are under **Settings** → **Setup**, and
    **Run setup again** in Settings opens the guide from the start.
 3. Select **Set it up** (or **On-device tunnel (advanced)** in Setup) and accept Android's
    VPN prompt. In both prompts, press Down to reach OK.
@@ -278,8 +283,8 @@ the TV is for someone who just wants to watch it, such as a parent or grandparen
   Amazon Fire TV remote has a Menu button; a TV's own remote may not send it.
 - **Menu and holding Select no longer hide tiles,** so nothing disappears by accident.
   Hide what you want before you switch it on, or open Settings to change it later.
-- **The design you chose stays.** With Dock, the bar at the top keeps its clock and date
-  and loses its buttons.
+- **The layout you chose stays.** The bar at the top keeps its clock and date and loses its
+  buttons, and there is no *More apps* tile.
 - **No update pop-ups.** Emberpick does not check for updates by itself; use *Check for
   updates* in Settings when you visit.
 - **When turned on during setup, it switches off Debloat's safe list** (what the *Switch off

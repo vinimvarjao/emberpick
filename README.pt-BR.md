@@ -19,7 +19,7 @@ pode ser desfeito. [English](README.md) · Português (Brasil)
 | **Custo / licença** | Gratuito, [GPL-3.0-or-later](LICENSE), sem conta, sem análise de uso |
 | **Funciona em** | Fire TV Sticks e TVs Fire TV Edition (Android 5.1 / Fire OS 5 ou superior; veja [Testes em aparelhos](#testes-em-aparelhos)) |
 | **Precisa de root?** | Não. A configuração usa o ADB, pela própria TV ou por um computador |
-| **Recomendações** | Avalie títulos e receba sugestões com o motivo ("Porque você amou …"); o perfil *Juntos* combina duas pessoas |
+| **Recomendações** | Avalie títulos e receba sugestões com o motivo ("Porque você amou …"); o perfil *Juntos* combina o gosto de todos |
 | **Onde assistir** | Mostra quais **dos seus apps instalados** têm o título, e onde mais ele está |
 | **Idiomas** | Português (Brasil), English, Français, Deutsch, Español, 繁體中文 |
 | **Instalação** | Instale `emberpick.apk` da [última versão](https://github.com/vinimvarjao/emberpick/releases/latest) |
@@ -43,9 +43,9 @@ pode ser desfeito. [English](README.md) · Português (Brasil)
 
 O Descobrir (Discover) já vem no launcher; não precisa de outro app nem de conta.
 
-1. **Escolha quem está assistindo.** São dois perfis fixos e um terceiro, *Juntos*, para ver
-   em casal: combina os dois gostos e evita o que qualquer um marcou como *Não curto*.
-   Os nomes dos perfis ficam em `res/values/strings.xml` (`dc_name_*`).
+1. **Escolha quem está assistindo.** Até seis perfis, cada um com nome e ícone; crie, edite ou
+   apague pelo botão do perfil, no topo. Com dois ou mais existe também o *Juntos*, que
+   combina os gostos e evita o que qualquer um marcou como *Não curto*.
 2. **Avalie títulos** ou marque para *Ver depois*. Avaliações, listas e buscas ficam na TV.
 3. **Receba sugestões.** O ranking de sugestões (*Para* + o perfil) pesa o que o perfil amou e gostou, ignora o que
    já foi avaliado, inclui alguns títulos *fora do seu caminho habitual* e muda com os dias.
@@ -63,10 +63,16 @@ o *onde assistir*. O [SECURITY.md](SECURITY.md) lista o que cada serviço vê.
 
 ## O que mais tem?
 
-- **Três designs:** Clássico, Dock (os primeiros apps de TV numa faixa na base) e Compacto
-  (menor e plano, sem zoom nem animação).
-- **Planos de fundo:** oito cores, oito paisagens, [a sua foto](README.md#your-own-background-photo)
-  ou a imagem do dia do Bing.
+- **Minha tela** (Personalizar → Minha tela): quatro jeitos, com prévia ao passar por eles:
+  **Estante** (apps primeiro), **Cinema** (uma sugestão grande no alto), **Janela** (relógio
+  grande e o fundo à mostra, apps embaixo) e **Calma** (poucos blocos enormes). Tamanho, cor
+  de destaque, fundo e quais fileiras aparecem também ficam ali. Cada perfil guarda o seu.
+- **Planos de fundo:** o escuro do Emberpick ou sete cores, oito paisagens,
+  [a sua foto](README.md#your-own-background-photo) ou a imagem do dia do Bing.
+- **Mais apps:** uma instalação nova já começa com alguns apps de sistema e lojas da Amazon
+  ocultos; o bloco *Mais apps* abre qualquer um sem precisar trazê-lo de volta.
+- **Bluetooth rápido** (botão Bluetooth no topo): um aperto conecta ou desconecta um fone ou
+  caixa de som já pareado.
 - **Entradas HDMI e Composite como blocos**, tile de TV ao vivo, apps na ordem de uso,
   fixar, ocultar e renomear entradas.
 - **Backup das configurações** em `/sdcard/Emberpick/settings-backup.json`, que volta depois
