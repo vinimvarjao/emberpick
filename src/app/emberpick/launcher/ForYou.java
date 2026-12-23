@@ -83,7 +83,7 @@ final class ForYou {
         this.profile = profile;
         this.kind = kind;
         this.genre = genre;
-        people = profile.equals(Taste.BOTH) ? new String[] {Taste.VINI, Taste.LENA} : new String[] {profile};
+        people = Taste.members(c, profile);
         models = new TasteModel[people.length];
         for (int i = 0; i < people.length; i++) models[i] = new TasteModel();
     }
@@ -315,7 +315,8 @@ final class ForYou {
     }
 
     private boolean shared(Taste.Vote v) {
-        return Taste.vote(c, people[0], v.id) == Taste.vote(c, people[1], v.id);
+        for (String p : people) if (Taste.vote(c, p, v.id) != Taste.vote(c, people[0], v.id)) return false;
+        return true;
     }
 
     private String part(Cand x, int p) {

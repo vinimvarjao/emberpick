@@ -38,13 +38,17 @@ public final class MakeAvatars {
         ImageIO.write(vini(), "png", new File(out, "ic_av_vini.png"));
         ImageIO.write(lena(), "png", new File(out, "ic_av_lena.png"));
         ImageIO.write(both(), "png", new File(out, "ic_av_both.png"));
+        String[] more = { "fox", "panda", "frog", "bear", "bunny", "penguin" };
+        for (int i = 0; i < more.length; i++) {
+            ImageIO.write(animal(i), "png", new File(out, "ic_av_" + more[i] + ".png"));
+        }
         ImageIO.write(glyph(0), "png", new File(out, "ic_rate_love.png"));
         ImageIO.write(glyph(1), "png", new File(out, "ic_rate_like.png"));
         ImageIO.write(glyph(2), "png", new File(out, "ic_rate_no.png"));
         ImageIO.write(glyph(3), "png", new File(out, "ic_rate_clear.png"));
         ImageIO.write(glyph(4), "png", new File(out, "ic_rate_later.png"));
         ImageIO.write(glyph(5), "png", new File(out, "ic_rate_seen.png"));
-        System.out.println("wrote the three avatars and the six rating glyphs to " + out);
+        System.out.println("wrote the avatars and the six rating glyphs to " + out);
     }
 
     private static Graphics2D g(BufferedImage img) {
@@ -199,6 +203,91 @@ public final class MakeAvatars {
         g.fill(new Ellipse2D.Float(bx - 20, by - 20, 40, 40));
         g.setColor(bowDark);
         g.draw(new Ellipse2D.Float(bx - 20, by - 20, 40, 40));
+        g.dispose();
+        return img;
+    }
+
+    // ------------------------------------------------------------------ the others
+
+    private static void oval(Graphics2D g, int rgb, float cx, float cy, float w, float h) {
+        g.setColor(new Color(rgb));
+        g.fill(new Ellipse2D.Float(cx - w / 2, cy - h / 2, w, h));
+    }
+
+    /** 0 fox, 1 panda, 2 frog, 3 bear, 4 bunny, 5 penguin: a face on a plate. */
+    private static BufferedImage animal(int kind) {
+        BufferedImage img = new BufferedImage(S, S, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = g(img);
+        int[][] plates = { {0xFFF0D9, 0xFFD59A}, {0xDFF3DC, 0xAEDCA8}, {0xFFF6CF, 0xF6DC7A},
+                {0xE3F1FA, 0xB4D6EE}, {0xF1E4FF, 0xD3B6F5}, {0xD9F6F4, 0x9FE0DA} };
+        g.setClip(plate(g, new Color(plates[kind][0]), new Color(plates[kind][1])));
+        float eyeY = 276, eyeDx = 68, noseY = 342;
+        int eye = 0x1B1F2B;
+        if (kind == 0) {
+            g.setColor(new Color(0xF0803C));
+            g.fill(tri(96, 290, 118, 84, 240, 190));
+            g.fill(tri(416, 290, 394, 84, 272, 190));
+            oval(g, 0xF0803C, 256, 290, 320, 260);
+            oval(g, 0xFFFFFF, 190, 350, 150, 110);
+            oval(g, 0xFFFFFF, 322, 350, 150, 110);
+            oval(g, 0xFFFFFF, 256, 372, 130, 100);
+        } else if (kind == 1) {
+            oval(g, 0x23262F, 138, 164, 112, 112);
+            oval(g, 0x23262F, 374, 164, 112, 112);
+            oval(g, 0xFFFFFF, 256, 292, 330, 290);
+            oval(g, 0x23262F, 186, 276, 92, 108);
+            oval(g, 0x23262F, 326, 276, 92, 108);
+            oval(g, 0xFFFFFF, 188, 274, 46, 46);
+            oval(g, 0xFFFFFF, 324, 274, 46, 46);
+        } else if (kind == 2) {
+            oval(g, 0x63B84F, 168, 186, 138, 138);
+            oval(g, 0x63B84F, 344, 186, 138, 138);
+            oval(g, 0x63B84F, 256, 310, 350, 250);
+            oval(g, 0xFFFFFF, 168, 184, 92, 92);
+            oval(g, 0xFFFFFF, 344, 184, 92, 92);
+            eyeY = 188; eyeDx = 88;
+        } else if (kind == 3) {
+            oval(g, 0xA8724A, 142, 168, 116, 116);
+            oval(g, 0xA8724A, 370, 168, 116, 116);
+            oval(g, 0xE0B08A, 142, 168, 58, 58);
+            oval(g, 0xE0B08A, 370, 168, 58, 58);
+            oval(g, 0xA8724A, 256, 292, 320, 290);
+            oval(g, 0xEBCBA8, 256, 358, 152, 116);
+        } else if (kind == 4) {
+            oval(g, 0xFFFFFF, 194, 150, 84, 220);
+            oval(g, 0xFFFFFF, 318, 150, 84, 220);
+            oval(g, 0xF7B8C6, 194, 146, 38, 160);
+            oval(g, 0xF7B8C6, 318, 146, 38, 160);
+            oval(g, 0xFFFFFF, 256, 320, 290, 250);
+            eyeY = 298;
+            noseY = 356;
+        } else {
+            oval(g, 0x2B3348, 256, 286, 330, 340);
+            oval(g, 0xFFFFFF, 198, 284, 146, 170);
+            oval(g, 0xFFFFFF, 314, 284, 146, 170);
+            oval(g, 0xFFFFFF, 256, 350, 220, 150);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            float cx = 256 + side * eyeDx;
+            oval(g, eye, cx, eyeY, 36, 40);
+            oval(g, 0xFFFFFF, cx - 5, eyeY - 7, 12, 12);
+        }
+        if (kind == 5) {
+            g.setColor(new Color(0xF5A623));
+            g.fill(tri(216, 320, 296, 320, 256, 372));
+        } else if (kind != 2) {
+            oval(g, kind == 4 ? 0xF28CA4 : eye, 256, noseY, 52, 34);
+        }
+        if (kind != 5) {
+            g.setColor(new Color(eye));
+            g.setStroke(new BasicStroke(8, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            if (kind == 2) {
+                g.draw(new Arc2D.Float(168, 280, 176, 110, 200, 140, Arc2D.OPEN));
+            } else {
+                g.draw(new Arc2D.Float(222, noseY + 16, 34, 26, 200, 140, Arc2D.OPEN));
+                g.draw(new Arc2D.Float(256, noseY + 16, 34, 26, 200, 140, Arc2D.OPEN));
+            }
+        }
         g.dispose();
         return img;
     }

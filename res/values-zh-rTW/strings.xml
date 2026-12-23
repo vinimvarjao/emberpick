@@ -43,17 +43,12 @@
   <string name="home_sec_nontv">非電視應用程式</string>
   <string name="home_sec_tv">電視應用程式</string>
   <string name="home_connected">已連線</string>
-  <string name="home_greet_morning">早安</string>
-  <string name="home_greet_afternoon">午安</string>
-  <string name="home_greet_evening">晚安</string>
 
   <!-- Language: the names of the languages themselves are in Lang.java, in their own language. -->
   <string name="lang_tv">電視語言</string>
   <!-- Home screen options -->
-  <string name="opt_greeting">問候語</string>
-  <string name="opt_greeting_help">左上角顯示「早安」、「午安」或「晚安」。顯示頂部列時，會顯示在時鐘下方。</string>
   <string name="opt_date">日期</string>
-  <string name="opt_date_help">位於問候語下方，或於啟用捷徑列時顯示在時鐘旁。兩種格式皆依循電視語言。</string>
+  <string name="opt_date_help">顯示於頂端時鐘旁。兩種格式皆依循電視語言。</string>
   <string name="set_firetv_help">從此處開啟的 Amazon 設定畫面，例如網路、藍牙與應用程式、完整的設定選單，以及首頁螢幕的設定捷徑。</string>
   <string name="opt_date_long">星期與月份</string>
   <string name="opt_date_short">數字</string>
@@ -61,12 +56,6 @@
   <string name="opt_wide_help">如同 Fire TV 原始首頁：每個應用程式圖示均位於橫幅大小的圖塊上，呈現如電視應用程式般的格線排列。</string>
   <string name="opt_fire">Fire TV 系統圖示</string>
   <string name="opt_fire_help">「Amazon 首頁」、「設定」與「電視狀態」將採用從此電視讀取的 Fire OS 首頁與設定圖示。若缺少圖示，則保留原本預設圖示。</string>
-  <string name="opt_design">外觀設計</string>
-  <string name="opt_design_help">經典模式：各區塊排列於各自標題下方。快捷列（Dock）：排序最前方的電視應用程式排列於首頁底部的快捷列上，並帶有所選應用程式顏色的光暈，其餘內容依「列順序」設定排列於下方的單一格線中，頂部列則顯示時鐘與設定。</string>
-  <string name="opt_design_classic">經典</string>
-  <string name="opt_design_dock">快捷列</string>
-  <string name="opt_dock_size">快捷列大小</string>
-  <string name="opt_dock_size_help">快捷列中圖塊的大小。尺寸越大，可容納的圖塊數量越少。</string>
   <string name="opt_dock_s">小</string>
   <string name="opt_dock_m">中</string>
   <string name="opt_dock_l">大</string>
@@ -80,7 +69,7 @@
   <string name="set_lang">語言</string>
   <string name="set_lang_help">Emberpick 介面的顯示語言。「電視語言」將依循電視的系統設定。</string>
   <string name="set_simple">簡易模式</string>
-  <string name="set_simple_note">適合為他人設定的電視：「設定」與「電視狀態」圖塊將會隱藏（在首頁螢幕連按五次 MENU 鍵可開啟設定），MENU 鍵與長按不再隱藏圖塊，且不顯示更新彈出視窗；可在下方手動檢查更新。此模式不會變更精簡系統的設定。</string>
+  <string name="set_simple_note">適合幫別人設定的電視：隱藏設定與電視健康度、鎖定圖塊、關閉更新通知。要回到設定，按 MENU 五次。</string>
   <string name="set_system">系統</string>
   <string name="set_setup">設定導引</string>
   <string name="set_setup_done">已完成</string>
@@ -88,7 +77,7 @@
   <string name="set_setup_todo">未完成</string>
   <string name="set_setup_help">此啟動器所需的需求，以及啟用方式。</string>
   <string name="set_rerun">重新執行初始設定</string>
-  <string name="set_rerun_help">從頭再次開啟初次設定精靈：語言、Home 按鈕、系統精簡、簡易模式、設計風格與背景桌布。在該處做出選擇前不會變更任何設定。</string>
+  <string name="set_rerun_help">重新進行初次設定。在您選擇前不會有任何變更。</string>
   <string name="set_health">電視狀態</string>
   <string name="set_health_value">檢查</string>
   <string name="set_health_help">此電視的運作速度、隱私設定及 Amazon 廣告套件，並提供標示項目的修復方式。</string>
@@ -102,7 +91,7 @@
   <string name="set_close">關閉</string>
   <string name="set_back">返回</string>
   <string name="set_hidden">已隱藏圖塊</string>
-  <string name="set_hidden_note">在圖塊上按 MENU 鍵（或按住「選取」鍵）可開啟選單：釘選至該列最前、移動或隱藏。簡易模式下不可用。隱藏僅會影響此啟動器的顯示方式，不會停用或解除安裝任何內容，應用程式在其他地方依然正常運作。</string>
+  <string name="set_hidden_note">在圖塊上按住選取鍵，可釘選、移動或隱藏。隱藏不會刪除任何東西。</string>
   <string name="set_sort">應用程式排序方式</string>
   <string name="set_sort_az">A – Z</string>
   <string name="set_sort_last">最近使用</string>
@@ -114,7 +103,7 @@
   <string name="set_off">關閉</string>
   <string name="set_tvfirst">實況電視優先</string>
   <string name="set_show_section">顯示「%1$s」</string>
-  <string name="set_sections_help">即使關閉「%1$s」，「設定」與「電視狀態」仍隨時可用。簡易模式會將其隱藏；在首頁螢幕連按五次 MENU 鍵即可返回此處。</string>
+  <string name="set_sections_help">即使關閉「%1$s」，仍可進入設定。簡易模式下請按 MENU 五次。</string>
   <string name="set_apps">應用程式</string>
   <string name="set_reload">立即重新載入應用程式</string>
   <string name="set_reload_help">重新讀取已安裝的應用程式與電視的輸入訊號源。</string>
@@ -136,12 +125,12 @@
   <string name="setup_sub">此啟動器所需的需求，以及啟用方式</string>
   <string name="setup_status">狀態</string>
   <string name="setup_svc">首頁按鈕重新導向</string>
-  <string name="setup_svc_help">Fire OS 未在「設定」>「無障礙功能」中列出 Emberpick，因此必須透過電視的偵錯連線來開啟重新導向：您可以在此電視上執行下方的「自動完成設定」，或在電腦上使用「電腦專用指令」。\n\n即使沒有此功能，Emberpick 仍可作為普通應用程式手動開啟；只有首頁按鈕需要此設定。\n\n若首頁按鈕日後恢復為 Amazon 首頁（例如系統更新後），請再次執行「自動完成設定」。</string>
+  <string name="setup_svc_help">讓首頁按鈕開啟 Emberpick。\n\n可用下方的「自動完成設定」或用電腦開啟。不開啟也能使用，只是要自己打開 Emberpick。\n\n如果首頁按鈕又回到 Amazon（例如更新後），請重新開啟。</string>
   <string name="setup_ovl">即時首頁螢幕</string>
   <string name="setup_use">應用程式排序</string>
   <string name="setup_adb">設定此電視</string>
   <string name="setup_configure">允許此應用程式設定電視</string>
-  <string name="setup_configure_help">這將啟用首頁按鈕重新導向。如果您願意，它還允許應用程式關閉 Amazon 的廣告與遙測套件，並關閉系統動畫。\n\nFire OS 在電視本機上執行其偵錯服務，因此經您許可，此應用程式可以連線至該服務並取得與電腦相同的存取權限。此連線絕不會離開電視。要求您核准金鑰的是「電視本身」而非此應用程式——請確認畫面顯示的指紋與此處相符，並勾選「一律允許」以免再次詢問。\n\n直接連線會被拒絕，這並非發生錯誤：較新的 Fire OS 版本會直接丟棄在電視本機發起的任何 ADB 連線。「裝置端通道」可從應用程式內部繞過此限制，無需電腦。如果您不想使用通道，「電腦專用指令」已完整列出可在電腦上執行的替代指令。</string>
+  <string name="setup_configure_help">開啟首頁按鈕功能，也可依您選擇關閉 Amazon 廣告。\n\n應用程式會連接電視本身的偵錯服務，資料不會離開電視。電視會請您核准，請勾選「一律允許」。\n\n較新的 Fire OS 請使用「裝置端通道」或「電腦專用指令」。</string>
   <string name="setup_open_mft">開啟「我的 Fire TV」（ADB 偵錯選項位於此處）</string>
   <string name="setup_link">ADB 連線</string>
   <string name="setup_fp">金鑰指紋</string>
@@ -153,11 +142,11 @@
   <string name="setup_needs_link">需要連線</string>
   <string name="setup_boot">重新開機後重新套用</string>
   <string name="setup_forget">清除金鑰</string>
-  <string name="setup_forget_help">在此刪除金鑰將停止此應用程式使用連線。電視將保留其複本，直到您在「我的 Fire TV」>「開發者選項」中選擇「撤銷 ADB 授權」。</string>
+  <string name="setup_forget_help">應用程式將停止使用此連線。若也要從電視移除，請在開發人員選項中選擇「撤銷 USB 偵錯授權」。</string>
   <string name="setup_delete">刪除</string>
   <string name="setup_none_stored">未儲存</string>
   <string name="setup_tunnel">裝置端通道（進階）</string>
-  <string name="setup_tunnel_help">Fire OS 會拒絕從電視本身發起的 ADB 連線，因此應用程式透過本機 VPN 提供類似外部位址的方式，像電腦一樣連線至自身的偵錯服務。它僅路由其私有子網路，完全保留在電視本機上，不建立任何網際網路連線。開啟時系統會顯示一次 VPN 提示，狀態列會出現金鑰圖示；初次連線時會要求您在電視上核准金鑰。\n\n通道僅在應用程式積極設定電視時啟動，並在完成後數秒內關閉（「就緒」代表已啟用但未啟動，「使用中」代表目前正在運作）。在啟動期間，此裝置上的應用程式可存取電視本機的 ADB——每個應用程式仍需您在螢幕上核准金鑰，因此「僅」核准您預期的提示。此功能需要保持「我的 Fire TV」中的「ADB 偵錯」開啟；設定完成後可將其關閉以確保最高安全性。隨時可還原，且 Amazon 未來更新可能會再次封鎖。</string>
+  <string name="setup_tunnel_help">僅用於連接電視本身偵錯服務的本機 VPN，不會連上網際網路，完成後自動關閉。\n\n開啟期間只核准您預期中的要求。完成後關閉「ADB 偵錯」最安全。</string>
   <string name="setup_active">使用中</string>
   <string name="setup_ready">就緒</string>
   <string name="setup_waiting">等候中</string>
@@ -166,12 +155,12 @@
   <string name="setup_last">上次結果</string>
   <string name="setup_home_button">首頁按鈕</string>
   <string name="setup_turn_off">關閉首頁按鈕</string>
-  <string name="setup_turn_off_help">關閉後，按首頁鍵會立即回到 Amazon 首頁，且「重新開機後重新套用」也會隨之暫停。若要重新開啟，請在「設定導引」中執行「自動完成設定」（ADB 偵錯必須保持開啟），或使用「電腦專用指令」。連按兩次以確認。</string>
+  <string name="setup_turn_off_help">首頁按鈕會立即回到 Amazon。要重新開啟，請用「自動完成設定」（需開啟 ADB 偵錯）或電腦。按兩次確認。</string>
   <string name="setup_needs_computer">需要電腦</string>
   <string name="setup_press_again">再按一次以關閉</string>
   <string name="setup_could_not">失敗，請重試</string>
-  <string name="setup_svc_help_fo6">Fire OS 6 不允許 Emberpick 重新導向 Home 按鈕，因此 Emberpick 改為監控按下 Home 鍵的動作並自行開啟。Fire OS 在按下 Home 後會暫緩啟動其他應用程式數秒。在擁有浮層權限的情況下，Emberpick 會立即顯示網格以覆蓋這段等待時間；若無此權限，則會先短暫看到 Amazon 首頁。\n\n此功能需要 READ_LOGS 權限，浮層則需要 SYSTEM_ALERT_WINDOW 權限，兩者均可透過「電腦指令」從電腦授予。若您曾關閉 Home 按鈕，選取此列即可重新開啟；無需使用電腦。</string>
-  <string name="setup_turn_off_help_fo6">關閉後，按首頁鍵會立即回到 Amazon 首頁。若要重新開啟，請選取設定導引頂部的「首頁按鈕重新導向」，無需電腦。連按兩次以確認。</string>
+  <string name="setup_svc_help_fo6">在 Fire OS 6 上，Emberpick 偵測到首頁按鈕後自行開啟。覆蓋顯示權限可遮住等待的幾秒。\n\n兩項權限都需用電腦授予（「電腦專用指令」）。若曾關閉首頁按鈕，選取此列即可重新開啟。</string>
+  <string name="setup_turn_off_help_fo6">首頁按鈕會立即回到 Amazon。要重新開啟，請選取設定導引的第一列。按兩次確認。</string>
   <string name="setup_on_fo6">開啟 (Fire OS 6)</string>
   <string name="setup_off_select">關閉 - 選取以開啟</string>
   <string name="setup_more">更多</string>
@@ -203,7 +192,7 @@
 
   <!-- First-run wizard -->
   <string name="onb_welcome_title">一個不打擾您的首頁螢幕。</string>
-  <string name="onb_welcome_body">沒有廣告橫幅、沒有自動播放的預告片、沒有贊助推薦內容——只有您的應用程式與輸入訊號源。若您願意，還能一鍵關閉 Amazon 的廣告與遙測數據收集。</string>
+  <string name="onb_welcome_body">只有您的應用程式，沒有廣告。也可以順便關閉 Amazon 的廣告。</string>
   <string name="onb_start">開始使用</string>
   <string name="onb_skip">略過設定</string>
   <string name="onb_step">第 %1$d 步，共 %2$d 步</string>
@@ -212,7 +201,7 @@
   <string name="onb_card_home">取代首頁螢幕</string>
   <string name="onb_card_home_desc">首頁按鈕將開啟此啟動器，而非 Amazon 首頁。</string>
   <string name="onb_card_clean">清理我的電視</string>
-  <string name="onb_card_clean_desc">將應用程式連線至電視本機服務，隨後即可一鍵關閉 Amazon 廣告與遙測數據。絕不解除安裝任何項目。</string>
+  <string name="onb_card_clean_desc">關閉 Amazon 的廣告與追蹤，不會解除安裝任何東西。</string>
   <string name="onb_card_clean_pill">進階</string>
   <string name="onb_card_simple_desc">適合單純看電視的使用者：隱藏設定、不顯示更新彈窗、關閉 Amazon 廣告與遙測。</string>
   <string name="onb_card_simple_pill">給長輩或親友使用</string>
@@ -227,18 +216,18 @@
   <string name="onb_dbg_on">ADB 偵錯已開啟</string>
   <string name="onb_dbg_off">ADB 偵錯已關閉</string>
   <string name="onb_home_title">啟用首頁螢幕</string>
-  <string name="onb_home_body">Fire OS 未在其無障礙功能選單中列出 Emberpick，因此應用程式會透過電視自身的偵錯服務自行開啟。無需電腦。</string>
+  <string name="onb_home_body">Emberpick 會自行開啟首頁按鈕功能，不需要電腦。</string>
   <string name="onb_home_step1">按「進行設定」。隨後會出現兩道提示；在每個提示中按向下鍵選取「確定」</string>
   <string name="onb_home_step2">同意 VPN 提示，隨後在電視金鑰提示中勾選「永遠允許」並確認</string>
-  <string name="onb_home_note">Android 的 VPN 提示會說明應用程式可能監控網路流量。Emberpick 的連線僅傳輸電視本身的偵錯服務，資料絕不離開電視。若想稍後再設定，請按「繼續」；Emberpick 仍可從 Amazon 應用程式列中開啟。</string>
+  <string name="onb_home_note">會出現 VPN 警告：連線不會離開電視。也可以稍後再做。</string>
   <string name="onb_open_mft">開啟「我的 Fire TV」</string>
   <string name="onb_set_up">進行設定</string>
   <string name="onb_adb_title">讓應用程式清理您的電視</string>
-  <string name="onb_adb_body">為了關閉 Amazon 的套件，應用程式需要透過 ADB 取得與電腦相同的權限——因此它會與電視本身的服務建立私人連線。無需電腦、無需帳號，任何資料絕不離開電視。</string>
+  <string name="onb_adb_body">為了關閉 Amazon 的附加功能，應用程式會連接電視本身。不需電腦或帳號。</string>
   <string name="onb_adb_step">按「進行設定」並同意兩道提示。在第二道提示中勾選「永遠允許」</string>
   <string name="onb_adb_step2">隨後若有需要，可關閉精簡系統的安全清單。絕不解除安裝任何項目</string>
   <string name="onb_clean_now">關閉安全清單中的項目</string>
-  <string name="onb_adb_note">Android 的 VPN 提示會顯示該應用程式可能會監控網路流量；Emberpick 僅傳輸電視本身的偵錯連線。它僅在清理電視時運作，隨後便會自動關閉。</string>
+  <string name="onb_adb_note">會出現 VPN 警告：連線不會離開電視，完成後自動關閉。</string>
   <string name="onb_simple_1">「設定」與「電視狀態」已被隱藏。連按五次 Menu 鍵可開啟設定。</string>
   <string name="onb_simple_2">按 Menu 鍵與按住「選取」鍵不再隱藏圖塊。</string>
   <string name="onb_simple_3">不顯示更新彈窗。請改由「設定」手動檢查更新。</string>
@@ -260,10 +249,6 @@
   <string name="onb_clean_no_link">未執行安全清單：需要先透過「進行設定」建立連線</string>
   <string name="onb_menu_done">✓ 完成——在首頁螢幕連按五次 Menu 鍵即可開啟設定。</string>
   <string name="onb_menu_try">現在試試看：連按五次 Menu 鍵（三條線按鈕）。</string>
-  <string name="onb_design_title">選擇設計風格</string>
-  <string name="onb_design_body">左側即為您的首頁螢幕。選取設計風格以進行預覽體驗。</string>
-  <string name="onb_design_classic">您的應用程式依橫列排列，每個橫列均有標題。</string>
-  <string name="onb_design_dock">最常用的電視應用程式置於底部底欄，其餘內容整齊排列於下方網格中。</string>
   <string name="onb_look_title">選擇背景桌布</string>
   <string name="onb_look_body">選取桌布即可在首頁螢幕上即時預覽。</string>
   <string name="onb_look_colors">純色與漸層</string>
@@ -276,9 +261,9 @@
   <string name="onb_done_clean_skip">電視清理 - 暫時略過</string>
   <string name="onb_done_simple">簡易模式 - 已啟用</string>
   <string name="onb_done_safe_not">精簡安全清單 - 尚未執行；可使用精簡系統中的按鈕</string>
-  <string name="onb_done_simple_body">如需開啟設定，請在首頁螢幕連按五次 Menu 鍵。所有功能都在那裡——隱藏的應用程式、電視狀態、精簡系統、更新及簡易模式本身。</string>
+  <string name="onb_done_simple_body">要開啟設定，在主畫面按 Menu 五次。</string>
   <string name="onb_done_body">您可隨時從首頁螢幕的「設定」圖塊中找到所有功能——隱藏的應用程式、排序、電視狀態及精簡系統。</string>
-  <string name="onb_done_body_bar">日後可在首頁右上角的「設定」按鈕中再次找到所有選項 —— 隱藏的應用程式、排序方式、電視健康度與系統精簡。</string>
+  <string name="onb_done_body_bar">要變更任何設定，請使用右上角的「自訂」。</string>
   <string name="onb_finish">完成</string>
   <string name="onb_chip_on">已開啟 - 按 Home 鍵試試看</string>
   <string name="onb_chip_switching">已連線 - 正在開啟…</string>
@@ -495,7 +480,6 @@
   <string name="photo_no_answer">無回應 - 請重試</string>
 
   <!-- Backgrounds: bg_<preset name in lower case> -->
-  <string name="bg_sky">天空藍</string>
   <string name="bg_midnight">午夜藍</string>
   <string name="bg_charcoal">炭灰</string>
   <string name="bg_dusk">黃昏紫</string>
@@ -760,11 +744,10 @@
   <string name="set_row_order_help">首頁螢幕上最先顯示哪一列，以及其餘列的排列順序。</string>
   <string name="ro_moving">移動中</string>
   <string name="ro_help_up">使用方向鍵「上」與「下」移動。按 OK 或「返回」放下。</string>
-  <string name="ro_help">按 OK 拾起此列，接著使用「上」與「下」進行移動。首頁螢幕會隨之即時變更。</string>
+  <string name="ro_help">按 OK 拾起此列，接著使用「上」與「下」進行移動。這是「More apps」內的順序。</string>
   <string name="ro_help_off">未顯示的列仍會保留其位置，以便日後重新開啟。</string>
   <string name="ro_top">從上到下</string>
   <string name="ro_reset">重設為預設值</string>
-  <string name="ro_reset_help">Fire TV 設定捷徑、輸入訊號與系統、非電視應用程式，接著是電視應用程式。</string>
   <string name="ro_reset_help_dock">輸入訊號與系統、Fire TV 設定捷徑、電視應用程式，接著是非電視應用程式。</string>
   <string name="ro_in_bar">位於頂部列</string>
   <string name="ro_hidden">已隱藏</string>
@@ -782,8 +765,8 @@
   <string name="tm_unpin_help">返回原本排序中的位置。</string>
   <string name="tm_move">移動</string>
   <string name="tm_move_help">使用「左」與「右」移動一格，使用「上」與「下」移動一行。按 OK 或「返回」放下。移動後該圖塊將被釘選，其前方及經過的圖塊亦會被釘選以保留位置。</string>
-  <string name="tm_move_help_dock">快捷列容納排序最前方的電視應用程式，因此將電視應用程式移至最前方會將其放入快捷列。</string>
-  <string name="tm_move_help_dock_all">快捷列容納排序最前方的應用程式，因此將應用程式移至最前方會將其放入快捷列。</string>
+  <string name="tm_move_help_dock">排序最前方的電視應用程式組成「Your apps」，因此將電視應用程式移至最前方即可放入其中。</string>
+  <string name="tm_move_help_dock_all">排序最前方的應用程式組成「Your apps」，因此將應用程式移至最前方即可放入其中。</string>
   <string name="tm_hide">隱藏</string>
   <string name="tm_hide_help">僅本啟動器停止顯示它；任何內容皆未被停用或解除安裝。已隱藏的圖塊會列在「設定」→「首頁螢幕」中。</string>
   <string name="tm_moving">正在移動 %1$s：使用「左」與「右」移動，按 OK 或「返回」放下。</string>
@@ -806,4 +789,56 @@
   <string name="tm_rename_presets">快速名稱</string>
   <string name="tm_preset_tvbox">電視盒</string>
   <string name="tm_preset_soundbar">聲霸</string>
+  <string name="bt_audio">音訊</string>
+  <string name="bt_audio_help">按下即可連線或中斷連線。電視一次只能使用一個音訊裝置。</string>
+  <string name="bt_other">其他已配對裝置</string>
+  <string name="bt_other_help">遙控器與遊戲控制器開機後會自動連線。</string>
+  <string name="bt_pair">配對新裝置</string>
+  <string name="bt_pair_help">開啟 Amazon 的控制器與藍牙畫面，也可在此移除裝置。</string>
+  <string name="bt_turn_on">開啟藍牙</string>
+  <string name="bt_connected">已連線</string>
+  <string name="bt_connecting">連線中…</string>
+  <string name="bt_failed">無法連線至 %1$s。裝置是否已開啟且在附近？</string>
+  <string name="bar_system">電視設定</string>
+  <string name="bar_app">自訂</string>
+  <string name="bt_tap_connect">按下即可連接</string>
+  <string name="dc_only_stremio">您的應用程式沒有此內容。Stremio 會搜尋來源。</string>
+  <string name="home_more_apps">更多應用程式</string>
+  <string name="home_more_bring">移回主畫面</string>
+  <string name="set_home_on">啟用主畫面按鈕</string>
+  <string name="dc_name_default">你</string>
+  <string name="pf_manage">編輯個人檔案</string>
+  <string name="pf_title">個人檔案</string>
+  <string name="pf_edit">編輯個人檔案</string>
+  <string name="pf_add">新增個人檔案</string>
+  <string name="pf_person">成員 %1$d</string>
+  <string name="pf_name_hint">名稱</string>
+  <string name="pf_save">儲存名稱</string>
+  <string name="pf_icon">圖示</string>
+  <string name="pf_icon_n">圖示 %1$d</string>
+  <string name="pf_delete">刪除個人檔案</string>
+  <string name="pf_delete_help">同時刪除此檔案的評分與收藏。</string>
+  <string name="lk_title">我的畫面</string>
+  <string name="lk_help">目前觀看者的主畫面樣式。</string>
+  <string name="lk_shelf">書架</string>
+  <string name="lk_shelf_d">應用程式在前，推薦在下。</string>
+  <string name="lk_cinema">影院</string>
+  <string name="lk_cinema_d">先看要看什麼。</string>
+  <string name="lk_bottom">窗景</string>
+  <string name="lk_bottom_d">展示背景，應用程式在下方。</string>
+  <string name="lk_calm">簡靜</string>
+  <string name="lk_calm_d">少數超大圖塊，不易迷路。</string>
+  <string name="lk_adjust">調整</string>
+  <string name="lk_size">大小</string>
+  <string name="lk_small">小</string>
+  <string name="lk_medium">中</string>
+  <string name="lk_large">大</string>
+  <string name="lk_color">顏色</string>
+  <string name="lk_amber">琥珀</string>
+  <string name="lk_coral">珊瑚</string>
+  <string name="lk_green">綠色</string>
+  <string name="lk_blue">藍色</string>
+  <string name="lk_lilac">淡紫</string>
+  <string name="lk_picks">推薦內容</string>
+  <string name="lk_extras">輸入來源與其他</string>
 </resources>

@@ -90,13 +90,13 @@ public class Panel {
         });
     }
 
-    private static final int NAVY = 0xFF0B1F38, SHEET_BG = 0xFF0E2542;
-    private static final int TEXT = 0xFFEAF0F7, SUB = 0xFFA9BACC, MUTE = 0xFF7C8FA4;
-    private static final int HEAD = 0xFF7FA8D8, ROW_BG = 0x10FFFFFF, PANE_BG = 0x12FFFFFF;
-    private static final int FOCUS_BG = 0xFFE8EEF6, FOCUS_TEXT = 0xFF0B1F38;
-    private static final int DEFAULT_VALUE = 0xFFA7D28F;
+    private static final int NAVY = Theme.BG, SHEET_BG = Theme.SURFACE;
+    private static final int TEXT = Theme.TEXT, SUB = Theme.SUB, MUTE = Theme.MUTE;
+    private static final int HEAD = Theme.SUB, ROW_BG = Theme.CARD, PANE_BG = Theme.SURFACE;
+    private static final int FOCUS_BG = Theme.TEXT, FOCUS_TEXT = Theme.TEXT;
+    private static final int DEFAULT_VALUE = Theme.SUB;
     /** The outline of a row picked up to be moved. */
-    private static final int LIFT = 0xFF2E7BD6;
+    private static final int LIFT = Theme.ACCENT;
 
     public final FrameLayout root;
     private final Context ctx;
@@ -190,7 +190,7 @@ public class Panel {
             sheet.setPadding(dp(28), dp(32), dp(28), dp(22));
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(SHEET_BG);
-            float r = dp(22);
+            float r = dp(12);
             bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
             sheet.setBackground(bg);
             sheet.setElevation(dp(16));
@@ -235,7 +235,7 @@ public class Panel {
             pane.setPadding(dp(28), dp(28), dp(28), dp(24));
             GradientDrawable pbg = new GradientDrawable();
             pbg.setColor(PANE_BG);
-            pbg.setCornerRadius(dp(18));
+            pbg.setCornerRadius(dp(Theme.RADIUS));
             pane.setBackground(pbg);
             pane.addView(helpTitle, lp(0, dp(10)));
             pane.addView(helpBody, lp(0, 0));
@@ -293,7 +293,7 @@ public class Panel {
 
     /** A section heading inside the list. */
     public void addHeader(String text) {
-        TextView h = text(text.toUpperCase(Locale.US), 12, HEAD);
+        TextView h = text(text.toUpperCase(Locale.US), 14, HEAD);
         h.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         h.setLetterSpacing(0.12f);
         column.addView(h, lp(firstHeader ? dp(4) : dp(22), dp(8)));
@@ -339,7 +339,7 @@ public class Panel {
         e.setPadding(dp(16), dp(12), dp(16), dp(12));
         final GradientDrawable bg = new GradientDrawable();
         bg.setColor(ROW_BG);
-        bg.setCornerRadius(dp(10));
+        bg.setCornerRadius(dp(Theme.RADIUS));
         bg.setStroke(dp(1), 0x33FFFFFF);
         e.setBackground(bg);
         // A field has no row highlight, so its rim shows where the focus is.
@@ -391,7 +391,7 @@ public class Panel {
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         e.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(12));
+        bg.setCornerRadius(dp(Theme.RADIUS));
         bg.setColor(0x26FFFFFF);
         bg.setStroke(Math.max(1, dp(1)), 0x44FFFFFF);
         e.setBackground(bg);
@@ -426,10 +426,10 @@ public class Panel {
 
         void paint() {
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(12));
-            bg.setColor(hasFocus ? FOCUS_BG : ROW_BG);
+            bg.setCornerRadius(dp(Theme.RADIUS));
+            bg.setColor(ROW_BG);
             if (on) bg.setStroke(Math.max(2, dp(2)), onColor);
-            cell.setBackground(bg);
+            cell.setBackground(hasFocus ? Theme.focused(cell, ROW_BG) : bg);
             int glyph = on ? onColor : hasFocus ? FOCUS_TEXT : SUB;
             icon.setColorFilter(glyph, android.graphics.PorterDuff.Mode.SRC_IN);
             caption.setTextColor(on ? (hasFocus ? FOCUS_TEXT : onColor) : hasFocus ? FOCUS_TEXT : SUB);
@@ -471,7 +471,6 @@ public class Panel {
             public void onFocusChange(View v, boolean has) {
                 b.hasFocus = has;
                 b.paint();
-                v.setTranslationZ(has ? dp(6) : 0f);
             }
         });
         cell.setOnClickListener(new View.OnClickListener() {
@@ -578,7 +577,6 @@ public class Panel {
             public void onFocusChange(View view, boolean has) {
                 row.focused = has;
                 row.paint();
-                view.setTranslationZ(has ? dp(6) : 0f);
                 if (has) { focused = row; showHelp(row); if (row.onFocus != null) row.onFocus.run(); }
             }
         });
@@ -603,7 +601,7 @@ public class Panel {
         box.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0x14FFFFFF);
-        bg.setCornerRadius(dp(10));
+        bg.setCornerRadius(dp(Theme.RADIUS));
         box.setBackground(bg);
         box.setPadding(dp(14), dp(10), dp(14), dp(10));
         box.setFocusable(false);
@@ -697,17 +695,6 @@ public class Panel {
         return t;
     }
 
-    /** A value colour made readable on the light focus fill. */
-    static int onLight(int c) {
-        switch (c) {
-            case 0xFFA7D28F: return 0xFF2F6B2A;   // OK green
-            case 0xFFE8C468: return 0xFF7A5600;   // warning amber
-            case 0xFFE89A8A: return 0xFFA3261B;   // problem red
-            default:
-                return Color.rgb((int) (Color.red(c) * 0.42f), (int) (Color.green(c) * 0.42f),
-                        (int) (Color.blue(c) * 0.46f));
-        }
-    }
 
     /**
      * Repaints its row when a caller enables or disables it. Disabling a focused view makes
@@ -810,7 +797,7 @@ public class Panel {
         @Override protected void onDraw(android.graphics.Canvas canvas) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
             rect.set(0, 0, w, h);
-            int track = on ? (light ? onLight(color) : color)
+            int track = on ? color
                     : (light ? 0x40000000 : 0x40FFFFFF);
             paint.setColor(track);
             canvas.drawRoundRect(rect, r, r, paint);
@@ -925,15 +912,15 @@ public class Panel {
             }
             boolean enabled = cell.isEnabled();
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(panel.dp(12));
-            bg.setColor(focused ? FOCUS_BG : ROW_BG);
+            bg.setCornerRadius(panel.dp(Theme.RADIUS));
+            bg.setColor(ROW_BG);
             if (lifted) bg.setStroke(panel.dp(3), LIFT);
-            cell.setBackground(bg);
+            cell.setBackground(focused && !lifted ? Theme.focused(cell, ROW_BG) : bg);
 
             label.setTextColor(focused ? FOCUS_TEXT : TEXT);
             label.setTypeface(Typeface.create(focused ? "sans-serif-medium" : "sans-serif",
                     Typeface.NORMAL));
-            int vc = focused ? onLight(valueColor) : valueColor;
+            int vc = valueColor;
             value.setTextColor(vc);
 
             String v = value.getText().toString();
@@ -942,15 +929,15 @@ public class Panel {
             toggle.setVisibility(sw ? View.VISIBLE : View.GONE);
             if (sw) {
                 toggle.on = v.equalsIgnoreCase("on");
-                toggle.light = focused;
-                toggle.color = valueColor;
+                toggle.light = false;
+                toggle.color = valueColor == DEFAULT_VALUE ? Theme.ACCENT : valueColor;
                 toggle.invalidate();
             }
 
             if (badge.getVisibility() == View.VISIBLE) {
                 GradientDrawable b = new GradientDrawable();
                 b.setCornerRadius(panel.dp(20));
-                int bc = focused ? 0xFF7A5600 : 0xFFE8C468;
+                int bc = 0xFFE8C468;
                 b.setStroke(Math.max(1, panel.dp(1)), bc);
                 badge.setBackground(b);
                 badge.setTextColor(bc);

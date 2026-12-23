@@ -77,7 +77,8 @@ public final class HealthPanel {
 
         String ovlType = HomeRedirectService.overlayTypeLabel();
         Panel.Row r2 = p.addRow(c.getString(R.string.setup_ovl),
-                ovlType == null ? c.getString(svc ? R.string.setup_ready : R.string.setup_waiting) : ovlType, null);
+                ovlType != null ? c.getString(R.string.v_on)
+                        : c.getString(svc ? R.string.setup_ready : R.string.setup_waiting), null);
         r2.setValueColor(ovlType == null ? (svc ? OK : WARN)
                 : (HomeRedirectService.overlayIsFree() ? OK : WARN));
 

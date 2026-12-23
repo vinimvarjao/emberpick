@@ -107,7 +107,7 @@ public final class SetupPanel {
                     ovlRow.setValue(c.getString(R.string.setup_ready));
                     ovlRow.setValueColor(OK);
                 } else {
-                    ovlRow.setValue(type);
+                    ovlRow.setValue(c.getString(R.string.v_on));
                     ovlRow.setValueColor(HomeRedirectService.overlayIsFree() ? OK : WARN);
                 }
 

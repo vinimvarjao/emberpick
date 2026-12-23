@@ -85,6 +85,7 @@ public final class AppModel {
     /** Shortcut actions that are not an Amazon settings screen: the top bar's own two pills. */
     static final String SC_MORE = "emberpick:more";
     static final String SC_SETTINGS = "emberpick:settings";
+    static final String SC_BLUETOOTH = "emberpick:bluetooth";
     /** The top bar's profile and search pills. */
     static final String SC_PROFILE = "emberpick:profile";
     static final String SC_SEARCH = "emberpick:search";
@@ -114,15 +115,24 @@ public final class AppModel {
     public static int columns(Context c) { return Prefs.columns(c); }
 
     /** Cell size depends on the column count, so a change must invalidate it. */
+    /** What the loaded tiles were drawn for. */
+    private static String loadedKey = "";
+
+    /** Whether the tiles were drawn for another size than the one now wanted. */
+    static boolean stale(Context c) {
+        metrics(c);
+        return loaded && !metricsKey.equals(loadedKey);
+    }
+
     public static void invalidateMetrics() { cellW = 0; cellH = 0; metricsKey = ""; }
-    private static final int MARGIN_DP = 32;
+    private static final int MARGIN_DP = 48;
     private static final int GAP_DP = 16;
     private static final int ICON_PX = 96;
     private static final int CORNER_DP = 8;
 
     /** The space between tiles of the grid, and the rounding of their corners. */
-    static int gapDp(Context c) { return Prefs.compact(c) ? 10 : GAP_DP; }
-    static int cornerDp(Context c) { return Prefs.compact(c) ? 3 : CORNER_DP; }
+    static int gapDp(Context c) { return 10; }
+    static int cornerDp(Context c) { return Theme.RADIUS; }
 
     public static class Item {
         public int type;
@@ -207,6 +217,7 @@ public final class AppModel {
     }
 
     public static void ensureLoaded(Context c) {
+        Prefs.applyDefaultHidden(c);
         if (!loaded) reload(c);
     }
 
@@ -240,6 +251,7 @@ public final class AppModel {
         // boot) then differs at the next check instead of matching it.
         String sig = signature(c);
         metrics(c);
+        loadedKey = metricsKey;
         ITEMS.clear();
 
         List<String> rev = reverted(c);
@@ -354,7 +366,7 @@ public final class AppModel {
                     if (wide) {
                         // Compact draws a banner only for a plain icon; art that already fills
                         // a tile is kept as the other designs show it.
-                        Bitmap shape = Prefs.compact(c) ? toBitmap(c, ic, 2 * cellW, 2 * cellH, false) : null;
+                        Bitmap shape = toBitmap(c, ic, 2 * cellW, 2 * cellH, false);
                         a.banner = shape != null && !fillsTile(shape)
                                 ? labelBanner(c, shape, a.label)
                                 : iconTile(c, ic, cellW, cellH);
@@ -364,7 +376,7 @@ public final class AppModel {
                     }
                     ic = null;
                 }
-                if (Prefs.compact(c) && wide) {
+                if (wide) {
                     Bitmap fixed = compactException(c, pm, ri.activityInfo, a.label);
                     if (fixed != null) {
                         a.banner = fixed;
@@ -512,9 +524,7 @@ public final class AppModel {
     /** Launchable activities and HDMI inputs, as a string to compare between loads. */
     private static String signature(Context c) {
         List<String> parts = new ArrayList<String>();
-        // The dock design names its tiles on their art, so a change of design redraws it.
-        parts.add("dock:" + Prefs.dockLayout(c));
-        parts.add("compact:" + Prefs.compact(c));
+        parts.add("corners:smooth");
         // Tiles are drawn at the cell size, so a new column count redraws them.
         parts.add("cell:" + cellW(c));
         try {
@@ -716,17 +726,14 @@ public final class AppModel {
         try {
             Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(bmp);
-            Path clip = new Path();
-            float r = dp(c, cornerDp(c));
-            clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
-            cv.clipPath(clip);
             Paint smooth = new Paint(Paint.FILTER_BITMAP_FLAG);
             int edge = icon.getPixel(1, icon.getHeight() / 2);
             // A round or transparent icon has no edge colour; use a neutral card instead.
             if ((edge >>> 24) < 0x80) {
                 cv.drawColor(0xFF2A333D);
                 drawFitted(cv, icon, w, h, smooth);
-                return bmp;
+                smoothCorners(cv, dp(c, cornerDp(c)));
+            return bmp;
             }
             // Fire TV's home fills the tile with the art: drop the icon's transparent margin
             // and rounded corners, fit it to the tile height (wide art then covers the tile),
@@ -751,7 +758,8 @@ public final class AppModel {
                     || !opaqueColumn(px, iw, right - 1, art.top, art.bottom)) {
                 cv.drawColor(edge | 0xFF000000);
                 drawFitted(cv, icon, w, h, smooth);
-                return bmp;
+                smoothCorners(cv, dp(c, cornerDp(c)));
+            return bmp;
             }
             Bitmap core = Bitmap.createBitmap(icon, left, art.top, right - left, art.height());
             float s = (float) h / core.getHeight();
@@ -763,6 +771,7 @@ public final class AppModel {
             smooth.setShader(sh);
             cv.drawRect(0, 0, w, h, smooth);
             if (core != icon) core.recycle();
+            smoothCorners(cv, dp(c, cornerDp(c)));
             return bmp;
         } catch (Throwable t) {
             return null;
@@ -809,17 +818,14 @@ public final class AppModel {
         int side = px[from.centerY() * iw + Math.min(iw - 1, from.left + Math.max(1, from.width() / 40))];
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
-        Path clip = new Path();
-        float r = dp(c, cornerDp(c));
-        clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
-        cv.clipPath(clip);
         cv.drawColor(side | 0xFF000000);
         float s = Math.min((float) w / from.width(), (float) h / from.height());
         float dw = from.width() * s, dh = from.height() * s;
         cv.drawBitmap(art, from, new RectF((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f),
                 new Paint(Paint.FILTER_BITMAP_FLAG));
         art.recycle();
-        return out;
+        smoothCorners(cv, dp(c, cornerDp(c)));
+            return out;
     }
 
     /** Whether an "icon" is really tile art: a wide picture, or one painted to its side edge. */
@@ -843,10 +849,6 @@ public final class AppModel {
         try {
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(out);
-            Path clip = new Path();
-            float r = dp(c, cornerDp(c));
-            clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
-            cv.clipPath(clip);
             int tone = icon == null ? 0 : dominantColor(icon);
             if (tone == 0) {
                 cv.drawColor(0xFF2E3440);
@@ -906,6 +908,7 @@ public final class AppModel {
             cv.clipRect(0, 0, textW, textH);
             name.draw(cv);
             cv.restore();
+            smoothCorners(cv, dp(c, cornerDp(c)));
             return out;
         } catch (Throwable t) {
             return null;
@@ -945,6 +948,19 @@ public final class AppModel {
      * Redraw into a display-sized bitmap so full-size art is not retained. Banners are
      * rounded here, once, rather than clipped on every frame.
      */
+    /**
+     * Rounds what has been drawn. A clip path would cut hard stair steps, which a TV that
+     * scales 1080p up makes plain; this takes the corners off with a smooth edge.
+     */
+    private static void smoothCorners(Canvas cv, float r) {
+        Path outside = new Path();
+        outside.addRoundRect(new RectF(0, 0, cv.getWidth(), cv.getHeight()), r, r, Path.Direction.CW);
+        outside.setFillType(Path.FillType.INVERSE_WINDING);
+        Paint cut = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cut.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR));
+        cv.drawPath(outside, cut);
+    }
+
     private static Bitmap toBitmap(Context c, Drawable src, int maxW, int maxH, boolean round) {
         if (src == null) return null;
         try {
@@ -957,14 +973,9 @@ public final class AppModel {
             int th = Math.max(1, Math.round(h * s));
             Bitmap bmp = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(bmp);
-            if (round) {
-                Path clip = new Path();
-                float r = dp(c, cornerDp(c));
-                clip.addRoundRect(new RectF(0, 0, tw, th), r, r, Path.Direction.CW);
-                cv.clipPath(clip);
-            }
             src.setBounds(0, 0, tw, th);
             src.draw(cv);
+            if (round) smoothCorners(cv, dp(c, cornerDp(c)));
             return bmp;
         } catch (Throwable t) {
             return null;
@@ -1019,10 +1030,6 @@ public final class AppModel {
         try {
             Bitmap out = Bitmap.createBitmap(cellW, cellH, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(out);
-            Path clip = new Path();
-            float r = dp(c, cornerDp(c));
-            clip.addRoundRect(new RectF(0, 0, cellW, cellH), r, r, Path.Direction.CW);
-            cv.clipPath(clip);
             Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
             float tile = (float) cellW / (float) cellH;
             float shape = (float) b.getWidth() / (float) b.getHeight();
@@ -1035,7 +1042,7 @@ public final class AppModel {
                 int l = (cellW - dw) / 2, t = (cellH - dh) / 2;
                 cv.drawBitmap(b, null, new Rect(l, t, l + dw, t + dh), p);
             }
-            if (label != null && Prefs.dockLayout(c) && !Prefs.compact(c)) nameOn(cv, label, cellW, cellH);
+            smoothCorners(cv, dp(c, cornerDp(c)));
             return out;
         } catch (Throwable t) {
             return b;

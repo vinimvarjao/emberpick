@@ -43,17 +43,12 @@
   <string name="home_sec_nontv">Nicht-TV-Anwendungen</string>
   <string name="home_sec_tv">TV-Anwendungen</string>
   <string name="home_connected">verbunden</string>
-  <string name="home_greet_morning">Guten Morgen</string>
-  <string name="home_greet_afternoon">Guten Tag</string>
-  <string name="home_greet_evening">Guten Abend</string>
 
   <!-- Sprache: Die Namen der Sprachen selbst stehen in Lang.java, jeweils in ihrer eigenen Sprache. -->
   <string name="lang_tv">Sprache des TVs</string>
   <!-- Optionen des Startbildschirms -->
-  <string name="opt_greeting">Begrüßung</string>
-  <string name="opt_greeting_help">„Guten Morgen“, „Guten Tag“ oder „Guten Abend“ oben links. Mit der oberen Leiste steht die Begrüßung unter der Uhr.</string>
   <string name="opt_date">Datum</string>
-  <string name="opt_date_help">Unter der Begrüßung oder neben der Uhr, wenn die Verknüpfungsleiste an ist. Beide Formate folgen der Sprache des TVs.</string>
+  <string name="opt_date_help">Oben neben der Uhr. Beide Formate folgen der Sprache des TVs.</string>
   <string name="set_firetv_help">Amazons Einstellungsseiten, die von hier aus geöffnet werden, etwa Netzwerk, Bluetooth und Anwendungen, sein vollständiges Einstellungsmenü und Einstellungsverknüpfungen für den Startbildschirm.</string>
   <string name="opt_date_long">Wochentag und Monat</string>
   <string name="opt_date_short">Zahlen</string>
@@ -61,12 +56,6 @@
   <string name="opt_wide_help">Wie Fire TVs eigener Startbildschirm: das Symbol jeder App auf einer bannerbreiten Kachel, in einem Raster wie die TV-Apps.</string>
   <string name="opt_fire">Fire-TV-Systemsymbole</string>
   <string name="opt_fire_help">Amazon Home, Einstellungen und TV-Zustand nutzen die Symbole von Fire OS und seinen Einstellungen, ausgelesen von diesem TV. Fehlt eines, bleibt das übliche Symbol.</string>
-  <string name="opt_design">Design</string>
-  <string name="opt_design_help">Klassisch: die Bereiche, jeder unter seiner Überschrift. Dock: die ersten Ihrer TV-Apps in ihrer Sortierreihenfolge auf einem Band unten auf dem ersten Bildschirm, mit einem Leuchten in der Farbe der gewählten App, alles andere in einem Raster darunter in der unter Zeilenreihenfolge gewählten Reihenfolge, und Uhr und Einstellungen in einer Leiste oben.</string>
-  <string name="opt_design_classic">Klassisch</string>
-  <string name="opt_design_dock">Dock</string>
-  <string name="opt_dock_size">Dockgröße</string>
-  <string name="opt_dock_size_help">Wie groß die Kacheln im Dock sind. Bei den größeren Größen passen weniger hinein.</string>
   <string name="opt_dock_s">Klein</string>
   <string name="opt_dock_m">Mittel</string>
   <string name="opt_dock_l">Groß</string>
@@ -80,7 +69,7 @@
   <string name="set_lang">Sprache</string>
   <string name="set_lang_help">Die Sprache der Emberpick-Oberfläche. „Sprache des TVs“ folgt den Einstellungen des TVs.</string>
   <string name="set_simple">Einfacher Modus</string>
-  <string name="set_simple_note">Für ein TV-Gerät, das für jemand anderen eingerichtet ist: Die Kacheln Einstellungen und TV-Zustand sind ausgeblendet (fünfmal MENÜ auf dem Startbildschirm drücken, um die Einstellungen zu öffnen), MENÜ und langes Drücken blenden keine Kacheln mehr aus, und es gibt keine Update-Hinweise; Updates lassen sich unten prüfen. Die Bereinigung bleibt unverändert.</string>
+  <string name="set_simple_note">Für einen Fernseher, den du für andere einrichtest: blendet Einstellungen und TV-Zustand aus, sperrt Kacheln und Update-Hinweise. Zurück: fünfmal MENÜ.</string>
   <string name="set_system">System</string>
   <string name="set_setup">Einrichtung</string>
   <string name="set_setup_done">fertig</string>
@@ -88,7 +77,7 @@
   <string name="set_setup_todo">nicht abgeschlossen</string>
   <string name="set_setup_help">Was dieser Launcher braucht und wie man ihn einschaltet.</string>
   <string name="set_rerun">Einrichtung erneut starten</string>
-  <string name="set_rerun_help">Öffnet die Ersteinrichtung noch einmal von Anfang an: Sprache, Home-Taste, Bereinigung, einfacher Modus, Design und Hintergrund. Es ändert sich nichts, bis Sie dort etwas auswählen.</string>
+  <string name="set_rerun_help">Startet die Ersteinrichtung erneut. Nichts ändert sich, bis du wählst.</string>
   <string name="set_health">TV-Zustand</string>
   <string name="set_health_value">prüfen</string>
   <string name="set_health_help">Die Geschwindigkeits- und Datenschutzeinstellungen dieses TVs und Amazons Werbepakete, mit einer Lösung für jeden Hinweis.</string>
@@ -102,7 +91,7 @@
   <string name="set_close">Schließen</string>
   <string name="set_back">Zurück</string>
   <string name="set_hidden">Ausgeblendete Kacheln</string>
-  <string name="set_hidden_note">MENÜ auf einer Kachel drücken (oder lange drücken) für ihr Menü: nach vorn anheften, verschieben oder ausblenden. Nicht im einfachen Modus. Ausblenden ändert nur, was dieser Launcher zeichnet – nichts wird deaktiviert oder deinstalliert, und die App funktioniert überall sonst weiter.</string>
+  <string name="set_hidden_note">Auswahl auf einer Kachel halten: anheften, verschieben oder ausblenden. Nichts wird gelöscht.</string>
   <string name="set_sort">Apps sortieren nach</string>
   <string name="set_sort_az">A – Z</string>
   <string name="set_sort_last">Zuletzt verwendet</string>
@@ -114,7 +103,7 @@
   <string name="set_off">Aus</string>
   <string name="set_tvfirst">Live-TV zuerst</string>
   <string name="set_show_section">„%1$s“ anzeigen</string>
-  <string name="set_sections_help">Einstellungen und TV-Zustand bleiben immer erreichbar, auch wenn „%1$s“ ausgeschaltet ist. Der einfache Modus blendet sie aus; fünfmal MENÜ auf dem Startbildschirm drücken, um hierher zurückzukommen.</string>
+  <string name="set_sections_help">Die Einstellungen bleiben auch ohne \"%1$s\" erreichbar. Im einfachen Modus fünfmal MENÜ drücken.</string>
   <string name="set_apps">Apps</string>
   <string name="set_reload">Apps jetzt neu laden</string>
   <string name="set_reload_help">Liest die installierten Apps und die Eingänge des TVs erneut ein.</string>
@@ -136,12 +125,12 @@
   <string name="setup_sub">Was dieser Launcher braucht und wie man ihn einschaltet</string>
   <string name="setup_status">Status</string>
   <string name="setup_svc">Home-Tasten-Umleitung</string>
-  <string name="setup_svc_help">Fire OS führt Emberpick nicht unter Einstellungen > Barrierefreiheit auf, deshalb wird die Umleitung über die Debugging-Verbindung des TVs eingeschaltet: von diesem TV mit „Einrichtung automatisch abschließen“ unten oder von einem Computer mit „Befehle für einen Computer“.\n\nOhne sie funktioniert Emberpick weiterhin als App, die Sie selbst öffnen; nur die Home-Taste braucht sie.\n\nFalls die Home-Taste je wieder zu Amazons Startbildschirm führt, etwa nach einem Update, „Einrichtung automatisch abschließen“ erneut ausführen.</string>
+  <string name="setup_svc_help">Damit öffnet die Home-Taste Emberpick.\n\nAktivieren mit \"Einrichtung automatisch abschließen\" unten oder per Computer. Ohne das funktioniert Emberpick trotzdem; du öffnest es nur selbst.\n\nFührt Home wieder zu Amazon, etwa nach einem Update, aktiviere es erneut.</string>
   <string name="setup_ovl">Startbildschirm ohne Umwege</string>
   <string name="setup_use">App-Reihenfolge</string>
   <string name="setup_adb">Diesen TV konfigurieren</string>
   <string name="setup_configure">Diese App den TV konfigurieren lassen</string>
-  <string name="setup_configure_help">Dies schaltet die Home-Tasten-Umleitung ein. Es erlaubt der App außerdem, Amazons Werbe- und Telemetriepakete auszuschalten und die Animationen abzustellen, wenn Sie das wünschen.\n\nFire OS betreibt seinen Debugging-Dienst auf dem Fernseher selbst, deshalb kann sich diese App mit Ihrer Erlaubnis damit verbinden und erhält denselben Zugriff wie ein Computer. Die Verbindung verlässt nie den TV. Der Fernseher – nicht diese App – fragt Sie um die Freigabe eines Schlüssels. Prüfen Sie, ob der angezeigte Fingerabdruck mit dem hier übereinstimmt, und setzen Sie ein Häkchen bei „Immer zulassen“, damit nicht erneut gefragt wird.\n\nEine direkte Verbindung wird abgelehnt, und zwar nicht, weil etwas nicht stimmt: Neuere Fire-OS-Versionen verwerfen jede ADB-Verbindung, die auf dem TV selbst beginnt. Der „Gerätetunnel“ umgeht diese Sperre von innerhalb der App – ohne Computer. Wenn Sie das lieber nicht möchten, listet „Befehle für einen Computer“ genau auf, was stattdessen auszuführen ist.</string>
+  <string name="setup_configure_help">Aktiviert die Home-Taste und schaltet auf Wunsch Amazons Werbung ab.\n\nDie App verbindet sich mit dem Debugging-Dienst des Fernsehers; nichts verlässt ihn. Der Fernseher fragt nach: Haken bei \"Immer zulassen\" setzen.\n\nBei neuerem Fire OS den \"Gerätetunnel\" oder \"Befehle für einen Computer\" nutzen.</string>
   <string name="setup_open_mft">„Mein Fire TV“ öffnen (hier liegt die ADB-Debugging-Option)</string>
   <string name="setup_link">ADB-Verbindung</string>
   <string name="setup_fp">Fingerabdruck des Schlüssels</string>
@@ -153,11 +142,11 @@
   <string name="setup_needs_link">braucht die Verbindung</string>
   <string name="setup_boot">Nach Neustart erneut anwenden</string>
   <string name="setup_forget">Unseren Schlüssel verwerfen</string>
-  <string name="setup_forget_help">Den Schlüssel hier zu löschen hindert diese App daran, die Verbindung zu nutzen. Der TV behält seine eigene Kopie, bis Sie unter Mein Fire TV, Entwickleroptionen „ADB-Autorisierungen widerrufen“ verwenden.</string>
+  <string name="setup_forget_help">Die App nutzt die Verbindung nicht mehr. Um sie auch am Fernseher zu löschen: \"USB-Debugging-Autorisierungen widerrufen\" in den Entwickleroptionen.</string>
   <string name="setup_delete">löschen</string>
   <string name="setup_none_stored">keiner gespeichert</string>
   <string name="setup_tunnel">Gerätetunnel (erweitert)</string>
-  <string name="setup_tunnel_help">Fire OS lehnt ADB-Verbindungen ab, die auf dem TV beginnen, deshalb erreicht die App ihren eigenen Debugging-Dienst so wie ein Computer – über ein lokales VPN, das eine Adresse bereitstellt, die wie von außen aussieht. Es leitet nur sein eigenes privates Subnetz, bleibt vollständig auf diesem TV und stellt keine Internetverbindung her. Beim Einschalten erscheint einmal die VPN-Abfrage des Systems und ein Schlüsselsymbol in der Statusleiste; beim ersten Verbinden werden Sie gebeten, den Schlüssel am TV freizugeben.\n\nEs ist nur aktiv, während die App den TV tatsächlich konfiguriert, und schaltet sich Sekunden nach dem Abschluss wieder ab („bereit“ heißt aktiviert, aber nicht verbunden, „aktiv“ heißt gerade verbunden). Solange es aktiv ist, ist das ADB des TVs für Apps auf diesem Gerät wieder erreichbar – jede müsste ihren Schlüssel aber weiterhin einzeln auf dem Bildschirm freigeben lassen, geben Sie also ausschließlich Abfragen frei, die Sie erwarten. Erfordert, dass „ADB-Debugging“ unter Mein Fire TV eingeschaltet bleibt; schalten Sie es danach aus, um die Einrichtung so abgesichert wie möglich zu halten. Jederzeit umkehrbar, und Amazon kann es in einem künftigen Update erneut blockieren.</string>
+  <string name="setup_tunnel_help">Ein lokales VPN, nur um den Debugging-Dienst des Fernsehers zu erreichen. Es geht nie ins Internet und schaltet sich selbst ab.\n\nSolange es läuft, NUR erwartete Anfragen bestätigen. Danach ist es am sichersten, \"ADB-Debugging\" auszuschalten.</string>
   <string name="setup_active">aktiv</string>
   <string name="setup_ready">bereit</string>
   <string name="setup_waiting">wartet</string>
@@ -166,12 +155,12 @@
   <string name="setup_last">Letztes Ergebnis</string>
   <string name="setup_home_button">Home-Taste</string>
   <string name="setup_turn_off">Home-Taste ausschalten</string>
-  <string name="setup_turn_off_help">Ausschalten schickt Home sofort zu Amazons Startbildschirm zurück, und „Nach Neustart erneut anwenden“ pausiert, solange sie aus ist. Zum Wiedereinschalten in der Einrichtung „Einrichtung automatisch abschließen“ ausführen (ADB-Debugging muss noch an sein) oder „Befehle für einen Computer“ verwenden. Zum Bestätigen zweimal drücken.</string>
+  <string name="setup_turn_off_help">Home führt sofort wieder zu Amazon. Wieder aktivieren: \"Einrichtung automatisch abschließen\" (ADB-Debugging an) oder per Computer. Zweimal drücken zum Bestätigen.</string>
   <string name="setup_needs_computer">braucht einen Computer</string>
   <string name="setup_press_again">erneut drücken zum Ausschalten</string>
   <string name="setup_could_not">nicht möglich – erneut versuchen</string>
-  <string name="setup_svc_help_fo6">Fire OS 6 erlaubt Emberpick nicht, die Home-Taste umzuleiten, deshalb reagiert Emberpick stattdessen auf das Drücken der Home-Taste und öffnet sich selbst. Fire OS hält andere Apps nach Home einige Sekunden zurück. Mit der Overlay-Berechtigung zeigt Emberpick sein Raster sofort und überbrückt diese Wartezeit; ohne sie erscheint zuerst Amazons Startbildschirm.\n\nDafür wird die Berechtigung READ_LOGS benötigt, für das Overlay zusätzlich SYSTEM_ALERT_WINDOW; beide werden von einem Computer mit „Befehle für einen Computer“ erteilt. Falls Sie die Home-Taste ausgeschaltet haben, diese Zeile auswählen, um sie wieder einzuschalten; ein Computer ist nicht nötig.</string>
-  <string name="setup_turn_off_help_fo6">Ausschalten schickt Home sofort zu Amazons Startbildschirm zurück. Zum Wiedereinschalten oben in der Einrichtung „Home-Tasten-Umleitung“ auswählen; ein Computer ist nicht nötig. Zum Bestätigen zweimal drücken.</string>
+  <string name="setup_svc_help_fo6">Unter Fire OS 6 erkennt Emberpick die Home-Taste und öffnet sich selbst. Die Overlay-Berechtigung verdeckt die Wartesekunden.\n\nBeide Berechtigungen kommen vom Computer (\"Befehle für einen Computer\"). Wenn Home deaktiviert ist, wähle diese Zeile.</string>
+  <string name="setup_turn_off_help_fo6">Home führt sofort wieder zu Amazon. Wieder aktivieren: erste Zeile der Einrichtung wählen. Zweimal drücken zum Bestätigen.</string>
   <string name="setup_on_fo6">an (Fire OS 6)</string>
   <string name="setup_off_select">aus – auswählen zum Einschalten</string>
   <string name="setup_more">Mehr</string>
@@ -203,7 +192,7 @@
 
   <!-- Erster Start -->
   <string name="onb_welcome_title">Ein Startbildschirm, der nicht im Weg steht.</string>
-  <string name="onb_welcome_body">Keine Werbebanner, keine automatisch abspielenden Trailer, keine gesponserten Zeilen – nur Ihre Apps und Eingänge. Und wenn Sie möchten, schalten Sie Amazons Werbung und Telemetrie mit einem Klick ab.</string>
+  <string name="onb_welcome_body">Nur deine Apps, keine Werbung. Auf Wunsch schaltet es auch Amazons Werbung ab.</string>
   <string name="onb_start">Los geht’s</string>
   <string name="onb_skip">Einrichtung überspringen</string>
   <string name="onb_step">Schritt %1$d von %2$d</string>
@@ -212,7 +201,7 @@
   <string name="onb_card_home">Startbildschirm ersetzen</string>
   <string name="onb_card_home_desc">Die Home-Taste öffnet diesen Launcher statt dem von Amazon.</string>
   <string name="onb_card_clean">TV bereinigen</string>
-  <string name="onb_card_clean_desc">Die App mit dem Dienst des TVs selbst verbinden, dann Amazons Werbung und Telemetrie mit einem Druck ausschalten. Nichts wird deinstalliert.</string>
+  <string name="onb_card_clean_desc">Schaltet Amazons Werbung und Tracking ab. Nichts wird deinstalliert.</string>
   <string name="onb_card_clean_pill">Erweitert</string>
   <string name="onb_card_simple_desc">Für jemanden, der nur fernsehen möchte: Einstellungen ausgeblendet, keine Update-Hinweise, Amazons Werbung und Telemetrie ausgeschaltet.</string>
   <string name="onb_card_simple_pill">Für jemand anderen</string>
@@ -227,18 +216,18 @@
   <string name="onb_dbg_on">ADB-Debugging ist an</string>
   <string name="onb_dbg_off">ADB-Debugging ist aus</string>
   <string name="onb_home_title">Startbildschirm einschalten</string>
-  <string name="onb_home_body">Fire OS führt Emberpick nicht in seinem Menü für Barrierefreiheit auf, deshalb schaltet die App es selbst ein, über den Debugging-Dienst des TVs. Kein Computer nötig.</string>
+  <string name="onb_home_body">Emberpick aktiviert die Home-Taste selbst. Ohne Computer.</string>
   <string name="onb_home_step1">„Einrichten“ drücken. Es folgen zwei Abfragen; in jeder „Unten“ drücken, um „OK“ zu erreichen</string>
   <string name="onb_home_step2">Den VPN-Hinweis bestätigen, dann die Schlüsselabfrage des TVs, mit „Immer zulassen“ angekreuzt</string>
-  <string name="onb_home_note">Androids VPN-Hinweis besagt, dass die App den Netzwerkverkehr überwachen könnte. Über die Verbindung von Emberpick läuft nur der Debugging-Dienst des TVs selbst, und nichts verlässt den TV. Um das später zu erledigen, „Weiter“ drücken; Emberpick lässt sich weiterhin aus Amazons App-Zeile öffnen.</string>
+  <string name="onb_home_note">Es erscheint ein VPN-Hinweis: Die Verbindung bleibt im Fernseher. Geht auch später.</string>
   <string name="onb_open_mft">Mein Fire TV öffnen</string>
   <string name="onb_set_up">Einrichten</string>
   <string name="onb_adb_title">Die App den TV bereinigen lassen</string>
-  <string name="onb_adb_body">Um Amazons Pakete auszuschalten, braucht die App den Zugriff, den ein Computer über ADB hat – deshalb baut sie eine private Verbindung zum Dienst des TVs selbst auf. Kein Computer, kein Konto, und nichts verlässt jemals den TV.</string>
+  <string name="onb_adb_body">Um Amazons Extras abzuschalten, verbindet sich die App mit dem Fernseher. Ohne Computer und Konto.</string>
   <string name="onb_adb_step">„Einrichten“ drücken und die zwei Abfragen bestätigen. Bei der zweiten „Immer zulassen“ ankreuzen</string>
   <string name="onb_adb_step2">Danach, wenn Sie möchten, die sichere Liste der Bereinigung ausschalten. Nichts wird deinstalliert</string>
   <string name="onb_clean_now">Sichere Liste ausschalten</string>
-  <string name="onb_adb_note">Androids VPN-Hinweis besagt, dass die App den Netzwerkverkehr überwachen könnte; bei Emberpick wird darüber nur die Debugging-Verbindung des TVs selbst übertragen. Sie läuft nur während der Bereinigung und schaltet sich danach selbst ab.</string>
+  <string name="onb_adb_note">Es erscheint ein VPN-Hinweis: Die Verbindung bleibt im Fernseher und endet danach.</string>
   <string name="onb_simple_1">Einstellungen und TV-Zustand sind ausgeblendet. Fünfmal Menü drücken für die Einstellungen.</string>
   <string name="onb_simple_2">Menü und langes Drücken von „Auswählen“ blenden keine Kacheln mehr aus.</string>
   <string name="onb_simple_3">Keine Update-Hinweise. Updates stattdessen in den Einstellungen prüfen.</string>
@@ -260,10 +249,6 @@
   <string name="onb_clean_no_link">Sichere Liste nicht ausgeführt: Sie braucht die Verbindung aus „Einrichten“</string>
   <string name="onb_menu_done">✓ Das war’s – auf dem Startbildschirm öffnen fünf Menü-Drücke die Einstellungen.</string>
   <string name="onb_menu_try">Jetzt testen: fünfmal die Menü-Taste (die Taste mit den drei Linien) drücken.</string>
-  <string name="onb_design_title">Design auswählen</string>
-  <string name="onb_design_body">Links sehen Sie Ihren Startbildschirm. Wählen Sie ein Design aus, um es auszuprobieren.</string>
-  <string name="onb_design_classic">Ihre Apps in Zeilen, jede unter ihrer Überschrift.</string>
-  <string name="onb_design_dock">Ihre ersten TV-Apps auf einem Band unten, alles andere in einem Raster darunter.</string>
   <string name="onb_look_title">Hintergrund auswählen</string>
   <string name="onb_look_body">Wählen Sie einen aus, um ihn auf Ihrem Startbildschirm zu sehen.</string>
   <string name="onb_look_colors">Farben</string>
@@ -276,9 +261,9 @@
   <string name="onb_done_clean_skip">TV-Bereinigung – vorerst übersprungen</string>
   <string name="onb_done_simple">Einfacher Modus – an</string>
   <string name="onb_done_safe_not">Sichere Liste der Bereinigung – noch nicht; Schaltfläche in der Bereinigung verwenden</string>
-  <string name="onb_done_simple_body">Um die Einstellungen zu öffnen, fünfmal Menü auf dem Startbildschirm drücken. Dort ist alles zu finden – ausgeblendete Apps, TV-Zustand, Bereinigung, Updates und der einfache Modus selbst.</string>
+  <string name="onb_done_simple_body">Einstellungen öffnen: fünfmal Menü auf dem Startbildschirm drücken.</string>
   <string name="onb_done_body">All das finden Sie über die Kachel Einstellungen auf dem Startbildschirm wieder – ausgeblendete Apps, Sortierung, TV-Zustand und Bereinigung.</string>
-  <string name="onb_done_body_bar">All das finden Sie unter Einstellungen wieder, der Schaltfläche oben rechts auf dem Startbildschirm – ausgeblendete Apps, Sortierung, TV-Zustand und Bereinigung.</string>
+  <string name="onb_done_body_bar">Zum Ändern oben rechts \"Anpassen\" wählen.</string>
   <string name="onb_finish">Fertig</string>
   <string name="onb_chip_on">An – Home drücken zum Testen</string>
   <string name="onb_chip_switching">Verbunden – wird eingeschaltet…</string>
@@ -495,7 +480,6 @@
   <string name="photo_no_answer">keine Antwort – erneut versuchen</string>
 
   <!-- Hintergründe: bg_<Name der Voreinstellung in Kleinbuchstaben> -->
-  <string name="bg_sky">Himmelblau</string>
   <string name="bg_midnight">Mitternacht</string>
   <string name="bg_charcoal">Anthrazit</string>
   <string name="bg_dusk">Dämmerung</string>
@@ -760,11 +744,10 @@
   <string name="set_row_order_help">Welche Zeile auf dem Startbildschirm zuerst kommt und die Reihenfolge der übrigen.</string>
   <string name="ro_moving">wird verschoben</string>
   <string name="ro_help_up">Hoch und Runter verschieben sie. OK oder Zurück legt sie ab.</string>
-  <string name="ro_help">OK drücken, um diese Zeile zu greifen, dann mit Hoch und Runter verschieben. Der Startbildschirm ändert sich dabei mit.</string>
+  <string name="ro_help">OK drücken, um diese Zeile zu greifen, dann mit Hoch und Runter verschieben. Das ist die Reihenfolge unter \"More apps\".</string>
   <string name="ro_help_off">Nicht angezeigte Zeilen behalten ihren Platz für den Fall, dass sie zurückkehren.</string>
   <string name="ro_top">Von oben nach unten</string>
   <string name="ro_reset">Auf Standard zurücksetzen</string>
-  <string name="ro_reset_help">Fire-TV-Einstellungsverknüpfungen, Eingänge &amp; System, Nicht-TV-Anwendungen, dann TV-Anwendungen.</string>
   <string name="ro_reset_help_dock">Eingänge &amp; System, Fire-TV-Einstellungsverknüpfungen, TV-Anwendungen, dann Nicht-TV-Anwendungen.</string>
   <string name="ro_in_bar">in der oberen Leiste</string>
   <string name="ro_hidden">ausgeblendet</string>
@@ -782,8 +765,8 @@
   <string name="tm_unpin_help">Zurück an ihren Platz in der Sortierung.</string>
   <string name="tm_move">Verschieben</string>
   <string name="tm_move_help">Links und Rechts verschieben sie um einen Platz, Oben und Unten um eine Zeile. OK oder Zurück legt sie ab. Sobald sie sich bewegt, wird sie angeheftet, ebenso die Kacheln vor ihr und die, an denen sie vorbeizieht, damit sie ihren Platz behalten.</string>
-  <string name="tm_move_help_dock">Das Dock enthält die ersten TV-Apps, daher landet eine TV-App, die ganz nach vorn geschoben wird, im Dock.</string>
-  <string name="tm_move_help_dock_all">Das Dock enthält die ersten Apps, daher landet eine App, die ganz nach vorn geschoben wird, im Dock.</string>
+  <string name="tm_move_help_dock">Die ersten TV-Apps bilden \"Your apps\". Eine ganz nach vorn geschobene TV-App landet dort.</string>
+  <string name="tm_move_help_dock_all">Die ersten Apps bilden \"Your apps\". Eine ganz nach vorn geschobene App landet dort.</string>
   <string name="tm_hide">Ausblenden</string>
   <string name="tm_hide_help">Nur dieser Launcher zeichnet sie nicht mehr; nichts wird deaktiviert oder deinstalliert. Ausgeblendete Kacheln stehen unter Einstellungen → Startbildschirm.</string>
   <string name="tm_moving">%1$s wird verschoben: Links und Rechts verschieben, OK oder Zurück legt ab.</string>
@@ -806,4 +789,56 @@
   <string name="tm_rename_presets">Namensvorschläge</string>
   <string name="tm_preset_tvbox">TV-Box</string>
   <string name="tm_preset_soundbar">Soundbar</string>
+  <string name="bt_audio">Audio</string>
+  <string name="bt_audio_help">Drücken zum Verbinden oder Trennen. Der Fernseher spielt auf jeweils einem Audiogerät.</string>
+  <string name="bt_other">Weitere gekoppelte Geräte</string>
+  <string name="bt_other_help">Fernbedienungen und Controller verbinden sich beim Einschalten selbst.</string>
+  <string name="bt_pair">Neues Gerät koppeln</string>
+  <string name="bt_pair_help">Öffnet Amazons Seite für Controller und Bluetooth, auch zum Entfernen eines Geräts.</string>
+  <string name="bt_turn_on">Bluetooth einschalten</string>
+  <string name="bt_connected">Verbunden</string>
+  <string name="bt_connecting">Verbinden…</string>
+  <string name="bt_failed">%1$s konnte nicht verbunden werden. Ist es eingeschaltet und in der Nähe?</string>
+  <string name="bar_system">TV-Einstellungen</string>
+  <string name="bar_app">Anpassen</string>
+  <string name="bt_tap_connect">Zum Verbinden drücken</string>
+  <string name="dc_only_stremio">Nicht in deinen Apps. Stremio sucht eine Quelle.</string>
+  <string name="home_more_apps">Mehr Apps</string>
+  <string name="home_more_bring">Zurück auf den Startbildschirm</string>
+  <string name="set_home_on">Home-Taste aktivieren</string>
+  <string name="dc_name_default">Du</string>
+  <string name="pf_manage">Profile bearbeiten</string>
+  <string name="pf_title">Profile</string>
+  <string name="pf_edit">Profil bearbeiten</string>
+  <string name="pf_add">Profil hinzufügen</string>
+  <string name="pf_person">Person %1$d</string>
+  <string name="pf_name_hint">Name</string>
+  <string name="pf_save">Name speichern</string>
+  <string name="pf_icon">Symbol</string>
+  <string name="pf_icon_n">Symbol %1$d</string>
+  <string name="pf_delete">Profil löschen</string>
+  <string name="pf_delete_help">Löscht auch, was dieses Profil bewertet und gemerkt hat.</string>
+  <string name="lk_title">Mein Bildschirm</string>
+  <string name="lk_help">So sieht der Start für das aktive Profil aus.</string>
+  <string name="lk_shelf">Regal</string>
+  <string name="lk_shelf_d">Apps zuerst, Tipps darunter.</string>
+  <string name="lk_cinema">Kino</string>
+  <string name="lk_cinema_d">Was man schauen kann, steht vorn.</string>
+  <string name="lk_bottom">Fenster</string>
+  <string name="lk_bottom_d">Hintergrund sichtbar, Apps unten.</string>
+  <string name="lk_calm">Ruhe</string>
+  <string name="lk_calm_d">Wenige große Kacheln, übersichtlich.</string>
+  <string name="lk_adjust">Anpassen</string>
+  <string name="lk_size">Größe</string>
+  <string name="lk_small">Klein</string>
+  <string name="lk_medium">Mittel</string>
+  <string name="lk_large">Groß</string>
+  <string name="lk_color">Farbe</string>
+  <string name="lk_amber">Bernstein</string>
+  <string name="lk_coral">Koralle</string>
+  <string name="lk_green">Grün</string>
+  <string name="lk_blue">Blau</string>
+  <string name="lk_lilac">Flieder</string>
+  <string name="lk_picks">Empfehlungen</string>
+  <string name="lk_extras">Eingänge und Extras</string>
 </resources>

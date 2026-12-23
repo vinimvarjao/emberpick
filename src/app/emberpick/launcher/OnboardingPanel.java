@@ -73,16 +73,16 @@ import java.util.Map;
 public final class OnboardingPanel {
 
     // The app's palette, shared with Panel/HomeGrid.
-    private static final int NAVY = 0xFF0B1F38, SHEET_BG = 0xFF0E2542;
-    private static final int ROW = 0xFF102C4A, SHEET_ROW = 0x14FFFFFF, FOCUS = 0xFF1D4E86;
-    private static final int HEAD = 0xFF7FA8D8, BODY = 0xFF9FB2C6, MUTE = 0xFF7C8FA4;
-    private static final int WHITE = 0xFFF3F6FA, OK = 0xFFA7D28F, WARN = 0xFFE8C468, BAD = 0xFFE89A8A;
-    private static final int GRAD1 = 0xFF6991C7, GRAD2 = 0xFFA3BDED;
-    private static final int GLOW = 0x8CA3BDED, GHOST_LINE = 0x40FFFFFF;
+    private static final int NAVY = Theme.BG, SHEET_BG = Theme.SURFACE;
+    private static final int ROW = Theme.CARD, SHEET_ROW = Theme.CARD, FOCUS = Theme.CARD;
+    private static final int HEAD = Theme.SUB, BODY = Theme.SUB, MUTE = Theme.MUTE;
+    private static final int WHITE = Theme.TEXT, OK = 0xFFA7D28F, WARN = 0xFFE8C468, BAD = 0xFFE89A8A;
+    private static final int GRAD1 = Theme.ACCENT, GRAD2 = Theme.ACCENT;
+    private static final int GLOW = 0x40FFD23F, GHOST_LINE = Theme.EDGE;
 
     /** The steps. Saved in Prefs.wizardState, so a number is never changed or reused. */
     private static final int WELCOME = 0, CHOOSE = 1, HOME = 2, ADB = 3, DONE = 4, SIMPLE = 5,
-            DEBUG = 6, DESIGN = 7, LOOK = 8;
+            DEBUG = 6, LOOK = 8;
     private static final int CARD_HOME = 0, CARD_CLEAN = 1, CARD_SIMPLE = 2;
     /** Switching off Debloat's safe list, from the clean-up step or Simple mode's. */
     private static final int CLEAN_IDLE = 0, CLEAN_RUNNING = 1, CLEAN_DONE = 2,
@@ -440,10 +440,6 @@ public final class OnboardingPanel {
         if (wantHome) s.add(HOME);
         if (wantClean) s.add(ADB);
         if (wantSimple) s.add(SIMPLE);
-        // Simple mode keeps its own plain layout, so it has no design to choose. One this
-        // run switched on and whose card was then unticked is about to be switched off.
-        boolean simple = wantSimple || (Prefs.simpleMode(c) && !simpleByWizard);
-        if (!simple) s.add(DESIGN);
         s.add(LOOK);
         s.add(DONE);
         return s;
@@ -516,7 +512,7 @@ public final class OnboardingPanel {
     private void render() {
         if (closing) return;
         int id = current();
-        boolean toSheet = id == DESIGN || id == LOOK || id == DONE;
+        boolean toSheet = id == LOOK || id == DONE;
         cur = toSheet ? sheet : page;
         inSheet = toSheet;
         cur.head.removeAllViews();
@@ -536,7 +532,6 @@ public final class OnboardingPanel {
             case HOME:    buildHome();    break;
             case ADB:     buildAdb();     break;
             case SIMPLE:  buildSimple();  break;
-            case DESIGN:  buildDesign();  break;
             case LOOK:    buildLook();    break;
             case DONE:    buildDone();    break;
         }
@@ -940,46 +935,6 @@ public final class OnboardingPanel {
         menuHint.setTextColor(menuTried ? OK : MUTE);
     }
 
-    /** Classic or Dock, and the dock's size, tried on the home screen beside the sheet. */
-    private void buildDesign() {
-        header(stepTag(), s(R.string.onb_design_title), s(R.string.onb_design_body));
-
-        final int[] names = { R.string.opt_design_classic, R.string.opt_design_dock, R.string.opt_design_compact };
-        final int[] descs = { R.string.onb_design_classic, R.string.onb_design_dock, R.string.onb_design_compact };
-        final TextView[] radios = new TextView[names.length];
-        final View size = dockSizeRow();
-        final Runnable paint = new Runnable() {
-            public void run() {
-                int d = Prefs.design(c);
-                for (int i = 0; i < radios.length; i++) paintRadio(radios[i], i == d);
-                size.setVisibility(d == Prefs.DESIGN_DOCK ? View.VISIBLE : View.GONE);
-            }
-        };
-        View chosen = null;
-        for (int i = 0; i < names.length; i++) {
-            final int design = i;
-            radios[i] = radio();
-            View card = optionCard(new LayoutGlyph(i != Prefs.DESIGN_CLASSIC), s(names[i]), s(descs[i]),
-                    radios[i], new Runnable() {
-                public void run() {
-                    if (Prefs.design(c) == design) return;
-                    Prefs.setDesign(c, design);
-                    AppModel.invalidateMetrics();
-                    AppModel.reload(c);
-                    host.rebuildGrid();
-                    paint.run();
-                }
-            });
-            content.addView(card);
-            if (i == Prefs.design(c)) chosen = card;
-        }
-        content.addView(size);
-        paint.run();
-
-        sheetActions();
-        focusTarget = chosen;
-    }
-
     /** The colours and the landscapes shipped in the app, each row scrolling sideways. */
     private void buildLook() {
         header(stepTag(), s(R.string.onb_look_title), s(R.string.onb_look_body));
@@ -1084,7 +1039,7 @@ public final class OnboardingPanel {
 
         // Where Settings is depends on what was just chosen: Simple mode hides it, Dock and
         // the shortcut bar have it as a button at the top, otherwise it is a tile.
-        boolean bar = Prefs.dockLayout(c) || Prefs.shortcutsPlace(c) == Prefs.SHORTCUTS_BAR;
+        boolean bar = true;
         content.addView(margin(body(s(simple ? R.string.onb_done_simple_body
                 : bar ? R.string.onb_done_body_bar : R.string.onb_done_body)), dp(16), dp(4)));
 
@@ -1194,9 +1149,9 @@ public final class OnboardingPanel {
         b.setFocusableInTouchMode(true);
         b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(has ? FOCUS : rest);
-                bg.setStroke(has ? dp(2) : (primary ? 0 : dp(1)), has ? GLOW : GHOST_LINE);
-                v.setTranslationZ(has ? dp(6) : 0f);
+                bg.setColor(rest);
+                bg.setStroke((primary ? 0 : dp(1)), GHOST_LINE);
+                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
             }
         });
         b.setOnClickListener(new View.OnClickListener() {
@@ -1223,9 +1178,9 @@ public final class OnboardingPanel {
         b.setFocusableInTouchMode(true);
         b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(has ? FOCUS : (on ? ROW : Color.TRANSPARENT));
-                bg.setStroke(has ? dp(2) : dp(1), has ? GLOW : (on ? HEAD : GHOST_LINE));
-                v.setTranslationZ(has ? dp(6) : 0f);
+                bg.setColor((on ? ROW : Color.TRANSPARENT));
+                bg.setStroke(dp(1), (on ? HEAD : GHOST_LINE));
+                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
             }
         });
         b.setOnClickListener(new View.OnClickListener() {
@@ -1283,9 +1238,9 @@ public final class OnboardingPanel {
 
         cell.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(has ? FOCUS : ROW);
-                bg.setStroke(has ? dp(2) : 0, has ? GLOW : 0);
-                v.setTranslationZ(has ? dp(5) : 0f);
+                bg.setColor(ROW);
+                bg.setStroke(0, 0);
+                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
             }
         });
         cell.setOnClickListener(new View.OnClickListener() {
@@ -1405,7 +1360,7 @@ public final class OnboardingPanel {
         TextView t = new TextView(c);
         t.setText(s);
         t.setGravity(Gravity.CENTER);
-        t.setTextColor(WHITE);
+        t.setTextColor(Theme.BG);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontPx * 0.5f);
         GradientDrawable g = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR, new int[]{ GRAD1, GRAD2 });
@@ -1471,9 +1426,9 @@ public final class OnboardingPanel {
 
         cell.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(has ? FOCUS : SHEET_ROW);
-                bg.setStroke(has ? dp(2) : 0, has ? GLOW : 0);
-                v.setTranslationZ(has ? dp(5) : 0f);
+                bg.setColor(SHEET_ROW);
+                bg.setStroke(0, 0);
+                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
             }
         });
         cell.setOnClickListener(new View.OnClickListener() {
@@ -1501,86 +1456,6 @@ public final class OnboardingPanel {
         g.setShape(GradientDrawable.OVAL);
         if (on) g.setColor(OK); else { g.setColor(Color.TRANSPARENT); g.setStroke(dp(2), 0x80A0B0C0); }
         r.setBackground(g);
-    }
-
-    /**
-     * The dock's size, shown with Dock only: Left and Right step through the four sizes, and
-     * OK goes round them. The sheet is on the screen's edge with nothing beside this row, so
-     * taking those two keys costs no way out of it.
-     */
-    private View dockSizeRow() {
-        final int[] sizes = { R.string.opt_dock_s, R.string.opt_dock_m, R.string.opt_dock_l, R.string.opt_dock_xl };
-        final LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setFocusable(true);
-        row.setFocusableInTouchMode(true);
-        row.setMinimumHeight(dp(48));
-        row.setPadding(dp(16), dp(8), dp(10), dp(8));
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(12));
-        bg.setColor(SHEET_ROW);
-        row.setBackground(bg);
-
-        TextView label = text(s(R.string.opt_dock_size), 15, WHITE, Typeface.NORMAL);
-        label.setMaxLines(2);
-        row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        final TextView less = text("‹", 22, WHITE, Typeface.NORMAL);
-        final TextView value = text("", 15, OK, Typeface.NORMAL);
-        final TextView more = text("›", 22, WHITE, Typeface.NORMAL);
-        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        value.setGravity(Gravity.CENTER);
-        value.setSingleLine(true);
-        less.setPadding(dp(8), 0, dp(8), dp(2));
-        more.setPadding(dp(8), 0, dp(8), dp(2));
-        row.addView(less, wrap());
-        row.addView(value, wrap());
-        row.addView(more, wrap());
-
-        final Runnable paint = new Runnable() {
-            public void run() {
-                int n = Prefs.dockSize(c);
-                value.setText(s(sizes[n]));
-                less.setAlpha(n > 0 ? 1f : 0.25f);
-                more.setAlpha(n < sizes.length - 1 ? 1f : 0.25f);
-            }
-        };
-        paint.run();
-        final Runnable[] set = new Runnable[1];
-        row.setOnKeyListener(new View.OnKeyListener() {
-            public boolean onKey(View v, int code, KeyEvent e) {
-                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
-                if (e.getAction() == KeyEvent.ACTION_DOWN && pressable()) {
-                    int n = Prefs.dockSize(c) + (code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
-                    if (n >= 0 && n < sizes.length) {
-                        Prefs.setDockSize(c, n);
-                        host.rebuildGrid();
-                        paint.run();
-                    }
-                }
-                return true;
-            }
-        });
-        row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (!pressable()) return;
-                Prefs.setDockSize(c, (Prefs.dockSize(c) + 1) % sizes.length);
-                host.rebuildGrid();
-                paint.run();
-            }
-        });
-        row.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            public void onFocusChange(View v, boolean has) {
-                bg.setColor(has ? FOCUS : SHEET_ROW);
-                bg.setStroke(has ? dp(2) : 0, has ? GLOW : 0);
-                v.setTranslationZ(has ? dp(5) : 0f);
-            }
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
-        row.setLayoutParams(lp);
-        return row;
     }
 
     private TextView sectionLabel(String s, boolean first) {
@@ -1723,61 +1598,6 @@ public final class OnboardingPanel {
             strip.addView(cell, lp);
             return img;
         }
-    }
-
-    /** A design in miniature: Classic's headed rows, or Dock's band along the bottom. */
-    private final class LayoutGlyph extends Drawable {
-        private final boolean dock;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF r = new RectF();
-
-        LayoutGlyph(boolean dock) { this.dock = dock; }
-
-        @Override public void draw(Canvas canvas) {
-            Rect b = getBounds();
-            float w = b.width(), h = b.height(), u = w / 58f;
-            canvas.save();
-            canvas.translate(b.left, b.top);
-            // The screen.
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(0x1FFFFFFF);
-            r.set(0, 0, w, h);
-            canvas.drawRoundRect(r, 4 * u, 4 * u, p);
-            if (dock) {
-                // The clock at the top left, the band, and its tiles.
-                p.setColor(0x80FFFFFF);
-                r.set(5 * u, 5 * u, 17 * u, 8 * u);
-                canvas.drawRoundRect(r, u, u, p);
-                p.setColor(0x33FFFFFF);
-                r.set(4 * u, h - 15 * u, w - 4 * u, h - 4 * u);
-                canvas.drawRoundRect(r, 2.5f * u, 2.5f * u, p);
-                p.setColor(GRAD2);
-                for (int i = 0; i < 4; i++) {
-                    float x = 6.5f * u + i * 11.5f * u;
-                    r.set(x, h - 13 * u, x + 10 * u, h - 6 * u);
-                    canvas.drawRoundRect(r, 1.5f * u, 1.5f * u, p);
-                }
-            } else {
-                // Two rows, each under the short line of its heading.
-                for (int row = 0; row < 2; row++) {
-                    float y = 5 * u + row * 14.5f * u;
-                    p.setColor(0x80FFFFFF);
-                    r.set(5 * u, y, 19 * u, y + 2 * u);
-                    canvas.drawRoundRect(r, u, u, p);
-                    p.setColor(GRAD2);
-                    for (int i = 0; i < 4; i++) {
-                        float x = 5 * u + i * 12.2f * u;
-                        r.set(x, y + 4 * u, x + 10.4f * u, y + 11 * u);
-                        canvas.drawRoundRect(r, 1.5f * u, 1.5f * u, p);
-                    }
-                }
-            }
-            canvas.restore();
-        }
-
-        @Override public void setAlpha(int a) { p.setAlpha(a); }
-        @Override public void setColorFilter(ColorFilter f) { p.setColorFilter(f); }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     // ---------------------------------------------------------------- text helpers

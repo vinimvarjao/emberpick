@@ -42,6 +42,8 @@ public final class FireTvSettingsPanel {
     private static final String A = "com.amazon.device.settings.action.";
     private static final String PERMISSION = "com.amazon.tv.permission.LAUNCHER_SETTINGS";
 
+    static final String CONTROLLERS = A + "CONTROLLERS";
+
     static final int ID = 0, TITLE = 1, ACTION = 2, HELP = 3;
 
     /**
@@ -59,7 +61,7 @@ public final class FireTvSettingsPanel {
             // Display & sounds. Seen on Fire OS 7 (an Insignia TV and a Fire TV Stick).
             { "mirroring", "Display mirroring", "com.amazon.cast.sink/.DisplayMirroringSinkActivity",
                     "Show the screen of a phone, tablet or computer on this TV (Miracast)." },
-            { "controllers", "Controllers & Bluetooth", A + "CONTROLLERS",
+            { "controllers", "Controllers & Bluetooth", CONTROLLERS,
                     "Pair a remote, a game controller or any Bluetooth device." },
             { "accessibility", "Accessibility", A + "ACCESSIBILITY",
                     "Captions, audio description, screen reader." },
@@ -226,8 +228,12 @@ public final class FireTvSettingsPanel {
         p.addHeader(c.getString(R.string.ftv_open_here));
         for (int i = 0; i < open.size(); i++) {
             final Intent intent = intentFor(open.get(i)[ACTION]);
+            final boolean bluetooth = "controllers".equals(open.get(i)[ID]);
             p.addRow(title(c, open.get(i)), "", new Runnable() {
-                public void run() { SetupPanel.start(c, intent); }
+                public void run() {
+                    if (bluetooth) host.showPanel(BluetoothPanel.build(c, host));
+                    else SetupPanel.start(c, intent);
+                }
             }).opens().setHelp(help(c, open.get(i)));
         }
         final Panel.Row all = p.addRow(c.getString(R.string.ftv_all),

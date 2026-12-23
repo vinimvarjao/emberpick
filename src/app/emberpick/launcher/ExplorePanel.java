@@ -47,8 +47,8 @@ import java.util.concurrent.Executors;
  */
 final class ExplorePanel {
 
-    private static final int NAVY = 0xFF0B1F38, TEXT = 0xFFEAF0F7, SUB = 0xFFA9BACC, MUTE = 0xFF7C8FA4;
-    private static final int ROW_BG = 0x14FFFFFF, FOCUS_BG = 0xFFE8EEF6, FOCUS_TEXT = 0xFF0B1F38, HEAD = 0xFF7FA8D8;
+    private static final int NAVY = Theme.BG, TEXT = Theme.TEXT, SUB = Theme.SUB, MUTE = Theme.MUTE;
+    private static final int ROW_BG = Theme.CARD, FOCUS_BG = Theme.CARD, FOCUS_TEXT = Theme.TEXT, HEAD = Theme.ACCENT;
     private static final int COLS = 5;
 
     private static final ExecutorService WORK = Net.pool(1);
@@ -127,19 +127,19 @@ final class ExplorePanel {
         chips.setOrientation(LinearLayout.HORIZONTAL);
         chips.setClipChildren(false);
         modeChip = new Chip(ctx.getString(R.string.dc_x_show), new Runnable() {
-            public void run() { cycleMode(); }
+            public void run() { pickMode(); }
         });
         kindChip = new Chip(ctx.getString(R.string.dc_x_kind), new Runnable() {
-            public void run() { cycleKind(); }
+            public void run() { pickKind(); }
         });
         genreChip = new Chip(ctx.getString(R.string.dc_x_genre), new Runnable() {
             public void run() { pickGenre(); }
         });
         orderChip = new Chip(ctx.getString(R.string.dc_x_order), new Runnable() {
-            public void run() { ExplorePanel.this.forYou = !ExplorePanel.this.forYou; restart(); }
+            public void run() { pickOrder(); }
         });
         formatChip = new Chip(ctx.getString(R.string.dc_x_format), new Runnable() {
-            public void run() { toggleFormat(); }
+            public void run() { pickFormat(); }
         });
         for (Chip ch : new Chip[] {modeChip, kindChip, genreChip, orderChip, formatChip}) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -206,7 +206,7 @@ final class ExplorePanel {
             cell.setFocusable(true);
             cell.setFocusableInTouchMode(true);
             cell.setPadding(dp(16), dp(8), dp(16), dp(9));
-            name = text(label.toUpperCase(java.util.Locale.getDefault()), 13, MUTE);
+            name = text(label.toUpperCase(java.util.Locale.getDefault()), 14, MUTE);
             name.setLetterSpacing(0.1f);
             value = text("", 17, TEXT);
             value.setSingleLine(true);
@@ -226,19 +226,40 @@ final class ExplorePanel {
 
         void paint() {
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(12));
-            bg.setColor(focused ? FOCUS_BG : ROW_BG);
-            cell.setBackground(bg);
-            name.setTextColor(focused ? 0xFF4A6178 : MUTE);
+            bg.setCornerRadius(dp(Theme.RADIUS));
+            bg.setColor(ROW_BG);
+            cell.setBackground(focused ? Theme.focused(cell, FOCUS_BG) : bg);
+            name.setTextColor(focused ? SUB : MUTE);
             value.setTextColor(focused ? FOCUS_TEXT : TEXT);
         }
     }
 
     private boolean local() { return !"discover".equals(mode); }
 
-    private void cycleMode() {
-        mode = "discover".equals(mode) ? Lists.LATER : Lists.LATER.equals(mode) ? Lists.REWATCH : "discover";
-        restart();
+    /** A filter's choices as a list, so they are all seen before one is taken. */
+    private void pick(int title, String[] labels, int current, final Choice choice) {
+        Panel p = new Panel(c, c.getString(title), null);
+        for (int i = 0; i < labels.length; i++) {
+            final int at = i;
+            p.addRow(labels[i], i == current ? "✓" : "", new Runnable() {
+                public void run() {
+                    host.closePanel();
+                    choice.take(at);
+                }
+            });
+        }
+        host.showPanel(p.root);
+    }
+
+    private interface Choice { void take(int at); }
+
+    private void pickMode() {
+        final String[] modes = { "discover", Lists.LATER, Lists.REWATCH };
+        String[] labels = { c.getString(R.string.dc_x_src_discover), c.getString(R.string.dc_later_row),
+                c.getString(R.string.dc_rewatch_row) };
+        pick(R.string.dc_x_show, labels, java.util.Arrays.asList(modes).indexOf(mode), new Choice() {
+            public void take(int at) { mode = modes[at]; restart(); }
+        });
     }
 
     private void refreshChips() {
@@ -252,12 +273,31 @@ final class ExplorePanel {
         formatChip.set(c.getString(grid ? R.string.dc_x_thumbs : R.string.dc_x_list));
     }
 
-    private void cycleKind() {
-        int i = 0;
-        for (int k = 0; k < Explore.KINDS.length; k++) if (Explore.KINDS[k].equals(kind)) i = k;
-        kind = Explore.KINDS[(i + 1) % Explore.KINDS.length];
-        if (Explore.seriesOnly(genre) && !kind.equals(Explore.ALL) && !kind.equals(Explore.SERIES)) genre = "";
-        restart();
+    private void pickKind() {
+        String[] labels = new String[Explore.KINDS.length];
+        for (int k = 0; k < labels.length; k++) labels[k] = Explore.kindName(c, Explore.KINDS[k]);
+        pick(R.string.dc_x_kind, labels, java.util.Arrays.asList(Explore.KINDS).indexOf(kind), new Choice() {
+            public void take(int at) {
+                kind = Explore.KINDS[at];
+                if (Explore.seriesOnly(genre) && !kind.equals(Explore.ALL) && !kind.equals(Explore.SERIES)) genre = "";
+                restart();
+            }
+        });
+    }
+
+    private void pickOrder() {
+        String[] labels = { c.getString(R.string.dc_x_foryou, DiscoverPanel.name(c, Taste.selected(c))),
+                c.getString(R.string.dc_x_trending) };
+        pick(R.string.dc_x_order, labels, forYou ? 0 : 1, new Choice() {
+            public void take(int at) { forYou = at == 0; restart(); }
+        });
+    }
+
+    private void pickFormat() {
+        String[] labels = { c.getString(R.string.dc_x_list), c.getString(R.string.dc_x_thumbs) };
+        pick(R.string.dc_x_format, labels, grid ? 1 : 0, new Choice() {
+            public void take(int at) { if (grid != (at == 1)) toggleFormat(); }
+        });
     }
 
     private void pickGenre() {
@@ -545,13 +585,13 @@ final class ExplorePanel {
         final View.OnFocusChangeListener paint = new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
                 GradientDrawable bg = new GradientDrawable();
-                bg.setCornerRadius(dp(12));
-                bg.setColor(has ? FOCUS_BG : ROW_BG);
-                row.setBackground(bg);
+                bg.setCornerRadius(dp(Theme.RADIUS));
+                bg.setColor(ROW_BG);
+                row.setBackground(has ? Theme.focused(row, FOCUS_BG) : bg);
                 name.setTextColor(has ? FOCUS_TEXT : TEXT);
-                meta.setTextColor(has ? 0xFF4A6178 : SUB);
-                why.setTextColor(has ? 0xFF2A5A94 : HEAD);
-                desc.setTextColor(has ? 0xFF4A6178 : MUTE);
+                meta.setTextColor(SUB);
+                why.setTextColor(HEAD);
+                desc.setTextColor(has ? SUB : MUTE);
                 // Past what was fetched up front: the Portuguese text is fetched when the row is reached.
                 if (has && Where.cachedInfo(t.id) == null) fillText(t, name, desc);
             }
@@ -656,12 +696,7 @@ final class ExplorePanel {
             view.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 public void onFocusChange(View v, boolean has) {
                     why.setVisibility(has && !t.why.isEmpty() ? View.VISIBLE : View.GONE);
-                    GradientDrawable ring = new GradientDrawable();
-                    ring.setCornerRadius(dp(8));
-                    if (has) ring.setStroke(dp(3), 0xF2FFFFFF);
-                    view.setForeground(has ? ring : null);
-                    view.setScaleX(has ? 1.06f : 1f);
-                    view.setScaleY(has ? 1.06f : 1f);
+                    view.setForeground(has ? new HardFocus(dp(2), dp(5), dp(Theme.RADIUS), 0, Theme.TEXT) : null);
                     view.setTranslationZ(has ? dp(8) : 0f);
                     if (has) maybeLoad();
                 }

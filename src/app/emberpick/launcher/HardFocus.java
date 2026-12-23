@@ -27,7 +27,8 @@ import android.graphics.drawable.Drawable;
  */
 final class HardFocus extends Drawable {
 
-    static final int ACCENT = 0xFFFFD23F;
+    /** The watching profile's colour; Look sets it. */
+    static int ACCENT = 0xFFFFAE45;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float stroke, shadow, radius;

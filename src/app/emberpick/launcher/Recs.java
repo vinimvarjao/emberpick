@@ -189,7 +189,7 @@ final class Recs {
                 for (int j = 0; j < g.length(); j++) t.genres[j] = g.optString(j);
             }
             String shown = o.optString("n", t.name);
-            Bitmap tile = compose(c, img, Prefs.compact(c) ? null : shown, w, h, again ? c.getString(R.string.dc_rewatch_badge) : null);
+            Bitmap tile = compose(c, img, null, w, h, again ? c.getString(R.string.dc_rewatch_badge) : null);
             if (tile == null) continue;
             AppModel.Item it = new AppModel.Item();
             it.type = AppModel.TYPE_TITLE;
@@ -330,36 +330,7 @@ final class Recs {
         it.label = c.getString(R.string.dc_more_tile);
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        if (Prefs.compact(c)) {
-            compactMore(c, cv, it.label, w, h);
-            it.banner = b;
-            return it;
-        }
-        float r = AppModel.dp(c, 8);
-        Path clip = new Path();
-        clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
-        cv.clipPath(clip);
-        Paint bg = new Paint();
-        bg.setShader(new LinearGradient(0, 0, w, h, 0xFF2A3F63, 0xFF152540, Shader.TileMode.CLAMP));
-        cv.drawRect(0, 0, w, h, bg);
-        TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        tp.setColor(0xFFFFFFFF);
-        tp.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        tp.setTextSize(h * 0.15f);
-        tp.setTextAlign(Paint.Align.CENTER);
-        cv.drawText(it.label, w / 2f, h * 0.52f, tp);
-        Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-        line.setColor(0xFFFFFFFF);
-        line.setStyle(Paint.Style.STROKE);
-        line.setStrokeWidth(h * 0.03f);
-        line.setStrokeCap(Paint.Cap.ROUND);
-        line.setStrokeJoin(Paint.Join.ROUND);
-        float cx = w / 2f, cy = h * 0.74f, a = h * 0.07f;
-        Path chev = new Path();
-        chev.moveTo(cx - a, cy - a);
-        chev.lineTo(cx + a, cy);
-        chev.lineTo(cx - a, cy + a);
-        cv.drawPath(chev, line);
+        compactMore(c, cv, it.label, w, h);
         it.banner = b;
         return it;
     }
@@ -516,7 +487,7 @@ final class Recs {
     /** Drops the backdrops no profile's list mentions any more. */
     private static void prune(Context c) {
         Set<String> used = new HashSet<String>();
-        for (String p : Taste.IDS) {
+        for (String p : Taste.ids(c)) {
             JSONArray a = read(json(c, p));
             if (a == null) continue;
             for (int i = 0; i < a.length(); i++) {

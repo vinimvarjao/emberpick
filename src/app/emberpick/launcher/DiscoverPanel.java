@@ -48,14 +48,25 @@ final class DiscoverPanel {
     // ------------------------------------------------------------------ names and avatars
 
     static String name(Context c, String profile) {
-        if (profile.equals(Taste.LENA)) return c.getString(R.string.dc_name_lena);
         if (profile.equals(Taste.BOTH)) return c.getString(R.string.dc_name_both);
-        return c.getString(R.string.dc_name_vini);
+        Taste.Person p = Taste.person(c, profile);
+        return p == null || p.name.isEmpty() ? c.getString(R.string.dc_name_default) : p.name;
     }
 
-    private static int avatar(String profile) {
-        if (profile.equals(Taste.LENA)) return R.drawable.ic_av_lena;
+    static int avatar(Context c, String profile) {
         if (profile.equals(Taste.BOTH)) return R.drawable.ic_av_both;
+        Taste.Person p = Taste.person(c, profile);
+        return face(p == null ? "" : p.face);
+    }
+
+    static int face(String face) {
+        if (face.equals("poodle")) return R.drawable.ic_av_lena;
+        if (face.equals("fox")) return R.drawable.ic_av_fox;
+        if (face.equals("panda")) return R.drawable.ic_av_panda;
+        if (face.equals("frog")) return R.drawable.ic_av_frog;
+        if (face.equals("bear")) return R.drawable.ic_av_bear;
+        if (face.equals("bunny")) return R.drawable.ic_av_bunny;
+        if (face.equals("penguin")) return R.drawable.ic_av_penguin;
         return R.drawable.ic_av_vini;
     }
 
@@ -66,17 +77,13 @@ final class DiscoverPanel {
         final Panel p = new Panel(c, c.getString(R.string.dc_title), c.getString(R.string.dc_sub));
 
         p.addHeader(c.getString(R.string.dc_profile));
-        Panel.Row who = p.addRow(name(c, prof),
-                c.getString(R.string.dc_profile_next, name(c, Taste.next(prof))), new Runnable() {
-                    public void run() {
-                        Taste.select(c, Taste.next(prof));
-                        host.replacePanel(build(c, host));
-                    }
-                });
+        Panel.Row who = p.addRow(name(c, prof), "", new Runnable() {
+            public void run() { host.showPanel(ProfilesPanel.pick(c, host)); }
+        }).opens();
         ImageView av = who.setThumb(44, 44);
         av.setBackground(null);
         av.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        av.setImageResource(avatar(prof));
+        av.setImageBitmap(Theme.smooth(c, avatar(c, prof), AppModel.dp(c, 44)));
         who.setHelp(c.getString(R.string.dc_profile_help));
 
         p.addHeader(c.getString(R.string.dc_find));
@@ -362,10 +369,9 @@ final class DiscoverPanel {
         if (offline) {
             p.addText(c.getString(R.string.dc_offline));
         } else {
-            if (Taste.votes(c, prof.equals(Taste.BOTH) ? Taste.VINI : prof).isEmpty()
-                    || (prof.equals(Taste.BOTH) && Taste.votes(c, Taste.LENA).isEmpty())) {
-                p.addText(c.getString(R.string.dc_recs_cold));
-            }
+            boolean cold = false;
+            for (String m : Taste.members(c, prof)) if (Taste.votes(c, m).isEmpty()) cold = true;
+            if (cold) p.addText(c.getString(R.string.dc_recs_cold));
             addTitles(c, host, p, ranked);
         }
         final SettingsPanel.Host h = host;

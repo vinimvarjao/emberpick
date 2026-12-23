@@ -73,7 +73,8 @@ final class Backgrounds {
      * The setting is saved by id, so presets can be added or moved without changing anyone's.
      */
     static final Preset[] PRESETS = {
-            new Preset("sky",      "Sky",      0xFF6991C7, 0xFFA3BDED, 0xFFFFFFFF, 0xFF2C2C2C, 0),
+            // Emberpick's own flat ground, the one the cards and text are drawn for.
+            new Preset("emberpick", "Emberpick", Theme.BG, Theme.BG, Theme.TEXT, Theme.TEXT, 0),
             new Preset("midnight", "Midnight", 0xFF0B1F38, 0xFF1D4E86, 0xFFFFFFFF, 0xFFE6EEF8, EDGE),
             new Preset("charcoal", "Charcoal", 0xFF1A1B1F, 0xFF3A3C44, 0xFFFFFFFF, 0xFFE6E6E6, EDGE),
             new Preset("dusk",     "Dusk",     0xFF2A1B3D, 0xFF6B3E7C, 0xFFFFFFFF, 0xFFF0E6F5, EDGE),
@@ -126,10 +127,13 @@ final class Backgrounds {
     /** The chosen look's id. A choice from before ids is read through its old position. */
     static String currentId(Context c) {
         String id = Prefs.backgroundId(c);
-        if (id != null) return id;
-        int i = Prefs.backgroundPosition(c);
-        // Out of range showed the default then too.
-        return (i >= 0 && i < BY_OLD_POSITION.length) ? BY_OLD_POSITION[i] : PRESETS[0].id;
+        if (id == null) {
+            int i = Prefs.backgroundPosition(c);
+            // Out of range showed the default then too.
+            id = (i >= 0 && i < BY_OLD_POSITION.length) ? BY_OLD_POSITION[i] : PRESETS[0].id;
+        }
+        // The light blue that was once the default: light text cannot be read on it.
+        return "sky".equals(id) ? PRESETS[0].id : id;
     }
 
     static Preset current(Context c) {

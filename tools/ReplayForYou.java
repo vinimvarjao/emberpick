@@ -91,7 +91,7 @@ public class ReplayForYou {
 
     static void report(String head, LinkedHashMap<String, Ranking.Config> configs) {
         System.out.println("\n" + head);
-        for (String profile : Taste.IDS) {
+        for (String profile : new String[] {Taste.VINI, Taste.LENA, Taste.BOTH}) {
             boolean both = profile.equals(Taste.BOTH);
             System.out.println("  [" + profile + "] "
                     + (both ? "no14 / no40 = favoritos escondidos dos dois que voltam; vini40 / lena40 = de cada um"

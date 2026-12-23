@@ -28,8 +28,8 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Who is watching and what each person likes. Two profiles, Vini and Lena, and "Juntos" (both),
- * which only ever reads. A rating is Loved it, Liked it or Not for me; what a person likes is
+ * Who is watching and what each person likes: a profile for each person at home, and "Juntos"
+ * (everyone) once there are two. A rating is Loved it, Liked it or Not for me; what a person likes is
  * worked out from the genres of what they rated, and candidates are ordered by it.
  *
  * Everything is a few kilobytes of JSON in the "taste" preference file, which Backup saves
@@ -41,7 +41,10 @@ import java.util.Random;
 final class Taste {
 
     static final String VINI = "vini", LENA = "lena", BOTH = "juntos";
-    static final String[] IDS = { VINI, LENA, BOTH };
+    /** The most people one TV keeps. */
+    static final int MAX_PEOPLE = 6;
+    /** The faces a profile can wear; MakeAvatars draws one of each. */
+    static final String[] FACES = { "cat", "poodle", "fox", "panda", "frog", "bear", "bunny", "penguin" };
     /** WATCHED is a title seen but not judged: it leaves the picks and counts for no taste. */
     static final int LOVE = 3, LIKE = 2, NO = 1, WATCHED = 4;
 
@@ -100,23 +103,133 @@ final class Taste {
     }
 
     /** Forget what was read, so a restore from backup is picked up. */
-    static synchronized void reload() { data = null; laterData = null; }
+    static synchronized void reload() { data = null; laterData = null; people = null; }
 
     // ------------------------------------------------------------------ who
 
+    static final class Person {
+        final String id;
+        /** Empty for the first profile of a new install, which is named in the TV's language. */
+        String name;
+        String face;
+        Person(String id, String name, String face) { this.id = id; this.name = name; this.face = face; }
+    }
+
+    private static List<Person> people;
+
+    static synchronized List<Person> people(Context c) {
+        if (people != null) return people;
+        people = new ArrayList<Person>();
+        try {
+            JSONArray a = new JSONArray(sp(c).getString("people", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                people.add(new Person(o.getString("id"), o.optString("name"), o.optString("face")));
+            }
+        } catch (Exception ignored) { }
+        if (people.isEmpty()) {
+            // Profiles were once fixed: an install from then keeps the two it had, and their ratings.
+            if (hadFixedProfiles(c)) {
+                people.add(new Person(VINI, "Vini", "cat"));
+                people.add(new Person(LENA, "Lena", "poodle"));
+            } else {
+                people.add(new Person("p1", "", "cat"));
+            }
+            savePeople(c);
+        }
+        return people;
+    }
+
+    private static boolean hadFixedProfiles(Context c) {
+        if (sp(c).contains(K_DATA) || sp(c).contains(K_PROFILE) || sp(c).contains(K_LATER)) return true;
+        try {
+            android.content.pm.PackageInfo me = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            return me.firstInstallTime != me.lastUpdateTime;
+        } catch (Throwable t) { return false; }
+    }
+
+    private static void savePeople(Context c) {
+        JSONArray a = new JSONArray();
+        for (Person p : people) {
+            try { a.put(new JSONObject().put("id", p.id).put("name", p.name).put("face", p.face)); }
+            catch (Exception ignored) { }
+        }
+        sp(c).edit().putString("people", a.toString()).commit();
+    }
+
+    static synchronized Person person(Context c, String id) {
+        for (Person p : people(c)) if (p.id.equals(id)) return p;
+        return null;
+    }
+
+    /** Who a profile stands for: everyone for "Juntos", otherwise just that person. */
+    static synchronized String[] members(Context c, String profile) {
+        if (!profile.equals(BOTH)) return new String[] { profile };
+        List<Person> all = people(c);
+        String[] out = new String[all.size()];
+        for (int i = 0; i < out.length; i++) out[i] = all.get(i).id;
+        return out;
+    }
+
+    /** Every profile that can be chosen. */
+    static synchronized List<String> ids(Context c) {
+        List<String> out = new ArrayList<String>();
+        for (Person p : people(c)) out.add(p.id);
+        if (out.size() > 1) out.add(BOTH);
+        return out;
+    }
+
     static synchronized String selected(Context c) {
-        String id = sp(c).getString(K_PROFILE, VINI);
-        for (String s : IDS) if (s.equals(id)) return id;
-        return VINI;
+        List<String> all = ids(c);
+        String id = sp(c).getString(K_PROFILE, "");
+        return all.contains(id) ? id : all.get(0);
     }
 
     static synchronized void select(Context c, String id) {
         sp(c).edit().putString(K_PROFILE, id).commit();
+        changed = true;
+        Recs.stale(c);
     }
 
-    static String next(String id) {
-        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return IDS[(i + 1) % IDS.length];
-        return VINI;
+    /** A new profile wearing the first face nobody has; null once the TV is full. */
+    static synchronized Person add(Context c, String name) {
+        List<Person> all = people(c);
+        if (all.size() >= MAX_PEOPLE) return null;
+        String face = FACES[0];
+        for (String f : FACES) {
+            boolean taken = false;
+            for (Person p : all) if (p.face.equals(f)) taken = true;
+            if (!taken) { face = f; break; }
+        }
+        Person p = new Person("p" + System.currentTimeMillis(), name, face);
+        all.add(p);
+        savePeople(c);
+        return p;
+    }
+
+    static synchronized void update(Context c, String id, String name, String face) {
+        Person p = person(c, id);
+        if (p == null) return;
+        p.name = name;
+        p.face = face;
+        savePeople(c);
+        changed = true;
+        Recs.stale(c);
+    }
+
+    /** Removes a profile with everything it rated, saved and hid. The last one stays. */
+    static synchronized void remove(Context c, String id) {
+        Person p = person(c, id);
+        if (p == null || people.size() < 2) return;
+        people.remove(p);
+        savePeople(c);
+        root(c).remove(id);
+        save(c);
+        laterRoot(c).remove(id);
+        laterRoot(c).remove(HIDDEN + id);
+        saveLater(c);
+        changed = true;
+        Recs.stale(c);
     }
 
     // ------------------------------------------------------------------ ratings
@@ -124,8 +237,10 @@ final class Taste {
     /** A rating (LOVE, LIKE, NO) or 0. For "Juntos", a rating only when both agree. */
     static synchronized int vote(Context c, String profile, String imdb) {
         if (profile.equals(BOTH)) {
-            int a = vote(c, VINI, imdb), b = vote(c, LENA, imdb);
-            return a == b ? a : 0;
+            String[] all = members(c, profile);
+            int first = vote(c, all[0], imdb);
+            for (String p : all) if (vote(c, p, imdb) != first) return 0;
+            return first;
         }
         JSONObject v = of(c, profile).optJSONObject(imdb);
         return v == null ? 0 : v.optInt("r", 0);
@@ -133,7 +248,10 @@ final class Taste {
 
     /** Whether a person has watched a title: marked as watched, or rated after it. */
     static synchronized boolean seen(Context c, String profile, String id) {
-        if (profile.equals(BOTH)) return seen(c, VINI, id) && seen(c, LENA, id);
+        if (profile.equals(BOTH)) {
+            for (String p : members(c, profile)) if (!seen(c, p, id)) return false;
+            return true;
+        }
         JSONObject v = of(c, profile).optJSONObject(id);
         return v != null && (v.optInt("r", 0) == WATCHED || v.optInt("s", 0) == 1);
     }
@@ -146,13 +264,10 @@ final class Taste {
     static synchronized void rate(Context c, String profile, Cinemeta.Title t, int rating) {
         if (profile.equals(BOTH)) {
             if (rating == 0) {
-                if (vote(c, VINI, t.id) == vote(c, LENA, t.id)) {
-                    rate(c, VINI, t, 0);
-                    rate(c, LENA, t, 0);
-                }
+                if (vote(c, BOTH, t.id) != 0) for (String p : members(c, BOTH)) rate(c, p, t, 0);
                 return;
             }
-            for (String p : new String[] {VINI, LENA}) {
+            for (String p : members(c, BOTH)) {
                 int cur = vote(c, p, t.id);
                 if (cur == 0 || cur == WATCHED || cur == rating || rating == WATCHED) rate(c, p, t, rating);
             }
@@ -285,7 +400,8 @@ final class Taste {
     /** Whether a title is no pick for a profile: rated (by either, for "Juntos") or hidden. */
     static synchronized boolean settled(Context c, String profile, String id) {
         if (isHidden(c, profile, id)) return true;
-        return profile.equals(BOTH) ? vote(c, VINI, id) != 0 || vote(c, LENA, id) != 0 : vote(c, profile, id) != 0;
+        for (String p : members(c, profile)) if (vote(c, p, id) != 0) return true;
+        return false;
     }
 
     /** What a profile marked to watch later, newest first. */
@@ -304,15 +420,20 @@ final class Taste {
     static synchronized List<Vote> rewatch(Context c, String profile) {
         List<Vote> out = new ArrayList<Vote>();
         if (profile.equals(BOTH)) {
-            Map<String, Vote> lena = new HashMap<String, Vote>();
-            for (Vote v : votes(c, LENA)) if (liked(v)) lena.put(v.id, v);
-            for (Vote v : votes(c, VINI)) {
-                Vote l = lena.get(v.id);
-                if (!liked(v) || l == null) continue;
-                v.rating = Math.min(v.rating, l.rating);
-                v.at = Math.max(v.at, l.at);
-                out.add(v);
+            String[] all = members(c, profile);
+            List<Vote> common = new ArrayList<Vote>();
+            for (Vote v : votes(c, all[0])) if (liked(v)) common.add(v);
+            for (int m = 1; m < all.length; m++) {
+                Map<String, Vote> theirs = new HashMap<String, Vote>();
+                for (Vote v : votes(c, all[m])) if (liked(v)) theirs.put(v.id, v);
+                for (Iterator<Vote> it = common.iterator(); it.hasNext(); ) {
+                    Vote v = it.next(), other = theirs.get(v.id);
+                    if (other == null) { it.remove(); continue; }
+                    v.rating = Math.min(v.rating, other.rating);
+                    v.at = Math.max(v.at, other.at);
+                }
             }
+            out.addAll(common);
         } else {
             for (Vote v : votes(c, profile)) if (liked(v)) out.add(v);
         }
@@ -400,8 +521,13 @@ final class Taste {
         List<String> out = new ArrayList<String>();
         final Map<String, Double> scores = new HashMap<String, Double>();
         if (profile.equals(BOTH)) {
-            Map<String, Double> a = genreScores(c, VINI), b = genreScores(c, LENA);
-            for (String g : a.keySet()) if (b.containsKey(g)) scores.put(g, Math.min(a.get(g), b.get(g)));
+            String[] all = members(c, profile);
+            scores.putAll(genreScores(c, all[0]));
+            for (int m = 1; m < all.length; m++) {
+                Map<String, Double> other = genreScores(c, all[m]);
+                scores.keySet().retainAll(other.keySet());
+                for (Map.Entry<String, Double> e : scores.entrySet()) e.setValue(Math.min(e.getValue(), other.get(e.getKey())));
+            }
         } else {
             scores.putAll(genreScores(c, profile));
         }
@@ -421,22 +547,17 @@ final class Taste {
      * dislike comes first. Ties are broken with a daily shuffle, so the list does not stay put.
      */
     static synchronized List<Cinemeta.Title> rank(Context c, String profile, List<Cinemeta.Title> pool) {
-        final Map<String, Double> a, b;
-        if (profile.equals(BOTH)) { a = genreScores(c, VINI); b = genreScores(c, LENA); }
-        else { a = genreScores(c, profile); b = null; }
+        final List<Map<String, Double>> tastes = new ArrayList<Map<String, Double>>();
+        for (String p : members(c, profile)) tastes.add(genreScores(c, p));
         final Random rnd = new Random((System.currentTimeMillis() / 86400000L) * 31 + profile.hashCode());
         final Map<String, Double> scored = new HashMap<String, Double>();
         List<Cinemeta.Title> out = new ArrayList<Cinemeta.Title>();
         for (Cinemeta.Title t : pool) {
             if (scored.containsKey(t.id)) continue;
             if (settled(c, profile, t.id) || isLater(c, profile, t.id)) continue;
-            double s;
-            if (b == null) {
-                s = score(t, a);
-            } else {
-                double sa = score(t, a), sb = score(t, b);
-                s = ForYou.blend(new double[] {sa, sb});
-            }
+            double[] each = new double[tastes.size()];
+            for (int m = 0; m < each.length; m++) each[m] = score(t, tastes.get(m));
+            double s = each.length == 1 ? each[0] : ForYou.blend(each);
             scored.put(t.id, s + (rnd.nextDouble() - 0.5) * 0.08);
             out.add(t);
         }

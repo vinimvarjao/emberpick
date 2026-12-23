@@ -119,6 +119,32 @@ public final class Prefs {
         return sp(c).getStringSet(K_HIDDEN, Collections.<String>emptySet()).size();
     }
 
+    /** What a new install keeps off the home screen: system pieces and Amazon's storefronts. */
+    private static final String[] HIDDEN_AT_FIRST = {
+        "com.amazon.ftv.profilepicker", "com.amazon.ssm", "com.amazon.firetv.troubleshooting",
+        "com.android.providers.downloads.ui", "com.amazon.vizzini.ftvcds",
+        "com.amazon.shoptv.firetv.client", "com.amazon.minitv.android.app", "com.amazon.audiohome",
+        "com.amazon.hedwig", "com.amazon.spiderpork", "com.amazon.tahoe", "com.amazon.bueller.photos",
+    };
+
+    /**
+     * Sets the hidden list of a new install, once. An update of an install that never hid
+     * anything is left as it was: its owner is used to what is there.
+     */
+    static void applyDefaultHidden(Context c) {
+        if (sp(c).contains("hidden_defaults")) return;
+        SharedPreferences.Editor e = sp(c).edit().putBoolean("hidden_defaults", true);
+        try {
+            android.content.pm.PackageInfo me = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            if (!sp(c).contains(K_HIDDEN) && me.firstInstallTime == me.lastUpdateTime) {
+                Set<String> keys = new HashSet<String>();
+                for (String pkg : HIDDEN_AT_FIRST) keys.add("app:" + pkg);
+                e.putStringSet(K_HIDDEN, keys);
+            }
+        } catch (Throwable ignored) { }
+        e.apply();
+    }
+
     // ---------------------------------------------------------------- pinned tiles
 
     /** The most tiles the list keeps; entries for apps since uninstalled stay, so it can grow. */
@@ -176,26 +202,45 @@ public final class Prefs {
     public static void setSort(Context c, int v) { sp(c).edit().putInt(K_SORT, v).apply(); }
 
     public static int columns(Context c) {
-        int n = sp(c).getInt(K_COLUMNS, 6);
+        // Calm has its few large tiles, whatever size the other layouts were set to.
+        if (Look.layout(c) == Look.CALM) return 3;
+        int n = sp(c).getInt(mine(c, K_COLUMNS), 6);
         if (n < 4) n = 4;
         if (n > 8) n = 8;
         return n;
     }
-    public static void setColumns(Context c, int v) { sp(c).edit().putInt(K_COLUMNS, v).apply(); }
+    public static void setColumns(Context c, int v) { sp(c).edit().putInt(own(c, K_COLUMNS), v).apply(); }
 
-    public static boolean showInputs(Context c) { return sp(c).getBoolean(K_SEC_INPUTS, true); }
-    public static void setShowInputs(Context c, boolean v) { sp(c).edit().putBoolean(K_SEC_INPUTS, v).apply(); }
+    // ---------------------------------------------------------------- what each profile keeps
+
+    /** The watching profile's own key for a setting. */
+    private static String own(Context c, String key) { return key + ":" + Taste.selected(c); }
+
+    /** The key to read: the profile's own once it has one, else the one from before profiles had theirs. */
+    private static String mine(Context c, String key) {
+        String k = own(c, key);
+        return sp(c).contains(k) ? k : key;
+    }
+
+    static int layout(Context c) { return sp(c).getInt(own(c, "look_layout"), Look.SHELF); }
+    static void setLayout(Context c, int v) { sp(c).edit().putInt(own(c, "look_layout"), v).apply(); }
+
+    static int accent(Context c) { return sp(c).getInt(own(c, "look_accent"), 0); }
+    static void setAccent(Context c, int v) { sp(c).edit().putInt(own(c, "look_accent"), v).apply(); }
+
+    public static boolean showInputs(Context c) { return sp(c).getBoolean(mine(c, K_SEC_INPUTS), true); }
+    public static void setShowInputs(Context c, boolean v) { sp(c).edit().putBoolean(own(c, K_SEC_INPUTS), v).apply(); }
 
     public static boolean showNonTv(Context c) { return sp(c).getBoolean(K_SEC_NONTV, true); }
     public static void setShowNonTv(Context c, boolean v) { sp(c).edit().putBoolean(K_SEC_NONTV, v).apply(); }
 
     /** A Backgrounds.Preset id or Backgrounds.PHOTO_ID; null if the choice predates ids. */
-    public static String backgroundId(Context c) { return sp(c).getString(K_BACKGROUND_ID, null); }
+    public static String backgroundId(Context c) { return sp(c).getString(mine(c, K_BACKGROUND_ID), null); }
     /** How 1.6.4 and earlier saved it: a position in that version's list (0, Sky, if unset). */
     public static int backgroundPosition(Context c) { return sp(c).getInt(K_BACKGROUND, 0); }
     /** The id, and the old position too unless it is -1 (a look those versions did not have). */
     public static void setBackground(Context c, String id, int oldPosition) {
-        SharedPreferences.Editor e = sp(c).edit().putString(K_BACKGROUND_ID, id);
+        SharedPreferences.Editor e = sp(c).edit().putString(own(c, K_BACKGROUND_ID), id);
         if (oldPosition >= 0) e.putInt(K_BACKGROUND, oldPosition);
         e.apply();
     }
@@ -298,8 +343,6 @@ public final class Prefs {
     }
 
     /** "Good evening" at the top left. Off by default. */
-    public static boolean greeting(Context c) { return sp(c).getBoolean(K_GREETING, false); }
-    public static void setGreeting(Context c, boolean v) { sp(c).edit().putBoolean(K_GREETING, v).apply(); }
 
     /** The date at the top left, one of DATE_*. Off by default. */
     public static int dateFormat(Context c) { return sp(c).getInt(K_DATE, DATE_OFF); }
@@ -326,23 +369,6 @@ public final class Prefs {
     public static String bingMarket(Context c) { return sp(c).getString(K_BING_MARKET, ""); }
     public static void setBingMarket(Context c, String v) { sp(c).edit().putString(K_BING_MARKET, v).apply(); }
 
-    /** The home screen's layout: the sections, or the dock design from PR #27. */
-    public static final int DESIGN_CLASSIC = 0;
-    public static final int DESIGN_DOCK = 1;
-    /** The dock's order of rows, drawn small and flat: more on a screen, no band, no zoom. */
-    public static final int DESIGN_COMPACT = 2;
-    public static int design(Context c) { return sp(c).getInt("home_design", DESIGN_CLASSIC); }
-    public static void setDesign(Context c, int v) { sp(c).edit().putInt("home_design", v).apply(); }
-    /** The dock's layout is what the home screen draws: Dock or Compact chosen, with or without Simple mode. */
-    public static boolean dockLayout(Context c) { return design(c) != DESIGN_CLASSIC; }
-    public static boolean compact(Context c) { return design(c) == DESIGN_COMPACT; }
-
-    /** The dock's tile size, 0 (small) to 3 (extra large); medium by default. */
-    public static int dockSize(Context c) {
-        int n = sp(c).getInt("dock_size", 1);
-        return (n < 0 || n > 3) ? 1 : n;
-    }
-    public static void setDockSize(Context c, int v) { sp(c).edit().putInt("dock_size", v).apply(); }
 
     /**
      * The Fire TV settings shortcuts: off, a row on the home screen (placed among the other
@@ -373,21 +399,10 @@ public final class Prefs {
     /** Dock's grid as it was drawn before it had an order of its own. */
     private static final String[] ROWS_DOCK = { ROW_INPUTS, ROW_SHORTCUTS, ROW_TV, ROW_NONTV };
 
-    /**
-     * The home screen's rows, top to bottom; every row once, shown or not, so a row switched
-     * off keeps its place. The restore tile and the Live TV first tile sit above them all.
-     * Dock keeps its own order for the grid under the dock, so switching designs leaves each
-     * one as it was set.
-     */
+    /** The order of the rows chosen in Settings. */
     public static List<String> rowOrder(Context c) {
-        String s;
-        if (dockLayout(c)) {
-            s = sp(c).getString(K_ROW_ORDER_DOCK, null);
-            if (s == null) s = join(Arrays.asList(ROWS_DOCK));
-        } else {
-            s = sp(c).getString(K_ROW_ORDER, null);
-            if (s == null) s = firstRowOrder(c);
-        }
+        String s = sp(c).getString(K_ROW_ORDER_DOCK, null);
+        if (s == null) s = join(Arrays.asList(ROWS_DOCK));
         List<String> out = new ArrayList<String>();
         for (String k : s.split(",")) {
             if (Arrays.asList(ROWS_USUAL).contains(k) && !out.contains(k)) out.add(k);
@@ -396,11 +411,11 @@ public final class Prefs {
         return out;
     }
     public static void setRowOrder(Context c, List<String> order) {
-        sp(c).edit().putString(dockLayout(c) ? K_ROW_ORDER_DOCK : K_ROW_ORDER, join(order)).apply();
+        sp(c).edit().putString(K_ROW_ORDER_DOCK, join(order)).apply();
     }
-    /** The order Reset to Default puts back, for the design in use. */
+    /** The order Reset to Default puts back. */
     public static List<String> usualRowOrder(Context c) {
-        return new ArrayList<String>(Arrays.asList(dockLayout(c) ? ROWS_DOCK : ROWS_USUAL));
+        return new ArrayList<String>(Arrays.asList(ROWS_DOCK));
     }
     private static String join(List<String> keys) {
         StringBuilder b = new StringBuilder();
@@ -457,9 +472,9 @@ public final class Prefs {
     }
 
     /** Whether the home screen shows the picks and lists (and so asks the movie services for them). */
-    public static boolean homePicks(Context c) { return sp(c).getBoolean(K_HOME_PICKS, true); }
+    public static boolean homePicks(Context c) { return sp(c).getBoolean(mine(c, K_HOME_PICKS), true); }
     public static void setHomePicks(Context c, boolean v) {
-        sp(c).edit().putBoolean(K_HOME_PICKS, v).apply();
+        sp(c).edit().putBoolean(own(c, K_HOME_PICKS), v).apply();
     }
 
     /** Epoch millis of the last automatic check; used to throttle to once a day. */

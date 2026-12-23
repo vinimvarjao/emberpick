@@ -13,6 +13,7 @@ are.
 | `WRITE_SECURE_SETTINGS` | Optional. TV Health applies animation-scale and ad-tracking settings | Declared but not held unless you grant it with `pm grant` (or the on-device tunnel grants it). Without it those pages are read-only and show the command instead. |
 | `READ_LOGS` | Optional. Lets Emberpick cover Amazon's home screen before it appears, and makes Home work while Amazon's home screen is showing | Declared but not held unless you grant it with `pm grant` (setup does this over the tunnel). See *The system log* below. |
 | `SYSTEM_ALERT_WINDOW` | Fallback only | The overlay normally uses `TYPE_ACCESSIBILITY_OVERLAY`, which needs no permission. Declared for devices that refuse that window type. |
+| `BLUETOOTH`, `BLUETOOTH_ADMIN` | Bluetooth page | Lists paired devices and connects or disconnects a speaker or headphones, only when pressed. Nothing is sent anywhere. |
 | `PACKAGE_USAGE_STATS` | Optional, unused in practice | Ordering is tracked internally; this is only read if the appop happens to be granted, to pick up launches predating install. |
 | `RECEIVE_BOOT_COMPLETED` | Open the launcher at boot | |
 | `READ_/WRITE_EXTERNAL_STORAGE` | Optional. Settings backup | Declared but not held unless you grant it with `pm grant`. Writes `/sdcard/Emberpick/settings-backup.json` with the preferences only (never the ADB key), and reads it back on a fresh install. The preferences include the ratings and lists of the Discover profiles; the file is readable by any app that holds storage access. |

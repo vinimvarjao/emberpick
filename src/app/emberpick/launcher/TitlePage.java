@@ -54,8 +54,8 @@ import java.util.concurrent.ExecutorService;
  */
 final class TitlePage {
 
-    private static final int TEXT = 0xFFFFFFFF, SUB = 0xFFC9D3DE, WHY = 0xFF9CC4F2;
-    private static final int PILL = 0x24FFFFFF, FOCUS_BG = 0xFFF4F7FA, FOCUS_TEXT = 0xFF0B1F38;
+    private static final int TEXT = Theme.TEXT, SUB = Theme.SUB, WHY = Theme.ACCENT;
+    private static final int PILL = Theme.CARD, FOCUS_BG = Theme.CARD, FOCUS_TEXT = Theme.TEXT;
     private static final int COLUMN = 520;
 
     private static final ExecutorService WORK = Net.pool(4);
@@ -74,6 +74,7 @@ final class TitlePage {
     private final ImageView art;
     private final LinearLayout column, actions, similar;
     private final TextView title, meta, why, synopsis, credits, status, caption, similarHead;
+    private View firstMark;
     private final TextView watch, trailer, more;
     private final List<Runnable> paints = new ArrayList<Runnable>();
     private Runnable onWatch;
@@ -137,16 +138,15 @@ final class TitlePage {
         status.setVisibility(View.GONE);
 
         LinearLayout marks = row(12);
+        marks.setGravity(Gravity.TOP);
+        // Each cell is wider than its button: pull the row back so the buttons line up with the text.
+        ((LinearLayout.LayoutParams) marks.getLayoutParams()).leftMargin = -dp(16);
         mark(marks, R.drawable.ic_rate_love, 0xFFFF6B9A, Taste.LOVE);
         mark(marks, R.drawable.ic_rate_like, 0xFF7BD88F, Taste.LIKE);
         mark(marks, R.drawable.ic_rate_no, 0xFFF0B35A, Taste.NO);
         mark(marks, R.drawable.ic_rate_seen, 0xFF8FB8FF, Taste.WATCHED);
         mark(marks, R.drawable.ic_rate_later, 0xFFE0C070, 0);
-        caption = plain(14, SUB);
-        caption.setSingleLine(true);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        clp.leftMargin = dp(8);
-        marks.addView(caption, clp);
+        caption = text(14, SUB, 1, 6);
 
         similarHead = text(17, TEXT, 1, 22);
         similarHead.setText(R.string.dc_p_similar);
@@ -199,7 +199,7 @@ final class TitlePage {
 
     private GradientDrawable round(int color) {
         GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(22));
+        g.setCornerRadius(dp(Theme.RADIUS));
         g.setColor(color);
         return g;
     }
@@ -218,7 +218,7 @@ final class TitlePage {
         v.setBackground(round(PILL));
         v.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View x, boolean has) {
-                v.setBackground(round(has ? FOCUS_BG : PILL));
+                v.setBackground(has ? Theme.focused(v, FOCUS_BG) : round(PILL));
                 v.setTextColor(has ? FOCUS_TEXT : TEXT);
                 if (has) toTop();
             }
@@ -230,11 +230,11 @@ final class TitlePage {
         return v;
     }
 
-    /** A round mark; what it is called shows beside the row while it has focus. A mark of 0 is "watch later". */
+    /** A round mark with its name under it. A mark of 0 is "watch later". */
     private void mark(LinearLayout in, int res, final int color, final int rating) {
         final ImageView v = new ImageView(c);
         final String label = rating == 0 ? c.getString(R.string.dc_later) : DiscoverPanel.ratingLabel(c, rating);
-        v.setImageResource(res);
+        v.setImageBitmap(Theme.smooth(c, res, dp(22)));
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
         v.setPadding(dp(11), dp(11), dp(11), dp(11));
         v.setFocusable(true);
@@ -243,9 +243,9 @@ final class TitlePage {
         final Runnable paint = new Runnable() {
             public void run() {
                 boolean on = isOn(rating), has = v.isFocused();
-                GradientDrawable g = round(has ? FOCUS_BG : PILL);
+                GradientDrawable g = round(PILL);
                 if (on) g.setStroke(dp(2), color);
-                v.setBackground(g);
+                v.setBackground(has ? Theme.focused(v, FOCUS_BG) : g);
                 v.setSelected(on);
                 v.setColorFilter(on ? color : has ? FOCUS_TEXT : TEXT, PorterDuff.Mode.SRC_IN);
             }
@@ -254,10 +254,10 @@ final class TitlePage {
         v.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View x, boolean has) {
                 paint.run();
-                caption.setText(has ? label : voters());
                 if (has) toTop();
             }
         });
+        if (firstMark == null) firstMark = v;
         v.setOnClickListener(new View.OnClickListener() {
             public void onClick(View x) {
                 boolean on = isOn(rating);
@@ -269,8 +269,20 @@ final class TitlePage {
             }
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        lp.rightMargin = dp(8);
-        in.addView(v, lp);
+        LinearLayout cell = new LinearLayout(c);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        cell.setClipChildren(false);
+        cell.addView(v, lp);
+        TextView name = plain(12, SUB);
+        name.setText(label);
+        name.setGravity(Gravity.CENTER);
+        name.setMaxLines(2);
+        name.setPadding(0, dp(6), 0, 0);
+        // The button already says it to a screen reader.
+        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(name);
+        in.addView(cell, new LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private boolean isOn(int rating) {
@@ -287,8 +299,11 @@ final class TitlePage {
     /** What each of the two made of it. */
     private String voters() {
         StringBuilder s = new StringBuilder();
-        for (String p : new String[] {Taste.VINI, Taste.LENA}) {
+        String[] all = Taste.members(c, Taste.BOTH);
+        for (String p : all) {
             int v = Taste.vote(c, p, t.id);
+            // With more than two at home, only those who said something: the line has one row.
+            if (v == 0 && all.length > 2) continue;
             int res = v == Taste.LOVE ? R.string.dc_p_loved : v == Taste.LIKE ? R.string.dc_p_liked
                     : v == Taste.NO ? R.string.dc_p_disliked : v == Taste.WATCHED ? R.string.dc_p_watched : R.string.dc_p_unrated;
             s.append(s.length() == 0 ? "" : "  ·  ").append(c.getString(res, DiscoverPanel.name(c, p)));
@@ -417,11 +432,12 @@ final class TitlePage {
             show(status, c.getString(list == null ? R.string.dc_where_failed : R.string.dc_not_in_apps));
             if (stremio) {
                 watch.setText(R.string.dc_open_stremio);
+                if (list != null) show(status, c.getString(R.string.dc_only_stremio));
                 onWatch = new Runnable() { public void run() { openStremio(); } };
                 stremio = false;
             } else {
                 boolean had = watch.isFocused();
-                View next = trailer.getVisibility() == View.VISIBLE ? trailer : ((ViewGroup) caption.getParent()).getChildAt(0);
+                View next = trailer.getVisibility() == View.VISIBLE ? trailer : firstMark;
                 if (had) next.requestFocus();
                 watch.setVisibility(View.GONE);
             }
@@ -529,12 +545,7 @@ final class TitlePage {
         card.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         card.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                GradientDrawable ring = new GradientDrawable();
-                ring.setCornerRadius(dp(8));
-                ring.setStroke(dp(3), 0xF2FFFFFF);
-                card.setForeground(has ? ring : null);
-                card.setScaleX(has ? 1.06f : 1f);
-                card.setScaleY(has ? 1.06f : 1f);
+                card.setForeground(has ? new HardFocus(dp(2), dp(5), dp(Theme.RADIUS), 0, Theme.TEXT) : null);
                 if (has) scroll.smoothScrollTo(0, column.getHeight());
             }
         });

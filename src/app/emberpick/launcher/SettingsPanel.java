@@ -56,6 +56,9 @@ public final class SettingsPanel {
         final Panel p = new Panel(c, c.getString(R.string.set_title),
                 "Emberpick " + UpdateChecker.installedVersionName(c), Panel.SHEET);
 
+        p.addRow(c.getString(R.string.lk_title), "", new Runnable() {
+            public void run() { host.showPanel(LookPanel.build(c, host)); }
+        }).opens().setHelp(c.getString(R.string.lk_help));
         final Panel.Row home = p.addRow(c.getString(R.string.set_home), homeSummary(c), null).opens();
         home.setValueColor(0xFF8FA3B8);
         home.setHelp(c.getString(R.string.set_home_help));
@@ -115,6 +118,9 @@ public final class SettingsPanel {
         setup.cell.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { host.showPanel(SetupPanel.build(c, host)); }
         });
+
+        // The fix sits right under the warning.
+        if (!ready) addTurnOnRow(c, host, p, setup);
 
         // The guide a new install starts with, for anyone who skipped it or wants its
         // newer steps. It replaces this page, so finishing it lands on the home screen.
@@ -201,48 +207,10 @@ public final class SettingsPanel {
 
     // ---------------------------------------------------------------- home screen
 
-    /** The dock layout is what the home screen draws: Dock chosen, and not Simple mode. */
-    private static boolean dockLayout(Context c) {
-        return Prefs.dockLayout(c);
-    }
-
     private static View buildHome(final Context c, final Host host, final Runnable changed) {
         final Panel p = new Panel(c, c.getString(R.string.set_home), null, Panel.SHEET);
 
-        // The design first: it decides what the rest of the page means. Dock size shows
-        // only with Dock; Row order (further down) keeps one order per design.
-        final int[] designs = { R.string.opt_design_classic, R.string.opt_design_dock, R.string.opt_design_compact };
-        final int[] sizes = { R.string.opt_dock_s, R.string.opt_dock_m, R.string.opt_dock_l, R.string.opt_dock_xl };
         final Panel.Row[] orderRow = new Panel.Row[1];
-        final Panel.Row design = p.addRow(c.getString(R.string.opt_design),
-                c.getString(designs[Prefs.design(c)]), null);
-        final Panel.Row dockSize = p.addRow(c.getString(R.string.opt_dock_size),
-                c.getString(sizes[Prefs.dockSize(c)]), null);
-        dockSize.cell.setVisibility(Prefs.design(c) == Prefs.DESIGN_DOCK ? View.VISIBLE : View.GONE);
-        design.cell.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                int n = (Prefs.design(c) + 1) % designs.length;
-                Prefs.setDesign(c, n);
-                design.setValue(c.getString(designs[n]));
-                dockSize.cell.setVisibility(n == Prefs.DESIGN_DOCK ? View.VISIBLE : View.GONE);
-                if (orderRow[0] != null) orderRow[0].setValue(orderSummary(c));
-                // The banners are drawn for a design (size, corners, names), so draw them again.
-                AppModel.invalidateMetrics();
-                AppModel.reload(c);
-                host.rebuildGrid();
-                changed.run();
-            }
-        });
-        design.setHelp(c.getString(R.string.opt_design_help));
-        dockSize.cell.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                int n = (Prefs.dockSize(c) + 1) % sizes.length;
-                Prefs.setDockSize(c, n);
-                dockSize.setValue(c.getString(sizes[n]));
-                host.rebuildGrid();
-            }
-        });
-        dockSize.setHelp(c.getString(R.string.opt_dock_size_help));
 
         final Panel.Row hidden = p.addRow(c.getString(R.string.set_hidden),
                 String.valueOf(Prefs.hiddenCount(c)), null).opens();
@@ -302,17 +270,6 @@ public final class SettingsPanel {
                 host.rebuildGrid();
             }
         });
-
-        final Panel.Row greet = p.addRow(c.getString(R.string.opt_greeting), onOff(Prefs.greeting(c)), null).asSwitch();
-        greet.cell.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean n = !Prefs.greeting(c);
-                Prefs.setGreeting(c, n);
-                greet.setValue(onOff(n));
-                host.rebuildGrid();
-            }
-        });
-        greet.setHelp(c.getString(R.string.opt_greeting_help));
 
         final Panel.Row date = p.addRow(c.getString(R.string.opt_date), dateLabel(c), null);
         date.cell.setOnClickListener(new View.OnClickListener() {
@@ -517,7 +474,7 @@ public final class SettingsPanel {
                 host.rebuildGrid();
                 host.showRow(order.get(0));
             }
-        }).setHelp(c.getString(dockLayout(c) ? R.string.ro_reset_help_dock : R.string.ro_reset_help));
+        }).setHelp(c.getString(R.string.ro_reset_help_dock));
         p.addRow(c.getString(R.string.set_back), "", new Runnable() {
             public void run() { host.closePanel(); }
         });
@@ -592,7 +549,7 @@ public final class SettingsPanel {
 
     // ---------------------------------------------------------------- background
 
-    private static View buildLook(final Context c, final Host host, final Runnable changed) {
+    static View buildLook(final Context c, final Host host, final Runnable changed) {
         final Panel p = new Panel(c, c.getString(R.string.set_bg), null, Panel.SHEET);
 
         // One row per look, the one in use marked. Selecting one applies it at once, and the
@@ -865,9 +822,52 @@ public final class SettingsPanel {
         return p.root;
     }
 
+    /**
+     * One press to get the Home button back. Where this TV cannot do it alone yet, the press
+     * opens the setup page, which says what is missing.
+     */
+    private static void addTurnOnRow(final Context c, final Host host, Panel p, final Panel.Row setup) {
+        AdbBridge.init(c);
+        final Panel.Row row = p.addRow(c.getString(R.string.set_home_on), "", null);
+        final Runnable done = new Runnable() {
+            public void run() {
+                setup.setValue(c.getString(R.string.set_setup_done));
+                setup.setValueColor(0xFFA7D28F);
+                row.setValue(c.getString(R.string.v_on));
+                row.cell.setEnabled(false);
+            }
+        };
+        row.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (HomeWatchService.available(c)) {
+                    HomeWatchService.turnOn(c);
+                    done.run();
+                    return;
+                }
+                if (!AdbBridge.canRun(c)) {
+                    host.showPanel(SetupPanel.build(c, host));
+                    return;
+                }
+                row.setValue(c.getString(R.string.setup_log_working));
+                String current = null;
+                try {
+                    current = android.provider.Settings.Secure.getString(c.getContentResolver(),
+                            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                } catch (Throwable ignored) { }
+                AdbBridge.run(AdbBridge.selfSetupCommands(c, current), new AdbBridge.Callback() {
+                    public void onDone(boolean ok, String out) {
+                        HomeRedirectService.startHomeKeyWatch();
+                        if (ok && SetupPanel.homeWorks(c)) done.run();
+                        else host.showPanel(SetupPanel.build(c, host));
+                    }
+                });
+            }
+        });
+    }
+
     // ---------------------------------------------------------------- hidden list
 
-    private static View buildHiddenList(final Context c, final Host host) {
+    static View buildHiddenList(final Context c, final Host host) {
         final Panel p = new Panel(c, c.getString(R.string.set_hidden),
                 c.getString(R.string.set_hidden_sub), Panel.SHEET);
 
