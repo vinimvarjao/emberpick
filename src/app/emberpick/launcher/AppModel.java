@@ -851,7 +851,7 @@ public final class AppModel {
             Canvas cv = new Canvas(out);
             int tone = icon == null ? 0 : dominantColor(icon);
             if (tone == 0) {
-                cv.drawColor(0xFF2E3440);
+                cv.drawColor(Theme.CARD);
             } else {
                 float[] hsv = new float[3];
                 android.graphics.Color.colorToHSV(tone, hsv);
@@ -859,7 +859,7 @@ public final class AppModel {
                 hsv[2] = 0.32f;
                 cv.drawColor(android.graphics.Color.HSVToColor(hsv));
             }
-            int pad = Math.round(w * 0.07f), gap = Math.round(w * 0.05f);
+            int pad = Math.round(w * 0.07f), gap = label.isEmpty() ? 0 : Math.round(w * 0.05f);
             int box = icon == null ? 0 : Math.round(h * 0.48f);
             android.text.TextPaint tp = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
             tp.setColor(0xFFFFFFFF);
@@ -1043,6 +1043,7 @@ public final class AppModel {
                 cv.drawBitmap(b, null, new Rect(l, t, l + dw, t + dh), p);
             }
             smoothCorners(cv, dp(c, cornerDp(c)));
+            b.recycle();
             return out;
         } catch (Throwable t) {
             return b;

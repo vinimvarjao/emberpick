@@ -478,6 +478,7 @@
   <!-- Fonds d\'écran -->
   <string name="bg_midnight">Minuit</string>
   <string name="bg_charcoal">Anthracite</string>
+  <string name="bg_reflex">Reflet</string>
   <string name="bg_dusk">Crépuscule</string>
   <string name="bg_black">Noir</string>
   <string name="bg_night">Nuit</string>
@@ -799,7 +800,9 @@
   <string name="bar_app">Personnaliser</string>
   <string name="bt_tap_connect">Appuyez pour connecter</string>
   <string name="dc_only_stremio">Absent de vos applis. Stremio cherche une source.</string>
-  <string name="home_more_apps">Plus d’applis</string>
+  <string name="home_sec_dock">Vos applis</string>
+  <string name="home_sec_more">Autres</string>
+  <string name="home_more_apps">Applis masquées</string>
   <string name="home_more_bring">Remettre sur l’écran d’accueil</string>
   <string name="set_home_on">Activer le bouton Accueil</string>
   <string name="dc_name_default">Vous</string>

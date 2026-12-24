@@ -482,6 +482,7 @@
   <!-- Hintergründe: bg_<Name der Voreinstellung in Kleinbuchstaben> -->
   <string name="bg_midnight">Mitternacht</string>
   <string name="bg_charcoal">Anthrazit</string>
+  <string name="bg_reflex">Spiegelung</string>
   <string name="bg_dusk">Dämmerung</string>
   <string name="bg_black">Schwarz</string>
   <string name="bg_night">Nacht</string>
@@ -803,7 +804,9 @@
   <string name="bar_app">Anpassen</string>
   <string name="bt_tap_connect">Zum Verbinden drücken</string>
   <string name="dc_only_stremio">Nicht in deinen Apps. Stremio sucht eine Quelle.</string>
-  <string name="home_more_apps">Mehr Apps</string>
+  <string name="home_sec_dock">Deine Apps</string>
+  <string name="home_sec_more">Sonstiges</string>
+  <string name="home_more_apps">Ausgeblendete Apps</string>
   <string name="home_more_bring">Zurück auf den Startbildschirm</string>
   <string name="set_home_on">Home-Taste aktivieren</string>
   <string name="dc_name_default">Du</string>

@@ -482,6 +482,7 @@
   <!-- Backgrounds: bg_<preset name in lower case> -->
   <string name="bg_midnight">午夜藍</string>
   <string name="bg_charcoal">炭灰</string>
+  <string name="bg_reflex">倒影</string>
   <string name="bg_dusk">黃昏紫</string>
   <string name="bg_black">純黑</string>
   <string name="bg_night">夜幕</string>
@@ -803,7 +804,9 @@
   <string name="bar_app">自訂</string>
   <string name="bt_tap_connect">按下即可連接</string>
   <string name="dc_only_stremio">您的應用程式沒有此內容。Stremio 會搜尋來源。</string>
-  <string name="home_more_apps">更多應用程式</string>
+  <string name="home_sec_dock">你的應用程式</string>
+  <string name="home_sec_more">其他</string>
+  <string name="home_more_apps">隱藏的應用程式</string>
   <string name="home_more_bring">移回主畫面</string>
   <string name="set_home_on">啟用主畫面按鈕</string>
   <string name="dc_name_default">你</string>

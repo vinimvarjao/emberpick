@@ -240,6 +240,11 @@ final class Recs {
 
     /** A backdrop file decoded at about the width asked for. */
     static Bitmap decode(File img, int w) {
+        return decode(img, w, Bitmap.Config.ARGB_8888);
+    }
+
+    /** As above, in the given format: RGB_565 halves an opaque picture that stays in memory. */
+    static Bitmap decode(File img, int w, Bitmap.Config config) {
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
@@ -248,6 +253,7 @@ final class Recs {
             while (o.outWidth / (sample * 2) >= w) sample *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = sample;
+            o.inPreferredConfig = config;
             Bitmap b = BitmapFactory.decodeFile(img.getPath(), o);
             // A file that is no picture is let go, so it is fetched again rather than kept for ever.
             if (b == null) img.delete();

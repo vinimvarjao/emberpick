@@ -744,6 +744,9 @@ public class HomeRedirectService extends AccessibilityService {
             Log.w(TAG, "removeView failed: " + t);
         }
         attached = null;
+        // The grid is kept for the next Home press; its large pictures need not be.
+        if (home != null) home.releaseArt();
+        if (!MainActivity.visible) Backgrounds.drop();
     }
 
     // ---------------------------------------------------------------- events

@@ -457,6 +457,7 @@
     <string name="photo_no_answer">sin respuesta; inténtalo de nuevo</string>
     <string name="bg_midnight">Medianoche</string>
     <string name="bg_charcoal">Carbón</string>
+    <string name="bg_reflex">Reflejo</string>
     <string name="bg_dusk">Crepúsculo</string>
     <string name="bg_black">Negro</string>
     <string name="bg_night">Noche</string>
@@ -764,7 +765,9 @@
   <string name="bar_app">Personalizar</string>
   <string name="bt_tap_connect">Pulsa para conectar</string>
   <string name="dc_only_stremio">No está en tus apps. Stremio busca una fuente.</string>
-  <string name="home_more_apps">Más apps</string>
+  <string name="home_sec_dock">Tus apps</string>
+  <string name="home_sec_more">Otros</string>
+  <string name="home_more_apps">Apps ocultas</string>
   <string name="home_more_bring">Devolver a la pantalla de inicio</string>
   <string name="set_home_on">Activar el botón Inicio</string>
   <string name="dc_name_default">Tú</string>

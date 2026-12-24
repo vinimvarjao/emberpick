@@ -43,6 +43,7 @@ final class Hero {
     private final ImageView art;
     private final TextView title, meta, why;
     private String showing;
+    private boolean released;
 
     Hero(final Context c) {
         this.c = c;
@@ -101,15 +102,33 @@ final class Hero {
         }
         meta.setText(m);
         why.setText(t == null ? "" : t.why);
+        load(id);
+    }
+
+    /** Lets the picture go while the grid is off screen; restore() reads it again. */
+    void release() {
+        released = true;
+        art.setImageBitmap(null);
+    }
+
+    void restore() {
+        if (!released) return;
+        released = false;
+        if (showing != null) load(showing);
+    }
+
+    private void load(final String id) {
+        released = false;
         art.setImageBitmap(null);
         WORK.execute(new Runnable() {
             public void run() {
                 // Passed by already: the next one is what is wanted.
                 if (!id.equals(showing)) return;
                 File f = Backdrops.ensure(c, id);
-                final Bitmap b = f == null ? null : Recs.decode(f, AppModel.dp(c, 420));
+                final Bitmap b = f == null ? null : Recs.decode(f, AppModel.dp(c, 420),
+                        Bitmap.Config.RGB_565);
                 UI.post(new Runnable() {
-                    public void run() { if (id.equals(showing)) art.setImageBitmap(b); }
+                    public void run() { if (!released && id.equals(showing)) art.setImageBitmap(b); }
                 });
             }
         });

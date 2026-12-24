@@ -269,7 +269,9 @@ public class HomeGrid implements SettingsPanel.Host {
             // every move along it and keepAtTop() pulled it back: a jump each time. A tile that
             // is already fully on screen needs no scroll.
             @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
-                if (r.top >= getScrollY() && r.bottom <= getScrollY() + getHeight()) return 0;
+                // Below the fade under the top bar, too, unless the page is at its top.
+                int clear = getScrollY() == 0 ? 0 : getVerticalFadingEdgeLength();
+                if (r.top >= getScrollY() + clear && r.bottom <= getScrollY() + getHeight()) return 0;
                 return super.computeScrollDeltaToGetChildRectOnScreen(r);
             }
 
@@ -435,12 +437,24 @@ public class HomeGrid implements SettingsPanel.Host {
     private Backgrounds.Preset look;
     /** What is painted now, so an unchanged setting costs only a file stat. */
     private String painted;
+    /** The background that follows the title in focus; made only when it is the chosen one. */
+    private Reflex reflex;
+    /** The tile it takes its colours from. */
+    private Bitmap reflected;
+
+    /** Paints the reflection from the last title focused, or the glow when there is none. */
+    private void reflectTitle() {
+        if (reflex == null) return;
+        if (reflected != null) reflex.show(reflected);
+        else reflex.glow();
+    }
 
     /**
      * Read the background setting and repaint what depends on it. Cheap; no rebuild. A
      * photo is decoded off the main thread, and this runs again once it has loaded.
      */
     public void applyBackground() {
+        if (hero != null) hero.restore();
         BingWallpaper.refresh(ctx, false, new Runnable() {
             public void run() { applyBackground(); }
         });
@@ -481,8 +495,14 @@ public class HomeGrid implements SettingsPanel.Host {
         if (state.equals(painted)) return;
         painted = state;
         look = p;
-        root.setBackground(photo != null ? Backgrounds.photoDrawable(ctx, photo)
-                : Backgrounds.drawable(p));
+        if (Backgrounds.REFLEX_ID.equals(p.id)) {
+            if (reflex == null) reflex = new Reflex();
+            root.setBackground(reflex);
+            reflectTitle();
+        } else {
+            root.setBackground(photo != null ? Backgrounds.photoDrawable(ctx, photo)
+                    : Backgrounds.drawable(p));
+        }
         paintText(clock);
         paintText(dateText);
         for (int i = 0; i < column.getChildCount(); i++) {
@@ -495,6 +515,16 @@ public class HomeGrid implements SettingsPanel.Host {
         }
         // The ring and the outline are per look, so every cell is repainted.
         for (View cell : cellsByKey.values()) style(cell, cell == focusedCell);
+    }
+
+    /**
+     * Let go of the large pictures while the grid is off screen. applyBackground() brings
+     * them back. The tiles stay, so Home does not have to draw them all again.
+     */
+    void releaseArt() {
+        if (hero != null) hero.release();
+        if (look != null) root.setBackground(Backgrounds.drawable(look));
+        painted = null;
     }
 
     /** Header and clock colour; on a photo, a soft shadow keeps them readable. */
@@ -1283,6 +1313,7 @@ public class HomeGrid implements SettingsPanel.Host {
         restoreSlot = null;
         bigClock = bigDate = null;
         hero = null;
+        reflected = null;
         dockKeys.clear();
 
         List<AppModel.Item> inputs = new ArrayList<AppModel.Item>();
@@ -1389,7 +1420,8 @@ public class HomeGrid implements SettingsPanel.Host {
             addRecs();
         }
         if (layout == Look.BOTTOM) addClockSpace();
-        if (n > 0) {
+        // Cinema has nothing between the two, so its apps are one section, filled in below.
+        if (n > 0 && layout != Look.CINEMA) {
             rowHeaders.put("apps", addHeader(ctx.getString(R.string.home_sec_dock),
                     restore == null && liveTv == null && column.getChildCount() == 0));
             addTileGrid(tv.subList(0, n), cols, w, h);
@@ -1408,7 +1440,14 @@ public class HomeGrid implements SettingsPanel.Host {
         }
         // Hidden apps stay one press away, at the end of the apps.
         if (!Prefs.simpleMode(ctx) && !hiddenApps().isEmpty()) grid.add(moreApps());
-        if (!grid.isEmpty()) {
+        if (layout == Look.CINEMA) {
+            grid.addAll(0, tv.subList(0, n));
+            if (grid.isEmpty()) return;
+            rowHeaders.put("apps", addHeader(ctx.getString(R.string.home_sec_dock),
+                    restore == null && liveTv == null && column.getChildCount() == 0));
+            addTileGrid(grid, cols, w, h);
+            if (dockKeys.isEmpty()) for (AppModel.Item it : tv.subList(0, n)) dockKeys.add(it.key());
+        } else if (!grid.isEmpty()) {
             rowHeaders.put("more", addHeader(ctx.getString(R.string.home_sec_more), false));
             addTileGrid(grid);
         }
@@ -1513,8 +1552,10 @@ public class HomeGrid implements SettingsPanel.Host {
             if (hero != null) {
                 for (int i = 0; i < items.size() - 1; i++) dockKeys.add(items.get(i).key());
                 hero.show(items.get(0).pkg, items.get(0).label);
+                reflected = items.get(0).banner;
             }
         }
+        reflectTitle();
         addList(Lists.LATER, R.string.dc_later_row);
         addList(Lists.REWATCH, R.string.dc_rewatch_row);
     }
@@ -1707,7 +1748,7 @@ public class HomeGrid implements SettingsPanel.Host {
         updateClock();
         setScrollTop(COMPACT_BAR_DP);
         column.setPadding(dp(MARGIN_DP), dp(8), dp(MARGIN_DP), dp(BOTTOM_DP));
-        scroll.setFadingEdgeLength(dp(8));
+        scroll.setFadingEdgeLength(dp(40));
     }
 
     /** The bar's height, which the scrolling page starts under. */
@@ -2128,7 +2169,7 @@ public class HomeGrid implements SettingsPanel.Host {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h + captionHeight(it));
             if (i % cols != 0) lp.leftMargin = dp(AppModel.gapDp(ctx));
             // A grid of smaller tiles draws the same art smaller.
-            if (it.banner != null && h != AppModel.cellH(ctx)) {
+            if (h != AppModel.cellH(ctx)) {
                 ((FrameLayout) cell).getChildAt(0).getLayoutParams().height = h;
             }
             row.addView(cell, lp);
@@ -2148,6 +2189,8 @@ public class HomeGrid implements SettingsPanel.Host {
                     focusedCell = v;
                     focusedKey = it.key();
                     if (it.type == AppModel.TYPE_TITLE) {
+                        reflected = it.banner;
+                        reflectTitle();
                         if (hero != null) hero.show(it.pkg, it.label);
                         else openDetails(v, it, true);
                     }
@@ -2297,7 +2340,7 @@ public class HomeGrid implements SettingsPanel.Host {
         Bitmap icon = it.glyph != 0 ? AppModel.drawnGlyph(ctx, it.glyph) : it.icon;
         ImageView art = new ImageView(ctx);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
-        art.setImageBitmap(AppModel.labelBanner(ctx, icon, it.label));
+        art.setImageBitmap(AppModel.labelBanner(ctx, icon, icon == null ? it.label : ""));
         cell.addView(art, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, AppModel.cellH(ctx)));
         // An input with something plugged in says so after its name.

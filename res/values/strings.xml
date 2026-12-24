@@ -482,6 +482,7 @@
   <!-- Backgrounds: bg_<preset name in lower case> -->
   <string name="bg_midnight">Midnight</string>
   <string name="bg_charcoal">Charcoal</string>
+  <string name="bg_reflex">Reflection</string>
   <string name="bg_dusk">Dusk</string>
   <string name="bg_black">Black</string>
   <string name="bg_night">Night</string>
@@ -829,7 +830,7 @@
   <string name="dc_search_pill">Search</string>
   <string name="dc_recs_loading">Preparing the picks...</string>
   <string name="home_sec_dock">Your apps</string>
-  <string name="home_sec_more">More apps</string>
+  <string name="home_sec_more">Others</string>
   <string name="bar_system">TV settings</string>
   <string name="bar_app">Customize</string>
   <string name="dc_explore">Explore</string>
@@ -938,7 +939,7 @@
   <string name="bt_failed">Could not connect %1$s. Is it switched on and nearby?</string>
   <string name="bt_tap_connect">Press to connect</string>
   <string name="dc_only_stremio">Not in your apps. Stremio searches for a source.</string>
-  <string name="home_more_apps">More apps</string>
+  <string name="home_more_apps">Hidden apps</string>
   <string name="home_more_bring">Bring back to the home screen</string>
   <string name="set_home_on">Turn on the Home button</string>
   <string name="dc_name_default">You</string>

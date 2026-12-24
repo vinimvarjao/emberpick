@@ -33,6 +33,8 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
 
     private HomeGrid home;
     private boolean receiversOn = false;
+    /** Whether the activity is on screen, and so using the shared background photo. */
+    static boolean visible;
 
     private final BroadcastReceiver tick = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) { if (home != null) home.updateClock(); }
@@ -195,6 +197,25 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
             try { unregisterReceiver(tick); } catch (Throwable t) { }
             receiversOn = false;
         }
+    }
+
+    /**
+     * Another app is in front: give it the memory the pictures were using. Done on stop,
+     * since onTrimMemory never says UI_HIDDEN while the accessibility service is bound.
+     */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        visible = false;
+        if (home != null) home.releaseArt();
+        Backgrounds.drop();
+        Net.dropPosters();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
     }
 
     @Override public void onPick(AppModel.Item it) { /* activity needs no dismissal */ }

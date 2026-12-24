@@ -68,11 +68,15 @@ final class Backgrounds {
 
     private static final int EDGE = 0x3DFFFFFF;
 
+    static final String REFLEX_ID = "reflex";
+
     /**
-     * In the order the Settings page lists them. Index 0 is the original look and the default.
+     * In the order the Settings page lists them. Index 0 is the default.
      * The setting is saved by id, so presets can be added or moved without changing anyone's.
      */
     static final Preset[] PRESETS = {
+            // The colours of the title in focus (see Reflex); these two only draw its swatch.
+            new Preset(REFLEX_ID, "Reflection", Theme.BG, 0xFF6E3D1C, Theme.TEXT, Theme.TEXT, EDGE),
             // Emberpick's own flat ground, the one the cards and text are drawn for.
             new Preset("emberpick", "Emberpick", Theme.BG, Theme.BG, Theme.TEXT, Theme.TEXT, 0),
             new Preset("midnight", "Midnight", 0xFF0B1F38, 0xFF1D4E86, 0xFFFFFFFF, 0xFFE6EEF8, EDGE),
@@ -335,7 +339,7 @@ final class Backgrounds {
     static Bitmap lastPhoto() { return photo; }
 
     /**
-     * Let go of the decoded photo (about 8 MB at 1080p) once it is not shown: another look
+     * Let go of the decoded photo (about 4 MB at 1080p) once it is not shown: another look
      * was chosen or the file was removed. Not recycled, since the other grid may still be
      * drawing it until its next repaint. Main thread.
      */
@@ -425,8 +429,10 @@ final class Backgrounds {
             Matrix m = new Matrix();
             m.setScale(s, s);
             m.postTranslate((dw - src.getWidth() * s) / 2f, (dh - src.getHeight() * s) / 2f);
-            Bitmap out = Bitmap.createBitmap(dw, dh, Bitmap.Config.ARGB_8888);
-            new Canvas(out).drawBitmap(src, m, new Paint(Paint.FILTER_BITMAP_FLAG));
+            // Opaque and full screen, so half the bytes; dithered to keep gradients smooth.
+            Bitmap out = Bitmap.createBitmap(dw, dh, Bitmap.Config.RGB_565);
+            new Canvas(out).drawBitmap(src, m,
+                    new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG));
             src.recycle();
             return out;
         } catch (Throwable t) {

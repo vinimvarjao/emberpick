@@ -481,6 +481,7 @@
   <!-- Planos de fundo -->
   <string name="bg_midnight">Meia-noite</string>
   <string name="bg_charcoal">Carvão</string>
+  <string name="bg_reflex">Reflexo</string>
   <string name="bg_dusk">Crepúsculo</string>
   <string name="bg_black">Preto</string>
   <string name="bg_night">Noite</string>
@@ -828,7 +829,7 @@
   <string name="dc_search_pill">Buscar</string>
   <string name="dc_recs_loading">Preparando as indicações...</string>
   <string name="home_sec_dock">Seus apps</string>
-  <string name="home_sec_more">Mais apps</string>
+  <string name="home_sec_more">Outros</string>
   <string name="bar_system">Ajustes da TV</string>
   <string name="bar_app">Personalizar</string>
   <string name="dc_explore">Explorar</string>
@@ -938,7 +939,7 @@
   <string name="bt_failed">Não foi possível conectar %1$s. Está ligado e por perto?</string>
   <string name="bt_tap_connect">Aperte para conectar</string>
   <string name="dc_only_stremio">Não está nos seus apps. O Stremio procura uma fonte.</string>
-  <string name="home_more_apps">Mais apps</string>
+  <string name="home_more_apps">Apps ocultos</string>
   <string name="home_more_bring">Trazer de volta para a tela inicial</string>
   <string name="set_home_on">Ativar o botão Home</string>
   <string name="dc_name_default">Você</string>
