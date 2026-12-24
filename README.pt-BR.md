@@ -9,7 +9,9 @@ Home. Também ajuda a escolher o que assistir: mostra em quais dos seus apps um 
 disponível e sugere novos a partir do que você avaliou.** Sem root, nada é desinstalado, tudo
 pode ser desfeito. [English](README.md) · Português (Brasil)
 
-<img src="screenshots/home.jpg" alt="Tela inicial do Emberpick numa Fire TV Stick: seus apps numa fileira, depois Recomendados, Para ver depois e Para rever, sem anúncios." width="800">
+<img src="screenshots/home.jpg" alt="Tela inicial do Emberpick numa Fire TV Stick: seus apps numa fileira, depois Recomendados e Para ver depois, sem anúncios." width="800">
+
+<img src="screenshots/cinema.jpg" alt="O jeito Cinema: uma sugestão grande no alto, com ano, nota e o motivo, e as recomendações embaixo." width="400"> <img src="screenshots/my-screen.jpg" alt="A página Minha tela, com os jeitos Estante, Cinema, Janela e Calma." width="400">
 
 ## Resumo
 
@@ -46,7 +48,7 @@ O Descobrir (Discover) já vem no launcher; não precisa de outro app nem de con
 1. **Escolha quem está assistindo.** Até seis perfis, cada um com nome e ícone; crie, edite ou
    apague pelo botão do perfil, no topo. Com dois ou mais existe também o *Juntos*, que
    combina os gostos e evita o que qualquer um marcou como *Não curto*.
-2. **Avalie títulos** ou marque para *Ver depois*. Avaliações, listas e buscas ficam na TV.
+2. **Avalie títulos** (*Amei*, *Gostei*, *Não curto* ou *Já assisti*) ou marque para *Ver depois*. Avaliações, listas e buscas ficam na TV.
 3. **Receba sugestões.** O ranking de sugestões (*Para* + o perfil) pesa o que o perfil amou e gostou, ignora o que
    já foi avaliado, inclui alguns títulos *fora do seu caminho habitual* e muda com os dias.
 4. **Explore** por tipo (filmes, séries, animação, documentários), gênero e ordem.
@@ -82,6 +84,8 @@ o *onde assistir*. O [SECURITY.md](SECURITY.md) lista o que cada serviço vê.
   controle remoto.
 - **Atualiza sozinho**, só quando você aperta Instalar e só se a assinatura for a mesma.
 - **Modo simples** para uma TV configurada para outra pessoa.
+
+<img src="screenshots/settings.jpg" alt="Painel de Configurações do Emberpick sobre a tela inicial." width="400"> <img src="screenshots/tv-health.jpg" alt="Saúde da TV no Emberpick mostrando o redirecionamento do botão Home ativo." width="400">
 
 ## Instalação e configuração
 

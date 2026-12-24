@@ -39,9 +39,12 @@ undoable. English · [Português (Brasil)](README.pt-BR.md)
 - **Checks the TV's health:** animation speed, ad-tracking settings, the screensaver, which
   Amazon telemetry packages are running, free memory and storage.
 
-<img src="screenshots/home.jpg" alt="Emberpick home screen on a Fire TV Stick: the user's apps in one row, then a Recommended for you row, a Watch later row and a To rewatch row, with Search, Explore and settings buttons at the top. No ads." width="800">
+<img src="screenshots/home.jpg" alt="Emberpick home screen on a Fire TV Stick: the user's apps in one row, then a Recommended for you row and a Watch later row, with the profile, Search, Explore, Bluetooth, TV settings and Customize buttons at the top. No ads." width="800">
 
-Emberpick on a Fire TV Stick (Portuguese interface; it follows the TV's language).
+Emberpick on a Fire TV Stick, in the **Shelf** layout (Portuguese interface; it follows the
+TV's language).
+
+<img src="screenshots/cinema.jpg" alt="The Cinema layout: a suggestion large at the top with its year, rating and why it was picked, and the recommendations row below it." width="400"> <img src="screenshots/my-screen.jpg" alt="The My screen page over the home screen, listing the Shelf, Cinema, Window and Calm layouts and a size setting." width="400">
 
 ## How do the recommendations work?
 
@@ -50,8 +53,8 @@ Discover is built into the launcher; it needs no other app and no account.
 1. **Pick who is watching.** Up to six profiles, each with a name and an icon; add, edit or
    remove them from the profile button at the top. With two or more there is also *Together*,
    which blends their tastes and avoids anything any of them rated *Not for me*.
-2. **Rate titles.** *Loved it*, *Liked it*, *Not for me*, or *Watch later*. Ratings, lists and
-   searches stay on the TV.
+2. **Rate titles.** *Loved it*, *Liked it*, *Not for me*, *Watched*, or *Watch later*.
+   Ratings, lists and searches stay on the TV.
 3. **Get picks.** The *For You* ranking weighs what a profile loved and liked, skips what it
    already rated, adds a few titles *off your usual path*, and changes with the days. Each pick
    says why it is there. *Not interested* removes one.
@@ -113,7 +116,7 @@ takes over if you give it a key. TMDB is optional: save a free key in
   Settings is out of sight, nothing can be hidden by accident, and there are no update
   pop-ups.
 
-<img src="screenshots/settings.jpg" alt="Emberpick's settings panel over the home screen: home screen layout, background, language and Simple mode." width="400"> <img src="screenshots/tv-health.jpg" alt="TV Health in Emberpick showing the Home-button redirect as active." width="400">
+<img src="screenshots/settings.jpg" alt="Emberpick's settings panel over the home screen: My screen, home screen, background, language and Simple mode." width="400"> <img src="screenshots/tv-health.jpg" alt="TV Health in Emberpick showing the Home-button redirect as active." width="400">
 
 ## Device testing
 
@@ -197,9 +200,7 @@ on; with **Warn if the system undoes Debloat** on (off by default), the home scr
 tile for ten seconds offering to switch them off again.
 
 If the Home button ever goes back to Amazon's home screen, for example after an update,
-select **Finish setup automatically** again. If you set Emberpick up before version 1.2, run
-it once more so Home also works while Amazon's home screen is showing.
-
+select **Finish setup automatically** again.
 ### From a computer
 
 ```sh
@@ -267,10 +268,6 @@ Light is the default.
 - Run the second command on the TV, as shown, rather than piping the file from your
   computer (`adb shell "content write …" < background.jpg`): piped from a Windows computer,
   the file arrived damaged in testing.
-- Up to 1.7.1 a picture could also be copied straight into Emberpick's folder on the TV's
-  shared storage. That folder is no longer read, because any app with the storage permission
-  can write to it. A picture already there is kept: the first time 1.7.2 starts it is copied
-  into Emberpick's private storage.
 
 The picture is removed when Emberpick is uninstalled.
 
@@ -418,6 +415,8 @@ comment explaining why it exists. Read it before changing the class.
 | Area | Classes |
 |---|---|
 | Home screen | `MainActivity`, `HomeGrid` (the UI, shared by the activity and the overlay), `AppModel` (tiles, artwork, order), `Backgrounds` (presets, the landscapes and the photo), `BackgroundProvider` (receives the photo over adb), `UsageTracker`, `HdmiActivity`, `BootReceiver` |
+| Layouts and look | `Look` and `LookPanel` (the four layouts), `Hero` (Cinema's large suggestion), `Reflex` (the Reflection background), `Theme`, `ProfilesPanel`, `BluetoothPanel` |
+| Discover | `DiscoverPanel`, `ExplorePanel` and `TitlePage` (pages), `Taste` (ratings and lists), `ForYou` and `Recs` (ranking and picks), `Cinemeta`, `Tmdb` and `Where` (catalogue and where to watch) |
 | Home button | `HomeRedirectService` (accessibility service and overlay; its timings are deliberate), `HomeKeyWatcher` (Home presses, from the system log) |
 | Pages | `Panel` (the settings page: a sheet over the home screen, or a full page with an explanation pane), `OnboardingPanel` (first-run setup), `SetupPanel`, `SettingsPanel`, `HealthPanel` (TV Health), `DebloatPanel`, `CommandsPanel`, `UpdatePanel`, `PhotoPanel` (choose a photo on the TV) |
 | ADB | `AdbBridge` (one worker thread, link state, command batches), `AdbConnection` (the client), `AdbCrypto` (the key), `TunnelVpnService` and `VpnSetupActivity` (the on-device tunnel) |
@@ -428,8 +427,8 @@ comment explaining why it exists. Read it before changing the class.
 ### Building and signing your own copy
 
 `./build.sh` needs a JDK (11 or newer), Android build-tools 36.1.0 and platform android-34.
-It has been run on Windows (Git Bash) only; it picks the right tool names for Linux and
-macOS, but those are untested. `minSdk` is 22 and `targetSdk` is 28. Do not raise
+It has been run on Linux and on Windows (Git Bash); it picks the right tool names for macOS
+too, but that is untested. `minSdk` is 22 and `targetSdk` is 28. Do not raise
 `targetSdk`: newer levels tighten the background-start rules the Home button relies on.
 
 The release signing key is not in the repository. To build your own, make a key once:
@@ -513,7 +512,7 @@ testing, check whether a pause is active before suspecting the service.
   no key filtering, no package filter). [SECURITY.md](SECURITY.md) promises this.
 - **Release notes** appear as raw text in the app's Update available page, so write them
   as plain text: no Markdown links, code spans or headings. Bump `versionCode` and
-  `versionName` in `AndroidManifest.xml`; the app compares the release tag (`v1.2`) with
+  `versionName` in `AndroidManifest.xml`; the app compares the release tag (`v0.3.0`) with
   `versionName`.
 - Describe only what you have tested. "Should work on X" belongs in a pull request
   description, not in the README.
