@@ -75,7 +75,8 @@ takes over if you give it a key. TMDB is optional: save a free key in
   large clock and your background, apps below) and **Calm** (a few very large tiles). Size,
   accent colour, background and which rows appear are set there too. Each profile keeps its
   own.
-- **Backgrounds.** Emberpick's own dark ground or seven colours, eight built-in landscapes
+- **Backgrounds.** *Reflection* (the default) takes its colours from the title in focus. There
+  are also Emberpick's own dark ground, seven colours, eight built-in landscapes
   (four drawn, four photos), [your own photo](#your-own-background-photo), or Bing's image of
   the day.
 - **HDMI and Composite inputs as tiles**, so switching source is one press from home.
@@ -87,8 +88,8 @@ takes over if you give it a key. TMDB is optional: save a free key in
   or **Move**. **Hide** anything you do not want to see from the same menu.
 - **Rename an input** from the same menu, so HDMI 1 can read PlayStation. The tile keeps
   its place and its icon.
-- **More apps.** A new install starts with some Amazon system apps and stores hidden. The
-  *More apps* tile opens any hidden app without bringing it back.
+- **Hidden apps.** A new install starts with some Amazon system apps and stores hidden. The
+  *Hidden apps* tile opens any hidden app without bringing it back.
 - **Optional extras** on the Settings → Home screen page: the date beside the clock, non-TV
   apps as wide tiles, all apps in one row instead of TV apps and the rest apart, and Fire
   TV's own icons for Amazon Home, Settings and TV Health.
@@ -284,7 +285,7 @@ the TV is for someone who just wants to watch it, such as a parent or grandparen
 - **Menu and holding Select no longer hide tiles,** so nothing disappears by accident.
   Hide what you want before you switch it on, or open Settings to change it later.
 - **The layout you chose stays.** The bar at the top keeps its clock and date and loses its
-  buttons, and there is no *More apps* tile.
+  buttons, and there is no *Hidden apps* tile.
 - **No update pop-ups.** Emberpick does not check for updates by itself; use *Check for
   updates* in Settings when you visit.
 - **When turned on during setup, it switches off Debloat's safe list** (what the *Switch off

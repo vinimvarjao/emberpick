@@ -67,10 +67,11 @@ o *onde assistir*. O [SECURITY.md](SECURITY.md) lista o que cada serviço vê.
   **Estante** (apps primeiro), **Cinema** (uma sugestão grande no alto), **Janela** (relógio
   grande e o fundo à mostra, apps embaixo) e **Calma** (poucos blocos enormes). Tamanho, cor
   de destaque, fundo e quais fileiras aparecem também ficam ali. Cada perfil guarda o seu.
-- **Planos de fundo:** o escuro do Emberpick ou sete cores, oito paisagens,
+- **Planos de fundo:** *Reflexo* (o padrão) tira as cores do título em foco. Há também o
+  escuro do Emberpick, sete cores, oito paisagens,
   [a sua foto](README.md#your-own-background-photo) ou a imagem do dia do Bing.
-- **Mais apps:** uma instalação nova já começa com alguns apps de sistema e lojas da Amazon
-  ocultos; o bloco *Mais apps* abre qualquer um sem precisar trazê-lo de volta.
+- **Apps ocultos:** uma instalação nova já começa com alguns apps de sistema e lojas da Amazon
+  ocultos; o bloco *Apps ocultos* abre qualquer um sem precisar trazê-lo de volta.
 - **Bluetooth rápido** (botão Bluetooth no topo): um aperto conecta ou desconecta um fone ou
   caixa de som já pareado.
 - **Entradas HDMI e Composite como blocos**, tile de TV ao vivo, apps na ordem de uso,
