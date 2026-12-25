@@ -521,7 +521,7 @@ testing, check whether a pause is active before suspecting the service.
   the keys listed there). [SECURITY.md](SECURITY.md) promises this.
 - **Release notes** appear as raw text in the app's Update available page, so write them
   as plain text: no Markdown links, code spans or headings. Bump `versionCode` and
-  `versionName` in `AndroidManifest.xml`; the app compares the release tag (`v0.3.0`) with
+  `versionName` in `AndroidManifest.xml`; the app compares the release tag (`v0.4.0`) with
   `versionName`.
 - Describe only what you have tested. "Should work on X" belongs in a pull request
   description, not in the README.
