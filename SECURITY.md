@@ -172,7 +172,10 @@ is up only while this runs and for the short idle period after.
 Releases are signed with a key held outside this repository. The signing certificate's
 SHA-256 fingerprint is:
 
-    624fe3f5ac83ccdef5ce518073cbe46217de6f5ab2eb7e282983e149f0a6663e
+    46358e1444df2ef5d691d4539777b6c87d51f54e4cb72289a79fc9652fa1d815
+
+This is the key since 0.2.0. Versions 0.1.0 and 0.1.1 were signed with an earlier one, which was
+lost, so they have to be uninstalled before a newer version is installed.
 
 Before the first install, check a downloaded APK with `apksigner verify --print-certs
 emberpick.apk` (apksigner ships with the Android build-tools) and compare the "Signer #1
