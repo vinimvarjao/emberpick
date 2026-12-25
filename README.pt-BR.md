@@ -82,6 +82,9 @@ o *onde assistir*. O [SECURITY.md](SECURITY.md) lista o que cada serviço vê.
   responde ao cartão, a não ser com a opção de MENU ligada. Opcionalmente, segure MENU em qualquer
   lugar para escolher a saída de som; vem desligado porque passa todas as teclas pelo
   Emberpick ([SECURITY.md](SECURITY.md)). Nada disso funciona no Fire OS 6.
+
+  <img src="screenshots/bluetooth-notice.jpg" alt="Sobre a página de um filme, um aviso no alto à direita diz que o Echo Dot desconectou e oferece reconectar com OK." width="390"> <img src="screenshots/volume-light.jpg" alt="A luz de volume: uma linha de luz laranja na parte de baixo da tela, abrindo do centro." width="390">
+
 - **Entradas HDMI e Composite como blocos**, tile de TV ao vivo, apps na ordem de uso,
   fixar, ocultar e renomear entradas.
 - **Backup das configurações** em `/sdcard/Emberpick/settings-backup.json`, que volta depois

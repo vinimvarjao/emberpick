@@ -78,8 +78,8 @@ takes over if you give it a key. TMDB is optional: save a free key in
   large clock and your background, apps below) and **Calm** (a few very large tiles). Size,
   accent colour, background and which rows appear are set there too. Each profile keeps its
   own.
-- **Backgrounds.** *Reflection* (the default) takes its colours from the title or app in focus. There
-  are also Emberpick's own dark ground, seven colours, eight built-in landscapes
+- **Backgrounds.** *Reflection* (the default) takes its colours from the title or app in focus.
+  There are also Emberpick's own dark ground, seven colours, eight built-in landscapes
   (four drawn, four photos), [your own photo](#your-own-background-photo), or Bing's image of
   the day.
 - **HDMI and Composite inputs as tiles**, so switching source is one press from home.
@@ -100,10 +100,13 @@ takes over if you give it a key. TMDB is optional: save a free key in
   paired speaker or headphones with one press.
 - **Sound, over any app** (Settings → Sound and Bluetooth). A line of light shows the volume
   when the Fire TV controls it, as with most Bluetooth speakers. A small card says when a
-  Bluetooth speaker or headphones drop, and OK reconnects; for those
-  few seconds the remote belongs to the card, unless the MENU option is on. Optionally, hold MENU anywhere to
-  choose the sound output; this is off by default because it passes every key press through
+  Bluetooth speaker or headphones drop, and OK reconnects; for those few seconds the remote
+  belongs to the card, unless the MENU option is on. Optionally, hold MENU anywhere to choose
+  the sound output; this is off by default because it passes every key press through
   Emberpick ([SECURITY.md](SECURITY.md)). None of these work on Fire OS 6.
+
+  <img src="screenshots/bluetooth-notice.jpg" alt="Over a film's page, a notice at the top right says the Echo Dot disconnected and offers to reconnect it with OK, above a line of light that runs down." width="390"> <img src="screenshots/volume-light.jpg" alt="The volume light: a line of orange light along the bottom of the screen, opening from the centre, showing the volume." width="390">
+
 - **Fire TV's own settings screens** (Settings → Fire TV settings): Network, Controllers &
   Bluetooth, Applications, My Fire TV, Display mirroring, Equipment control, Help and the
   rest, each opened straight from Emberpick where the TV allows it.
