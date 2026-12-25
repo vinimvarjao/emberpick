@@ -78,7 +78,7 @@ takes over if you give it a key. TMDB is optional: save a free key in
   large clock and your background, apps below) and **Calm** (a few very large tiles). Size,
   accent colour, background and which rows appear are set there too. Each profile keeps its
   own.
-- **Backgrounds.** *Reflection* (the default) takes its colours from the title in focus. There
+- **Backgrounds.** *Reflection* (the default) takes its colours from the title or app in focus. There
   are also Emberpick's own dark ground, seven colours, eight built-in landscapes
   (four drawn, four photos), [your own photo](#your-own-background-photo), or Bing's image of
   the day.
@@ -98,6 +98,12 @@ takes over if you give it a key. TMDB is optional: save a free key in
   TV's own icons for Amazon Home, Settings and TV Health.
 - **A quick Bluetooth page** (the Bluetooth button at the top): connect or disconnect a
   paired speaker or headphones with one press.
+- **Sound, over any app** (Settings → Sound and Bluetooth). A line of light shows the volume
+  when the Fire TV controls it, as with most Bluetooth speakers. A small card says when a
+  Bluetooth speaker or headphones drop, and OK reconnects; for those
+  few seconds the remote belongs to the card, unless the MENU option is on. Optionally, hold MENU anywhere to
+  choose the sound output; this is off by default because it passes every key press through
+  Emberpick ([SECURITY.md](SECURITY.md)). None of these work on Fire OS 6.
 - **Fire TV's own settings screens** (Settings → Fire TV settings): Network, Controllers &
   Bluetooth, Applications, My Fire TV, Display mirroring, Equipment control, Help and the
   rest, each opened straight from Emberpick where the TV allows it.
@@ -170,7 +176,8 @@ or from a computer. Without it Emberpick still works as an app you open from Ama
 row; only the Home button needs it.
 
 The accessibility service is how the app learns that Home was pressed. It sees only which
-app came to the front: it cannot read what is on screen and does not receive key presses.
+app came to the front: it cannot read what is on screen, and receives key presses only if you
+switch on **Hold MENU for sound outputs**, which is off by default.
 
 ### From the TV, no computer
 
@@ -415,9 +422,10 @@ comment explaining why it exists. Read it before changing the class.
 | Area | Classes |
 |---|---|
 | Home screen | `MainActivity`, `HomeGrid` (the UI, shared by the activity and the overlay), `AppModel` (tiles, artwork, order), `Backgrounds` (presets, the landscapes and the photo), `BackgroundProvider` (receives the photo over adb), `UsageTracker`, `HdmiActivity`, `BootReceiver` |
-| Layouts and look | `Look` and `LookPanel` (the four layouts), `Hero` (Cinema's large suggestion), `Reflex` (the Reflection background), `Theme`, `ProfilesPanel`, `BluetoothPanel` |
+| Layouts and look | `Glow` (the light under what is focused, and the look over other apps), `Look` and `LookPanel` (the four layouts), `Hero` (Cinema's large suggestion), `Reflex` (the Reflection background), `Theme`, `ProfilesPanel`, `BluetoothPanel` |
 | Discover | `DiscoverPanel`, `ExplorePanel` and `TitlePage` (pages), `Taste` (ratings and lists), `ForYou` and `Recs` (ranking and picks), `Cinemeta`, `Tmdb` and `Where` (catalogue and where to watch) |
 | Home button | `HomeRedirectService` (accessibility service and overlay; its timings are deliberate), `HomeKeyWatcher` (Home presses, from the system log) |
+| Sound | `SoundCard` (the Bluetooth notice and the output list, over any app), `VolumeLight`, `BluetoothAudio` (connects and disconnects; also used by `BluetoothPanel`) |
 | Pages | `Panel` (the settings page: a sheet over the home screen, or a full page with an explanation pane), `OnboardingPanel` (first-run setup), `SetupPanel`, `SettingsPanel`, `HealthPanel` (TV Health), `DebloatPanel`, `CommandsPanel`, `UpdatePanel`, `PhotoPanel` (choose a photo on the TV) |
 | ADB | `AdbBridge` (one worker thread, link state, command batches), `AdbConnection` (the client), `AdbCrypto` (the key), `TunnelVpnService` and `VpnSetupActivity` (the on-device tunnel) |
 | Debloat list | `Debloat` (the package catalogue, the never-touch lists, live locks) |
@@ -509,7 +517,8 @@ testing, check whether a pause is active before suspecting the service.
   visible side effect is `CAUTION`. Never add anything on the never-touch lists.
 - Everything the app changes must be reversible from the app.
 - Keep the accessibility service as narrow as it is (`canRetrieveWindowContent="false"`,
-  no key filtering, no package filter). [SECURITY.md](SECURITY.md) promises this.
+  no package filter, key filtering only while the user has *Hold MENU* on, and then only for
+  the keys listed there). [SECURITY.md](SECURITY.md) promises this.
 - **Release notes** appear as raw text in the app's Update available page, so write them
   as plain text: no Markdown links, code spans or headings. Bump `versionCode` and
   `versionName` in `AndroidManifest.xml`; the app compares the release tag (`v0.3.0`) with

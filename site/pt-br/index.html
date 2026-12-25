@@ -184,7 +184,7 @@
         <h3>1. Instalar o app</h3><p>Baixe o <code>emberpick.apk</code> da <a href="https://github.com/vinimvarjao/emberpick/releases/latest">última versão</a> para a pasta atual e rode:</p>
         <div class="cmd"><button type="button" class="copy" data-copy>Copiar</button><pre><code>adb connect &lt;your TV&#x27;s address&gt;
 adb install emberpick.apk</code></pre></div>
-        <h3>2. Ligar o botão Home</h3><p>O primeiro comando substitui qualquer outro serviço de acessibilidade que você tenha ligado. O serviço só descobre qual app veio para a frente: não lê a tela nem as teclas.</p>
+        <h3>2. Ligar o botão Home</h3><p>O primeiro comando substitui qualquer outro serviço de acessibilidade que você tenha ligado. O serviço só descobre qual app veio para a frente: não lê a tela, e só recebe as teclas se você ligar o atalho opcional de segurar MENU.</p>
         <div class="cmd"><button type="button" class="copy" data-copy>Copiar</button><pre><code>adb shell settings put secure enabled_accessibility_services app.emberpick.launcher/app.emberpick.launcher.HomeRedirectService
 adb shell settings put secure accessibility_enabled 1
 adb shell pm grant app.emberpick.launcher android.permission.WRITE_SECURE_SETTINGS

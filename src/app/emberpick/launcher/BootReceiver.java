@@ -23,7 +23,8 @@ import android.os.Looper;
  * service would replace it anyway; this just avoids showing it at all.
  *
  * Also reopens it after an update started from the app: replacing the app closes it and
- * leaves the user on Amazon's home screen, where Home does nothing.
+ * leaves the user on Amazon's home screen, where Home does nothing. If they opened another app
+ * meanwhile, HomeRedirectService clears the mark (Prefs.updateStarted) and it stays closed.
  */
 public class BootReceiver extends BroadcastReceiver {
 
@@ -35,13 +36,16 @@ public class BootReceiver extends BroadcastReceiver {
         // The receiver is exported, so act only on these two system broadcasts.
         String action = intent == null ? null : intent.getAction();
         boolean boot = Intent.ACTION_BOOT_COMPLETED.equals(action);
-        boolean updated = Intent.ACTION_MY_PACKAGE_REPLACED.equals(action);
+        final boolean updated = Intent.ACTION_MY_PACKAGE_REPLACED.equals(action);
         if (!boot && !updated) return;
         if (updated) {
             // Only an update this app started recently; not an adb install from a computer.
             long started = Prefs.updateStarted(context);
-            Prefs.setUpdateStarted(context, 0L);
-            if (started == 0L || System.currentTimeMillis() - started > UPDATE_WINDOW_MS) return;
+            if (started == 0L) return;
+            if (System.currentTimeMillis() - started > UPDATE_WINDOW_MS) {
+                Prefs.setUpdateStarted(context, 0L);
+                return;
+            }
         }
         // The user turned the Home button off: leave them on Amazon's home screen.
         if (Prefs.homeOffByUser(context)) return;
@@ -53,6 +57,11 @@ public class BootReceiver extends BroadcastReceiver {
         // After an update Amazon's home is already up.
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             public void run() {
+                if (updated) {
+                    // Cleared since: another app came to the front during the wait.
+                    if (Prefs.updateStarted(context) == 0L) return;
+                    Prefs.setUpdateStarted(context, 0L);
+                }
                 MainActivity.open(context);
             }
         }, boot ? 6000L : 1500L);

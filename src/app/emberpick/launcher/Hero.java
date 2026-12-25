@@ -40,7 +40,9 @@ final class Hero {
 
     final FrameLayout view;
     private final Context c;
-    private final ImageView art;
+    private final ImageView art, before;
+    private final LinearLayout words;
+    private static final long FADE_MS = 450L;
     private final TextView title, meta, why;
     private String showing;
     private boolean released;
@@ -55,6 +57,11 @@ final class Hero {
             }
         });
         view.setClipToOutline(true);
+        // The picture on its way out, under the one coming in.
+        before = new ImageView(c);
+        before.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        view.addView(before, new FrameLayout.LayoutParams(AppModel.dp(c, 420),
+                ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.addView(art, new FrameLayout.LayoutParams(AppModel.dp(c, 420),
@@ -67,7 +74,7 @@ final class Hero {
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
         flp.rightMargin = AppModel.dp(c, 200);
         view.addView(fade, flp);
-        LinearLayout words = new LinearLayout(c);
+        words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setGravity(Gravity.BOTTOM);
         int pad = AppModel.dp(c, 20);
@@ -102,6 +109,9 @@ final class Hero {
         }
         meta.setText(m);
         why.setText(t == null ? "" : t.why);
+        words.animate().cancel();
+        words.setAlpha(0.3f);
+        words.animate().alpha(1f).setDuration(300).start();
         load(id);
     }
 
@@ -109,6 +119,8 @@ final class Hero {
     void release() {
         released = true;
         art.setImageBitmap(null);
+        before.animate().cancel();
+        before.setImageBitmap(null);
     }
 
     void restore() {
@@ -117,9 +129,32 @@ final class Hero {
         if (showing != null) load(showing);
     }
 
+    /** The old picture leaves at once, so a slow new one is never shown under the wrong name. */
+    private void fadeOut() {
+        android.graphics.drawable.Drawable old = art.getDrawable();
+        float seen = art.getAlpha();
+        art.animate().cancel();
+        art.setImageDrawable(null);
+        // Passing quickly: the last picture had not arrived, and the one before is still leaving.
+        if (old == null) return;
+        before.animate().cancel();
+        before.setImageDrawable(old);
+        before.setAlpha(seen);
+        before.animate().alpha(0f).setDuration(FADE_MS).withEndAction(new Runnable() {
+            public void run() { before.setImageDrawable(null); }
+        }).start();
+    }
+
+    private void fadeIn(Bitmap b) {
+        art.animate().cancel();
+        art.setAlpha(0f);
+        art.setImageBitmap(b);
+        art.animate().alpha(1f).setDuration(FADE_MS).start();
+    }
+
     private void load(final String id) {
         released = false;
-        art.setImageBitmap(null);
+        fadeOut();
         WORK.execute(new Runnable() {
             public void run() {
                 // Passed by already: the next one is what is wanted.
@@ -128,7 +163,7 @@ final class Hero {
                 final Bitmap b = f == null ? null : Recs.decode(f, AppModel.dp(c, 420),
                         Bitmap.Config.RGB_565);
                 UI.post(new Runnable() {
-                    public void run() { if (!released && id.equals(showing)) art.setImageBitmap(b); }
+                    public void run() { if (!released && id.equals(showing)) fadeIn(b); }
                 });
             }
         });

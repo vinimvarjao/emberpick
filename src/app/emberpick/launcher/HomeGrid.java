@@ -118,6 +118,8 @@ public class HomeGrid implements SettingsPanel.Host {
      * overlay's handoff. Kept apart from cellsByKey, whose cells get the tile look on restyle.
      */
     private final Map<String, View> pillsByKey = new HashMap<String, View>();
+    /** The grounds of the bar's buttons, which depend on what is behind them. */
+    private final Map<View, GradientDrawable> pillGrounds = new HashMap<View, GradientDrawable>();
     /** Each shown row's header by Prefs.ROW_* name, for showRow(). */
     private final Map<String, View> rowHeaders = new HashMap<String, View>();
     /** The horizontally scrolling section rows, in build order. */
@@ -234,7 +236,8 @@ public class HomeGrid implements SettingsPanel.Host {
                 // launcher does (long-press also works). In Simple mode it opens nothing, and
                 // five presses in a row open Settings instead.
                 if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_MENU && panels.isEmpty()) {
-                    if (e.getAction() == android.view.KeyEvent.ACTION_UP) {
+                    // Cancelled when the press turned into a hold and the sound list opened.
+                    if (e.getAction() == android.view.KeyEvent.ACTION_UP && !e.isCanceled()) {
                         if (!Prefs.simpleMode(ctx)) showTileMenu();
                         else if (menuTaps.tap()) {
                             logOpen("Settings (Menu x" + MenuTaps.COUNT + ")");
@@ -331,7 +334,8 @@ public class HomeGrid implements SettingsPanel.Host {
                 Gravity.TOP);
         clp.topMargin = dp(21);
         // Room round the pills for the focus ring, which grows past their edge.
-        topBar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        // Below, room for the light under a focused button: the bar is cut at its edge.
+        topBar.setPadding(dp(6), dp(6), dp(6), dp(16));
         topBar.setClipToPadding(false);
         clp.leftMargin = dp(MARGIN_DP - 6);
         clp.rightMargin = dp(MARGIN_DP - 6);
@@ -439,13 +443,37 @@ public class HomeGrid implements SettingsPanel.Host {
     private String painted;
     /** The background that follows the title in focus; made only when it is the chosen one. */
     private Reflex reflex;
-    /** The tile it takes its colours from. */
+    /** The tile it takes its colours from, null for the glow, and whether that is an app's. */
     private Bitmap reflected;
+    private boolean reflectedApp;
+    /** How long the focus rests on a tile before the background follows it. */
+    private static final long REFLECT_AFTER_MS = 200L;
 
-    /** Paints the reflection from the last title focused, or the glow when there is none. */
+    private final Runnable reflectNow = new Runnable() {
+        public void run() { reflectTitle(); }
+    };
+
+    /**
+     * The background follows this tile once the focus stays on it: passing over a row of apps
+     * would otherwise run through all their colours. "See more" belongs to its row, so it
+     * leaves the colours as they are.
+     */
+    private void reflect(AppModel.Item it) {
+        if (it.type == AppModel.TYPE_MORE) return;
+        reflectedApp = it.type == AppModel.TYPE_APP;
+        reflected = reflectedApp || it.type == AppModel.TYPE_TITLE
+                ? (it.banner != null ? it.banner : it.icon) : null;
+        root.removeCallbacks(reflectNow);
+        // Not on screen yet: be right from the first frame.
+        if (root.isShown()) root.postDelayed(reflectNow, REFLECT_AFTER_MS);
+        else reflectTitle();
+    }
+
+    /** Paints the reflection of the last tile focused, or the glow when it has no colours. */
     private void reflectTitle() {
         if (reflex == null) return;
-        if (reflected != null) reflex.show(reflected);
+        if (reflected != null && reflectedApp) reflex.showApp(reflected);
+        else if (reflected != null) reflex.show(reflected);
         else reflex.glow();
     }
 
@@ -502,6 +530,9 @@ public class HomeGrid implements SettingsPanel.Host {
         } else {
             root.setBackground(photo != null ? Backgrounds.photoDrawable(ctx, photo)
                     : Backgrounds.drawable(p));
+        }
+        for (Map.Entry<View, GradientDrawable> e : pillGrounds.entrySet()) {
+            e.getValue().setColor(pillGround(e.getKey().isFocused()));
         }
         paintText(clock);
         paintText(dateText);
@@ -1314,6 +1345,7 @@ public class HomeGrid implements SettingsPanel.Host {
         bigClock = bigDate = null;
         hero = null;
         reflected = null;
+        reflectedApp = false;
         dockKeys.clear();
 
         List<AppModel.Item> inputs = new ArrayList<AppModel.Item>();
@@ -1555,7 +1587,10 @@ public class HomeGrid implements SettingsPanel.Host {
                 reflected = items.get(0).banner;
             }
         }
-        reflectTitle();
+        // Redrawn in place, the focus comes back in a moment and has the last word.
+        root.removeCallbacks(reflectNow);
+        if (root.isShown()) root.postDelayed(reflectNow, REFLECT_AFTER_MS);
+        else reflectTitle();
         addList(Lists.LATER, R.string.dc_later_row);
         addList(Lists.REWATCH, R.string.dc_rewatch_row);
     }
@@ -1643,6 +1678,7 @@ public class HomeGrid implements SettingsPanel.Host {
     private void buildTopBar() {
         topBar.removeAllViews();
         pillsByKey.clear();
+        pillGrounds.clear();
         // The clock and date live in a row of their own inside the bar (with the greeting
         // under them); take them out of it, or the plain layout cannot add them again.
         if (clock.getParent() instanceof ViewGroup) ((ViewGroup) clock.getParent()).removeView(clock);
@@ -1799,14 +1835,20 @@ public class HomeGrid implements SettingsPanel.Host {
      * focus ring follows the same rounded shape and the fill brightens, so the pill reads
      * as lit from within rather than boxed.
      */
+    /** Bare over Emberpick's own grounds; over a photo the words need something behind them. */
+    private int pillGround(boolean focused) {
+        return focused ? 0x33FFFFFF : look == Backgrounds.PHOTO_LOOK ? 0x8C141110 : 0x00FFFFFF;
+    }
+
     /** The compact design's pill: a flat filled box, icon and word; the profile is its avatar alone. */
     private View buildCompactPill(AppModel.Item it) {
         final FrameLayout cell = newCell(it);
         final boolean who = AppModel.SC_PROFILE.equals(it.cls);
         final int radius = dp(COMPACT_PILL_DP / 2);
-        GradientDrawable box = new GradientDrawable();
+        final GradientDrawable box = new GradientDrawable();
         box.setCornerRadius(radius);
-        box.setColor(COMPACT_CARD);
+        box.setColor(pillGround(false));
+        pillGrounds.put(cell, box);
         cell.setBackground(box);
         cell.setForeground(null);
         cell.setContentDescription(it.label);
@@ -1815,7 +1857,8 @@ public class HomeGrid implements SettingsPanel.Host {
             public void onFocusChange(View v, boolean has) {
                 if (base != null) base.onFocusChange(v, has);
                 if (has && scroll.getScrollY() != 0) scroll.smoothScrollTo(0, 0);
-                cell.setForeground(has ? new HardFocus(dp(2), dp(3), radius, 0, COMPACT_TEXT) : null);
+                box.setColor(pillGround(has));
+                cell.setForeground(has ? new Glow.Under(cell, dp(COMPACT_PILL_DP) + dp(6), dp(who ? 4 : 14), true) : null);
             }
         });
         LinearLayout row = new LinearLayout(ctx);
@@ -2188,9 +2231,8 @@ public class HomeGrid implements SettingsPanel.Host {
                 if (has) {
                     focusedCell = v;
                     focusedKey = it.key();
+                    reflect(it);
                     if (it.type == AppModel.TYPE_TITLE) {
-                        reflected = it.banner;
-                        reflectTitle();
                         if (hero != null) hero.show(it.pkg, it.label);
                         else openDetails(v, it, true);
                     }
@@ -2240,8 +2282,7 @@ public class HomeGrid implements SettingsPanel.Host {
     }
 
     /**
-     * Focus treatment: 1.1x scale and a ring in the preset's colour (dark on the light
-     * default, since white is invisible on white banners; light on the dark presets). Set
+     * Focus treatment: the picture grows a little over a line of light (Glow). Set
      * directly rather than via a selector so it survives the window losing focus during
      * the overlay -> activity handoff.
      */
@@ -2257,20 +2298,55 @@ public class HomeGrid implements SettingsPanel.Host {
         // ran past the bar's edge, which cuts it.
         if (pillsByKey.containsValue(v)) return;
         FrameLayout f = (FrameLayout) v;
-        compactStyle(f, focused);
+        compactStyle(f, focused, animate);
     }
 
-    /** The compact design's focus: border and hard shadow, with nothing growing or moving. */
-    private void compactStyle(FrameLayout f, boolean focused) {
+    /**
+     * The picture grows by a twentieth, within the gap to its neighbours, a line of light opens
+     * under it, and its name brightens and makes room for the line. A tile picked up to be
+     * moved keeps a full border, so the two are not mistaken for each other.
+     */
+    private void compactStyle(FrameLayout f, boolean focused, boolean animate) {
         TextView name = f.getTag() instanceof TextView ? (TextView) f.getTag() : null;
-        if (focused) {
-            boolean lifted = moving != null && cellsByKey.get(moving) == f;
-            f.setForeground(new HardFocus(dp(lifted ? 3 : 2), dp(4), dp(AppModel.cornerDp(ctx)),
-                    name != null ? dp(CAPTION_DP) : 0, lifted ? MOVE_RING : COMPACT_TEXT));
+        boolean lifted = focused && moving != null && cellsByKey.get(moving) == f;
+        boolean lit = focused && !lifted;
+        boolean grows = lit && f.getChildCount() > 0 && f.getChildAt(0) instanceof ImageView;
+        if (lifted) {
+            f.setForeground(new HardFocus(dp(3), dp(4), dp(AppModel.cornerDp(ctx)),
+                    name != null ? dp(CAPTION_DP) : 0, MOVE_RING));
+        } else if (focused) {
+            // A title that opened its details is a picture and a box side by side: that has
+            // grown already, and scaling one of the two would pull them apart.
+            int h = f.getChildCount() == 0 ? 0 : f.getChildAt(0).getLayoutParams().height;
+            // No picture with a height of its own, as in the large Live TV tile: under the whole
+            // tile, wherever that ends once it is measured.
+            boolean whole = h <= 0;
+            if (whole) h = name != null ? -dp(CAPTION_DP) : 0;
+            // Already lit, and only being painted again: do not play the opening twice.
+            if (!(f.getForeground() instanceof Glow.Under)) {
+                f.setForeground(new Glow.Under(f, h * (1 + (grows ? FOCUS_SCALE - 1 : 0) / 2) + dp(6), 0, animate, whole));
+            }
         } else {
             f.setForeground(null);
         }
-        if (name != null) name.setTextColor(focused ? COMPACT_TEXT : COMPACT_SUB);
+        if (f.getChildCount() > 0) move(f.getChildAt(0), grows ? FOCUS_SCALE : 1f, 0f, animate);
+        if (name != null) {
+            name.setTextColor(focused ? COMPACT_TEXT : COMPACT_SUB);
+            move(name, 1f, lit ? dp(8) : 0f, animate);
+        }
+    }
+
+    private static final float FOCUS_SCALE = 1.05f;
+
+    private static void move(View v, float scale, float y, boolean animate) {
+        v.animate().cancel();
+        if (animate) {
+            v.animate().scaleX(scale).scaleY(scale).translationY(y).setDuration(150).start();
+        } else {
+            v.setScaleX(scale);
+            v.setScaleY(scale);
+            v.setTranslationY(y);
+        }
     }
 
     /**

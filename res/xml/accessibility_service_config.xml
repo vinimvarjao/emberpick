@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  No flagRequestFilterKeyEvents: Fire OS does not deliver KEYCODE_HOME to key filtering, and
-  the flag would route every key event on the device through this process.
+  canRequestFilterKeyEvents only allows asking for keys. flagRequestFilterKeyEvents, which
+  routes every key press through this process, is not set here: HomeRedirectService sets it
+  while the user has "hold Menu" switched on (off by default). It is no help with Home, which
+  Fire OS does not deliver to key filtering. SECURITY.md describes this.
   No packageNames filter: the service must see non-Amazon apps come to the foreground so it
   can remove the overlay.
 -->
@@ -10,4 +12,5 @@
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="0"
     android:canRetrieveWindowContent="false"
+    android:canRequestFilterKeyEvents="true"
     android:description="@string/service_desc"/>

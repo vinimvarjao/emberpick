@@ -844,4 +844,22 @@
   <string name="lk_lilac">Flieder</string>
   <string name="lk_picks">Empfehlungen</string>
   <string name="lk_extras">Eingänge und Extras</string>
+  <string name="snd_title">Ton und Bluetooth</string>
+  <string name="snd_help">Das Lautstärkelicht, ein Hinweis bei Verbindungsabbruch und die Taste zum Wechseln der Ausgabe.</string>
+  <string name="snd_light">Lautstärkelicht</string>
+  <string name="snd_light_help">Eine Lichtlinie am unteren Bildrand, wenn sich die Lautstärke ändert, in jeder App. Sie erscheint, wenn der Fire TV die Lautstärke regelt, meist bei Bluetooth-Lautsprechern oder Kopfhörern, nicht wenn die Fernbedienung den Fernseher selbst regelt.</string>
+  <string name="snd_notice">Bluetooth-Abbruch melden</string>
+  <string name="snd_notice_help">Trennt sich ein Lautsprecher oder Kopfhörer, erscheint in jeder App einige Sekunden lang ein Hinweis. Mit OK neu verbinden. Emberpick verbindet nie von selbst neu. Solange er zu sehen ist, gilt die Fernbedienung ihm: Ein Pfeil oder Zurück schließt ihn nur. Ist die MENÜ-Option unten an, gehen die Pfeile weiter an die App.</string>
+  <string name="snd_hold">MENÜ halten für Tonausgabe</string>
+  <string name="snd_hold_help">Halte in einer beliebigen App MENÜ (drei Striche) gedrückt, um die Tonausgabe zu wählen. Solange dies an ist, leitet Android alle Tasten der Fernbedienung durch Emberpick. Es reagiert nur auf MENÜ und, solange die Bluetooth-Karte sichtbar ist, auf OK und Zurück. Nichts wird gespeichert oder gesendet.</string>
+  <string name="snd_need_home">Dafür muss die Home-Taste von Emberpick eingeschaltet sein; unter Fire OS 6 geht es nicht.</string>
+  <string name="snd_output">Tonausgabe</string>
+  <string name="snd_tv">Fernseher</string>
+  <string name="snd_current">Aktuell</string>
+  <string name="snd_none">Kein Lautsprecher oder Kopfhörer gekoppelt. Kopple einen auf der Bluetooth-Seite von Emberpick.</string>
+  <string name="snd_lost">%1$s getrennt</string>
+  <string name="snd_lost_ok">neu verbinden</string>
+  <string name="snd_failed_ok">andere Ausgabe wählen</string>
+  <string name="snd_restart">Starte den Fernseher einmal neu, damit dies funktioniert.</string>
+  <string name="snd_no_answer">%1$s antwortet nicht</string>
 </resources>

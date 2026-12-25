@@ -42,7 +42,9 @@ final class Backup {
     private static final String TAG = "Emberpick";
     private static final String[] FILES = { "settings", "launchtimes", "bing_wallpaper", "taste" };
     /** Short-lived state that should not outlive the install it belongs to. */
-    private static final String[] SKIP = { "update_started_at" };
+    private static final String[] SKIP = { "update_started_at",
+            // Lets every key through Emberpick, so it is only ever turned on by hand.
+            "hold_menu" };
 
     private Backup() { }
 

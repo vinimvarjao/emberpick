@@ -24,7 +24,9 @@ import android.graphics.drawable.Drawable;
 /**
  * The background that takes its colours from the title in focus: that tile's picture reduced
  * to a few dozen colours, mixed into the app's near-black and stretched over the screen.
- * With no title yet, a warm glow in the accent colour.
+ * An app's tile is a logo, and the average of a logo is grey: for an app it is the glow below
+ * in the logo's own strongest colour, quieter than a title's. With neither, or a logo with no
+ * colour in it, a warm glow in the accent colour.
  *
  * The whole picture is one tiny opaque bitmap, a few KB, drawn in a single pass.
  */
@@ -33,7 +35,7 @@ final class Reflex extends Drawable {
     private static final int W = 48, H = 27;
     /** The grid the tile is read in, and the points read per cell each way. */
     private static final int GW = 8, GH = 5, SAMPLES = 4;
-    private static final long FADE_MS = 350L;
+    private static final long FADE_MS = 700L;
 
     private final Bitmap bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
@@ -51,9 +53,17 @@ final class Reflex extends Drawable {
         fadeTo(colours(tile));
     }
 
+    /** Fades to a glow in this app's own colour, or the accent's if its logo has none. */
+    void showApp(Bitmap tile) {
+        int brand = tile == null || tile.isRecycled() ? 0 : brand(tile);
+        if (brand == 0) glow(); else glow(brand, 0.8f);
+    }
+
     /** Back to the accent glow, when there is no title to take colours from. */
-    void glow() {
-        Integer key = Integer.valueOf(Theme.ACCENT);
+    void glow() { glow(Theme.ACCENT, 1f); }
+
+    private void glow(int colour, float strength) {
+        Integer key = Integer.valueOf(colour);
         if (key.equals(source)) return;
         boolean first = source == null;
         source = key;
@@ -61,13 +71,57 @@ final class Reflex extends Drawable {
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
                 int c = Theme.BG;
-                // Top right in a deepened accent, bottom left in a fainter, redder one.
-                c = mix(c, mix(Theme.ACCENT, 0xFF000000, 0.45f), 0.75f * reach(x, y, W, 0, 35, 23));
-                c = mix(c, mix(Theme.ACCENT, 0xFF7A1010, 0.65f), 0.45f * reach(x, y, 0, H, 32, 20));
+                // Top right in a deepened colour, bottom left in a fainter one; the accent's
+                // turns redder there, a brand's keeps its own hue.
+                c = mix(c, mix(colour, 0xFF000000, 0.45f), strength * 0.75f * reach(x, y, W, 0, 35, 23));
+                c = mix(c, mix(colour, colour == Theme.ACCENT ? 0xFF7A1010 : 0xFF000000, 0.65f), strength * 0.45f * reach(x, y, 0, H, 32, 20));
                 to[y * W + x] = c;
             }
         }
         if (first) paintNow(to); else fadeTo(to);
+    }
+
+    private static final int HUES = 24;
+
+    /**
+     * The colour a logo is known by: the hue with the most vivid area, leaving out white,
+     * black and grey. 0 when there is too little of any to call it the logo's colour.
+     */
+    private static int brand(Bitmap tile) {
+        float[] weight = new float[HUES], hsv = new float[3];
+        float[][] sum = new float[HUES][3];
+        int seen = 0, nx = 40, ny = 24;
+        for (int i = 0; i < nx * ny; i++) {
+            int p = tile.getPixel((int) ((i % nx + 0.5f) * tile.getWidth() / nx),
+                    (int) ((i / nx + 0.5f) * tile.getHeight() / ny));
+            if (Color.alpha(p) < 128) continue;
+            seen++;
+            Color.colorToHSV(p, hsv);
+            if (hsv[1] < 0.35f || hsv[2] < 0.25f) continue;
+            float w = hsv[1] * hsv[2];
+            int h = Math.min(HUES - 1, (int) (hsv[0] * HUES / 360f));
+            weight[h] += w;
+            sum[h][0] += w * Color.red(p);
+            sum[h][1] += w * Color.green(p);
+            sum[h][2] += w * Color.blue(p);
+        }
+        // A colour can straddle two bins, so each is judged with its neighbours.
+        int best = -1;
+        float most = 0;
+        for (int h = 0; h < HUES; h++) {
+            float w = weight[h] + weight[(h + 1) % HUES] + weight[(h + HUES - 1) % HUES];
+            if (w > most) { most = w; best = h; }
+        }
+        if (best < 0 || most < seen * 0.03f) return 0;
+        float r = 0, g = 0, b = 0;
+        for (int k = -1; k <= 1; k++) {
+            float[] s = sum[(best + k + HUES) % HUES];
+            r += s[0]; g += s[1]; b += s[2];
+        }
+        Color.RGBToHSV((int) (r / most), (int) (g / most), (int) (b / most), hsv);
+        // Dark logos are brought up to where they show; the glow deepens every colour alike.
+        hsv[2] = Math.max(hsv[2], 0.75f);
+        return Color.HSVToColor(hsv);
     }
 
     /** How strongly a glow centred at (cx, cy) reaches this point, 0 to 1. */
@@ -132,6 +186,8 @@ final class Reflex extends Drawable {
         final int[] from = shown.clone();
         fading = ValueAnimator.ofFloat(0f, 1f);
         fading.setDuration(FADE_MS);
+        // Quick to answer, slow to settle; a change on the way carries on from what is shown.
+        fading.setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f));
         fading.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             public void onAnimationUpdate(ValueAnimator a) {
                 float t = (Float) a.getAnimatedValue();

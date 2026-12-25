@@ -69,13 +69,19 @@ o *onde assistir*. O [SECURITY.md](SECURITY.md) lista o que cada serviço vê.
   **Estante** (apps primeiro), **Cinema** (uma sugestão grande no alto), **Janela** (relógio
   grande e o fundo à mostra, apps embaixo) e **Calma** (poucos blocos enormes). Tamanho, cor
   de destaque, fundo e quais fileiras aparecem também ficam ali. Cada perfil guarda o seu.
-- **Planos de fundo:** *Reflexo* (o padrão) tira as cores do título em foco. Há também o
+- **Planos de fundo:** *Reflexo* (o padrão) tira as cores do título ou app em foco. Há também o
   escuro do Emberpick, sete cores, oito paisagens,
   [a sua foto](README.md#your-own-background-photo) ou a imagem do dia do Bing.
 - **Apps ocultos:** uma instalação nova já começa com alguns apps de sistema e lojas da Amazon
   ocultos; o bloco *Apps ocultos* abre qualquer um sem precisar trazê-lo de volta.
 - **Bluetooth rápido** (botão Bluetooth no topo): um aperto conecta ou desconecta um fone ou
   caixa de som já pareado.
+- **Som, por cima de qualquer app** (Configurações → Som e Bluetooth). Uma linha de luz mostra
+  o volume quando é o Fire TV que o controla, como na maioria das caixas Bluetooth. Um cartão
+  avisa quando uma caixa ou fone cai, e o OK reconecta; nesses segundos o controle
+  responde ao cartão, a não ser com a opção de MENU ligada. Opcionalmente, segure MENU em qualquer
+  lugar para escolher a saída de som; vem desligado porque passa todas as teclas pelo
+  Emberpick ([SECURITY.md](SECURITY.md)). Nada disso funciona no Fire OS 6.
 - **Entradas HDMI e Composite como blocos**, tile de TV ao vivo, apps na ordem de uso,
   fixar, ocultar e renomear entradas.
 - **Backup das configurações** em `/sdcard/Emberpick/settings-backup.json`, que volta depois

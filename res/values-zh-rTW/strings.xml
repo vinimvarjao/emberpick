@@ -844,4 +844,22 @@
   <string name="lk_lilac">淡紫</string>
   <string name="lk_picks">推薦內容</string>
   <string name="lk_extras">輸入來源與其他</string>
+  <string name="snd_title">聲音與藍牙</string>
+  <string name="snd_help">音量燈、喇叭斷線通知，以及切換聲音輸出的快捷鍵。</string>
+  <string name="snd_light">音量燈</string>
+  <string name="snd_light_help">在任何應用程式中，音量改變時畫面底部會出現一條光線。只有在由 Fire TV 控制音量時有效，通常是藍牙喇叭或耳機；遙控器直接調整電視音量時不會顯示。</string>
+  <string name="snd_notice">藍牙斷線時通知我</string>
+  <string name="snd_notice_help">喇叭或耳機斷線時，任何應用程式上都會出現通知數秒。按 OK 即可重新連線。Emberpick 不會自動重新連線。通知顯示時，遙控器會先操作通知：方向鍵或返回鍵只會關閉它。開啟下方的選單鍵選項後，方向鍵仍會傳給應用程式。</string>
+  <string name="snd_hold">長按 MENU 切換聲音輸出</string>
+  <string name="snd_hold_help">在任何應用程式中長按 MENU（三條線）即可選擇聲音輸出。開啟後，Android 會將遙控器的所有按鍵經過 Emberpick。它只對 MENU 作出反應，以及在藍牙卡片顯示時對 OK 和返回鍵作出反應。不會儲存或傳送任何內容。</string>
+  <string name="snd_need_home">這些功能需要開啟 Emberpick 的首頁按鈕，且不適用於 Fire OS 6。</string>
+  <string name="snd_output">聲音輸出</string>
+  <string name="snd_tv">電視</string>
+  <string name="snd_current">目前</string>
+  <string name="snd_none">沒有已配對的喇叭或耳機。請在 Emberpick 的藍牙頁面配對。</string>
+  <string name="snd_lost">%1$s 已斷線</string>
+  <string name="snd_lost_ok">重新連線</string>
+  <string name="snd_failed_ok">選擇其他輸出</string>
+  <string name="snd_restart">請重新啟動電視一次，此功能才會生效。</string>
+  <string name="snd_no_answer">%1$s 沒有回應</string>
 </resources>

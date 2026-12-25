@@ -79,6 +79,10 @@ public final class SettingsPanel {
             public void onClick(View v) { host.showPanel(buildLook(c, host, summaries)); }
         });
 
+        p.addRow(c.getString(R.string.snd_title), "", new Runnable() {
+            public void run() { host.showPanel(buildSound(c, host)); }
+        }).opens().setHelp(c.getString(R.string.snd_help));
+
         final Panel.Row lang = p.addRow(c.getString(R.string.set_lang), Lang.label(c), null).opens();
         lang.setValueColor(0xFF8FA3B8);
         lang.setHelp(c.getString(R.string.set_lang_help));
@@ -164,6 +168,63 @@ public final class SettingsPanel {
         });
 
         p.addRow(c.getString(R.string.set_close), "", new Runnable() {
+            public void run() { host.closePanel(); }
+        });
+        return p.root;
+    }
+
+    // ---------------------------------------------------------------- sound
+
+    /** What Emberpick shows over other apps when the sound changes. */
+    private static View buildSound(final Context c, final Host host) {
+        final Panel p = new Panel(c, c.getString(R.string.snd_title), null, Panel.SHEET);
+        // All three live in the Home button's service (which Fire OS 6 refuses).
+        if (!HomeRedirectService.running()) p.addText(c.getString(R.string.snd_need_home));
+
+        final Panel.Row light = p.addRow(c.getString(R.string.snd_light), onOff(Prefs.volumeLight(c)), null).asSwitch();
+        light.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean n = !Prefs.volumeLight(c);
+                Prefs.setVolumeLight(c, n);
+                light.setValue(onOff(n));
+            }
+        });
+        light.setHelp(c.getString(R.string.snd_light_help));
+
+        final Panel.Row notice = p.addRow(c.getString(R.string.snd_notice), onOff(Prefs.bluetoothNotice(c)), null).asSwitch();
+        notice.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean n = !Prefs.bluetoothNotice(c);
+                Prefs.setBluetoothNotice(c, n);
+                notice.setValue(onOff(n));
+            }
+        });
+        notice.setHelp(c.getString(R.string.snd_notice_help));
+
+        final Panel.Row hold = p.addRow(c.getString(R.string.snd_hold), onOff(Prefs.holdMenu(c)), null).asSwitch();
+        final Runnable holdHelp = new Runnable() {
+            public void run() {
+                boolean waiting = Prefs.holdMenu(c) && HomeRedirectService.running()
+                        && !HomeRedirectService.keysArrive();
+                hold.setHelp((waiting ? c.getString(R.string.snd_restart) + "\n\n" : "")
+                        + c.getString(R.string.snd_hold_help));
+            }
+        };
+        hold.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean n = !Prefs.holdMenu(c);
+                Prefs.setHoldMenu(c, n);
+                hold.setValue(onOff(n));
+                HomeRedirectService.holdMenuChanged();
+                holdHelp.run();
+            }
+        });
+        holdHelp.run();
+
+        p.addRow("Bluetooth", "", new Runnable() {
+            public void run() { host.showPanel(BluetoothPanel.build(c, host)); }
+        }).opens();
+        p.addRow(c.getString(R.string.set_back), "", new Runnable() {
             public void run() { host.closePanel(); }
         });
         return p.root;

@@ -840,4 +840,22 @@
   <string name="lk_lilac">Lilas</string>
   <string name="lk_picks">Recommandations</string>
   <string name="lk_extras">Entrées et extras</string>
+  <string name="snd_title">Son et Bluetooth</string>
+  <string name="snd_help">La lumière de volume, l’avis quand une enceinte se déconnecte et le raccourci pour changer de sortie.</string>
+  <string name="snd_light">Lumière de volume</string>
+  <string name="snd_light_help">Une ligne lumineuse en bas de l’écran quand le volume change, dans toutes les applis. Elle marche quand le Fire TV règle le volume, en général sur une enceinte ou un casque Bluetooth, pas quand la télécommande règle celui du téléviseur.</string>
+  <string name="snd_notice">Signaler une coupure Bluetooth</string>
+  <string name="snd_notice_help">Quand une enceinte ou un casque se déconnecte, un avis s’affiche quelques secondes dans toutes les applis. Appuyez sur OK pour reconnecter. Emberpick ne reconnecte jamais de lui-même. Tant qu’il est affiché, la télécommande agit sur lui : une flèche ou Retour ne fait que le fermer. Avec l’option MENU ci-dessous activée, les flèches vont toujours à l’appli.</string>
+  <string name="snd_hold">Maintenir MENU pour changer le son</string>
+  <string name="snd_hold_help">Maintenez MENU (trois lignes) dans n’importe quelle appli pour choisir la sortie du son. Quand c’est activé, Android fait passer toutes les touches de la télécommande par Emberpick. Il ne réagit qu’à MENU et, tant que la carte Bluetooth est affichée, à OK et Retour. Rien n’est conservé ni envoyé.</string>
+  <string name="snd_need_home">Ces options demandent que la touche Accueil d’Emberpick soit activée et ne marchent pas sur Fire OS 6.</string>
+  <string name="snd_output">Sortie du son</string>
+  <string name="snd_tv">Téléviseur</string>
+  <string name="snd_current">Actuelle</string>
+  <string name="snd_none">Aucune enceinte ni casque associé. Associez-en un depuis la page Bluetooth d’Emberpick.</string>
+  <string name="snd_lost">%1$s s’est déconnecté</string>
+  <string name="snd_lost_ok">reconnecter</string>
+  <string name="snd_failed_ok">choisir une autre sortie</string>
+  <string name="snd_restart">Redémarrez la télé une fois pour que cela fonctionne.</string>
+  <string name="snd_no_answer">%1$s ne répond pas</string>
 </resources>

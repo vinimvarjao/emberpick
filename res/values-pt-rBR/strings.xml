@@ -977,4 +977,22 @@
   <string name="lk_lilac">Lilás</string>
   <string name="lk_picks">Recomendações</string>
   <string name="lk_extras">Entradas e extras</string>
+  <string name="snd_title">Som e Bluetooth</string>
+  <string name="snd_help">A luz de volume, o aviso quando uma caixa de som cai e o atalho para trocar a saída.</string>
+  <string name="snd_light">Luz de volume</string>
+  <string name="snd_light_help">Uma linha de luz na parte de baixo da tela quando o volume muda, em qualquer app. Funciona quando o Fire TV controla o volume, normalmente em caixa de som ou fone Bluetooth, e não quando o controle muda o volume da própria TV.</string>
+  <string name="snd_notice">Avisar quando o Bluetooth cair</string>
+  <string name="snd_notice_help">Quando uma caixa de som ou fone desconecta, um aviso aparece por alguns segundos em qualquer app. Aperte OK para reconectar. O Emberpick nunca reconecta sozinho. Enquanto ele está na tela, o controle responde a ele: uma seta ou Voltar só fecha o aviso. Com a opção de MENU abaixo ligada, as setas continuam indo para o app.</string>
+  <string name="snd_hold">Segurar MENU para trocar o som</string>
+  <string name="snd_hold_help">Segure o botão MENU (três linhas) em qualquer app para escolher onde o som sai. Com isto ligado, o Android passa todas as teclas do controle pelo Emberpick. Ele só age no MENU e, enquanto o cartão do Bluetooth aparece, no OK e no Voltar. Nada é guardado nem enviado.</string>
+  <string name="snd_need_home">Estas opções precisam do botão Home do Emberpick ligado e não funcionam no Fire OS 6.</string>
+  <string name="snd_output">Saída de som</string>
+  <string name="snd_tv">TV</string>
+  <string name="snd_current">Atual</string>
+  <string name="snd_none">Nenhuma caixa de som ou fone pareado. Pareie na página Bluetooth do Emberpick.</string>
+  <string name="snd_lost">%1$s desconectou</string>
+  <string name="snd_lost_ok">reconectar</string>
+  <string name="snd_failed_ok">escolher outra saída</string>
+  <string name="snd_restart">Reinicie a TV uma vez para isto começar a funcionar.</string>
+  <string name="snd_no_answer">%1$s não respondeu</string>
 </resources>

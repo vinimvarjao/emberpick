@@ -805,4 +805,22 @@
   <string name="lk_lilac">Lila</string>
   <string name="lk_picks">Recomendaciones</string>
   <string name="lk_extras">Entradas y extras</string>
+  <string name="snd_title">Sonido y Bluetooth</string>
+  <string name="snd_help">La luz de volumen, el aviso cuando se corta un altavoz y el atajo para cambiar la salida.</string>
+  <string name="snd_light">Luz de volumen</string>
+  <string name="snd_light_help">Una línea de luz en la parte inferior cuando cambia el volumen, en cualquier app. Funciona cuando el Fire TV controla el volumen, normalmente en un altavoz o auriculares Bluetooth, no cuando el mando cambia el volumen de la propia tele.</string>
+  <string name="snd_notice">Avisar si se corta el Bluetooth</string>
+  <string name="snd_notice_help">Cuando se desconecta un altavoz o unos auriculares, aparece un aviso unos segundos en cualquier app. Pulsa OK para reconectar. Emberpick nunca reconecta solo. Mientras está en pantalla, el mando responde al aviso: una flecha o Atrás solo lo cierra. Con la opción de MENÚ de abajo activada, las flechas siguen llegando a la app.</string>
+  <string name="snd_hold">Mantener MENÚ para cambiar el sonido</string>
+  <string name="snd_hold_help">Mantén pulsado MENÚ (tres líneas) en cualquier app para elegir por dónde suena. Con esto activado, Android pasa todas las teclas del mando por Emberpick. Solo actúa con MENÚ y, mientras se ve la tarjeta de Bluetooth, con OK y Atrás. No se guarda ni se envía nada.</string>
+  <string name="snd_need_home">Estas opciones necesitan el botón Inicio de Emberpick activado y no funcionan en Fire OS 6.</string>
+  <string name="snd_output">Salida de sonido</string>
+  <string name="snd_tv">TV</string>
+  <string name="snd_current">Actual</string>
+  <string name="snd_none">No hay altavoces ni auriculares vinculados. Vincula uno en la página Bluetooth de Emberpick.</string>
+  <string name="snd_lost">%1$s se desconectó</string>
+  <string name="snd_lost_ok">reconectar</string>
+  <string name="snd_failed_ok">elegir otra salida</string>
+  <string name="snd_restart">Reinicia la tele una vez para que empiece a funcionar.</string>
+  <string name="snd_no_answer">%1$s no responde</string>
 </resources>

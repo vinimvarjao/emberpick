@@ -977,4 +977,22 @@
   <string name="lk_lilac">Lilac</string>
   <string name="lk_picks">Recommendations</string>
   <string name="lk_extras">Inputs and extras</string>
+  <string name="snd_title">Sound and Bluetooth</string>
+  <string name="snd_help">The volume light, a notice when a speaker drops, and the shortcut to switch outputs.</string>
+  <string name="snd_light">Volume light</string>
+  <string name="snd_light_help">A line of light at the bottom of the screen when the volume changes, in any app. It works when the Fire TV controls the volume, usually on a Bluetooth speaker or headphones, not when the remote changes the television\'s own volume.</string>
+  <string name="snd_notice">Tell me when Bluetooth drops</string>
+  <string name="snd_notice_help">When a speaker or headphones disconnect, a notice appears for a few seconds in any app. Press OK to reconnect. Emberpick never reconnects by itself. While it is up the remote belongs to it: an arrow or Back only closes it. With the MENU option below on, arrows keep going to the app.</string>
+  <string name="snd_hold">Hold MENU for sound outputs</string>
+  <string name="snd_hold_help">Hold the MENU button (three lines) in any app to choose where the sound goes. While this is on, Android passes every remote key through Emberpick. It acts only on MENU, and on OK and Back while the Bluetooth card shows. Nothing is stored or sent.</string>
+  <string name="snd_need_home">These need Emberpick\'s Home button switched on, and do not work on Fire OS 6.</string>
+  <string name="snd_output">Sound output</string>
+  <string name="snd_tv">TV</string>
+  <string name="snd_current">Current</string>
+  <string name="snd_none">No speaker or headphones paired. Pair one from Emberpick\'s Bluetooth page.</string>
+  <string name="snd_lost">%1$s disconnected</string>
+  <string name="snd_lost_ok">reconnect</string>
+  <string name="snd_failed_ok">choose another output</string>
+  <string name="snd_restart">Restart the TV once for this to start working.</string>
+  <string name="snd_no_answer">%1$s did not answer</string>
 </resources>

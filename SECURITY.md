@@ -8,15 +8,15 @@ are.
 
 | Capability | Why | Notes |
 |---|---|---|
-| Accessibility service | The only way to learn the Home button was pressed | `canRetrieveWindowContent="false"`, no key filtering, no package filter. It receives *which app came to the foreground* and nothing else. |
+| Accessibility service | The only way to learn the Home button was pressed | `canRetrieveWindowContent="false"`, no package filter. It receives *which app came to the foreground*. It receives key presses only while **Hold MENU for sound outputs** is on, which it is not unless you switch it on; see *The accessibility service* below. |
 | `INTERNET` | The on-device ADB client, update check and optional Bing wallpaper | Three uses, all listed under *What goes over the network* below. Nothing is uploaded and there are no analytics. |
 | `WRITE_SECURE_SETTINGS` | Optional. TV Health applies animation-scale and ad-tracking settings | Declared but not held unless you grant it with `pm grant` (or the on-device tunnel grants it). Without it those pages are read-only and show the command instead. |
 | `READ_LOGS` | Optional. Lets Emberpick cover Amazon's home screen before it appears, and makes Home work while Amazon's home screen is showing | Declared but not held unless you grant it with `pm grant` (setup does this over the tunnel). See *The system log* below. |
 | `SYSTEM_ALERT_WINDOW` | Fallback only | The overlay normally uses `TYPE_ACCESSIBILITY_OVERLAY`, which needs no permission. Declared for devices that refuse that window type. |
-| `BLUETOOTH`, `BLUETOOTH_ADMIN` | Bluetooth page | Lists paired devices and connects or disconnects a speaker or headphones, only when pressed. Nothing is sent anywhere. |
+| `BLUETOOTH`, `BLUETOOTH_ADMIN` | Bluetooth page, Bluetooth notice, sound output list | Lists paired devices, and connects or disconnects a speaker or headphones only when you press OK. While Emberpick runs it is also told by Android when a Bluetooth audio device connects or disconnects, to show the notice (which can be turned off) and the volume light. Nothing is recorded or sent anywhere. |
 | `PACKAGE_USAGE_STATS` | Optional, unused in practice | Ordering is tracked internally; this is only read if the appop happens to be granted, to pick up launches predating install. |
 | `RECEIVE_BOOT_COMPLETED` | Open the launcher at boot | |
-| `READ_/WRITE_EXTERNAL_STORAGE` | Optional. Settings backup | Declared but not held unless you grant it with `pm grant`. Writes `/sdcard/Emberpick/settings-backup.json` with the preferences only (never the ADB key), and reads it back on a fresh install. The preferences include the ratings and lists of the Discover profiles; the file is readable by any app that holds storage access. |
+| `READ_/WRITE_EXTERNAL_STORAGE` | Optional. Settings backup | Declared but not held unless you grant it with `pm grant`. Writes `/sdcard/Emberpick/settings-backup.json` with the preferences only (never the ADB key, nor **Hold MENU for sound outputs**, which is only turned on by hand), and reads it back on a fresh install. The preferences include the ratings and lists of the Discover profiles; the file is readable by any app that holds storage access. |
 | `REQUEST_INSTALL_PACKAGES` | Update fallback only | Lets the app hand a downloaded update to the system installer when the tunnel is not set up. The system installer still shows its own confirmation. |
 
 ## What goes over the network
@@ -69,9 +69,22 @@ includes the ADB key described below.
 Accessibility is the standard escape hatch for a third-party launcher on Fire OS, and it is
 also the standard way malware gets a foothold on Android, so: this service subscribes only
 to `typeWindowStateChanged` and declares `canRetrieveWindowContent="false"`. It cannot read
-the contents of any window, cannot see what you type, and does not request
-`canRequestFilterKeyEvents`, which would route every key press on the device through this
-app.
+the contents of any window.
+
+**Key presses.** The service declares `canRequestFilterKeyEvents`, which lets it *ask* for key
+presses. It asks only while **Hold MENU for sound outputs** (Settings → Sound and Bluetooth)
+is on. That option is off by default. While it is on:
+
+- Android passes every key press on the device through Emberpick before the app in front gets
+  it. That includes keys from a keyboard paired with the TV, so what is typed on one passes
+  through too.
+- Emberpick acts on MENU (to notice that it is held) and, only while the card about a dropped
+  Bluetooth device is on screen, on OK and Back. Any other key only ends a hold in progress.
+  Everything else goes on to the app.
+- No key is stored, logged or sent anywhere. The code is `SoundCard.onKey`.
+
+Switching the option off withdraws the request at once, and no key reaches the app that way
+again. The volume light and the Bluetooth notice do not need it.
 
 ## The system log
 

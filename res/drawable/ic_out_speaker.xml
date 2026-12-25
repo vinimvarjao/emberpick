@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound output: a speaker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+  <path android:strokeColor="#FFF7F2EC" android:strokeWidth="1.7"
+      android:strokeLineJoin="round" android:strokeLineCap="round"
+      android:pathData="M8.5,2.5 H15.5 A3,3 0 0 1 18.5,5.5 V18.5 A3,3 0 0 1 15.5,21.5 H8.5 A3,3 0 0 1 5.5,18.5 V5.5 A3,3 0 0 1 8.5,2.5 Z"/>
+  <path android:strokeColor="#FFF7F2EC" android:strokeWidth="1.7"
+      android:strokeLineJoin="round" android:strokeLineCap="round"
+      android:pathData="M12,10.9 A3.6,3.6 0 1 1 11.99,10.9 Z"/>
+  <path android:strokeColor="#FFF7F2EC" android:strokeWidth="1.7"
+      android:strokeLineJoin="round" android:strokeLineCap="round"
+      android:pathData="M12,6.8 V6.9"/>
+</vector>

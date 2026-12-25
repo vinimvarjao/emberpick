@@ -194,8 +194,11 @@ public final class UpdateInstaller {
     // ---------------------------------------------------------------- install
 
     private static void install(final Context c, final File apk, final Progress p) {
-        // Replacing the app ends this process; BootReceiver reopens it if this was us.
-        Prefs.setUpdateStarted(c, System.currentTimeMillis());
+        // Replacing the app ends this process; BootReceiver reopens it if this was us. Not if
+        // the user left for another app during the download, though.
+        boolean here = MainActivity.visible || HomeRedirectService.isOverlayUp()
+                || HomeWatchService.isOverlayUp();
+        Prefs.setUpdateStarted(c, here ? System.currentTimeMillis() : 0L);
         if (AdbBridge.canRun(c)) {
             status(p, c.getString(R.string.upd_installing_tunnel));
             AdbBridge.installApk(apk, new AdbBridge.Callback() {

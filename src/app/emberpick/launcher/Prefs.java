@@ -71,6 +71,9 @@ public final class Prefs {
     private static final String K_LANGUAGE = "language";
     private static final String K_PINNED = "pinned";
     private static final String K_APPS_ONE = "apps_one_row";
+    private static final String K_VOLUME_LIGHT = "volume_light";
+    private static final String K_BT_NOTICE = "bluetooth_notice";
+    private static final String K_HOLD_MENU = "hold_menu";
 
     public static final int SORT_LAST_USED = 0;
     public static final int SORT_ALPHA = 1;
@@ -289,6 +292,27 @@ public final class Prefs {
     public static long updateStarted(Context c) { return sp(c).getLong(K_UPDATE_STARTED, 0L); }
     public static void setUpdateStarted(Context c, long at) {
         sp(c).edit().putLong(K_UPDATE_STARTED, at).commit();   // must survive the replace
+    }
+
+    /** The volume as a line of light over any app. */
+    static boolean volumeLight(Context c) { return sp(c).getBoolean(K_VOLUME_LIGHT, true); }
+    static void setVolumeLight(Context c, boolean v) {
+        sp(c).edit().putBoolean(K_VOLUME_LIGHT, v).apply();
+    }
+
+    /** Say when a Bluetooth speaker or headphones drop, and offer to reconnect. */
+    static boolean bluetoothNotice(Context c) { return sp(c).getBoolean(K_BT_NOTICE, true); }
+    static void setBluetoothNotice(Context c, boolean v) {
+        sp(c).edit().putBoolean(K_BT_NOTICE, v).apply();
+    }
+
+    /**
+     * Hold Menu in any app for the sound outputs. Off by default: it is the one option that
+     * makes Android pass every key press through Emberpick. See SECURITY.md.
+     */
+    static boolean holdMenu(Context c) { return sp(c).getBoolean(K_HOLD_MENU, false); }
+    static void setHoldMenu(Context c, boolean v) {
+        sp(c).edit().putBoolean(K_HOLD_MENU, v).apply();
     }
 
     public static boolean reapplyOnBoot(Context c) { return sp(c).getBoolean(K_REAPPLY, true); }

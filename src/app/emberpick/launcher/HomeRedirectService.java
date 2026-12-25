@@ -13,6 +13,10 @@
 package app.emberpick.launcher;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.bluetooth.BluetoothA2dp;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -30,6 +34,7 @@ import android.os.Messenger;
 import android.os.RemoteException;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -112,6 +117,9 @@ public class HomeRedirectService extends AccessibilityService {
     private Runnable pendingReveal;
     private WindowManager.LayoutParams lp;
 
+    private SoundCard soundCard;
+    private VolumeLight volumeLight;
+
     // ---------------------------------------------------------------- static API
 
     /** True if this Android version lets the service switch itself off. */
@@ -131,6 +139,32 @@ public class HomeRedirectService extends AccessibilityService {
         s.detach();
         s.disableSelf();
         return true;
+    }
+
+    /** True while the service runs, which the sound card and the volume light need. */
+    static boolean running() { return instance != null; }
+
+    /**
+     * Whether key presses really reach the service. Updating from a version that did not
+     * declare the capability leaves Android with the old declaration until the TV restarts, so
+     * the option can be on without this being true.
+     */
+    static boolean keysArrive() {
+        HomeRedirectService s = instance;
+        if (s == null || !Prefs.holdMenu(s)) return false;
+        try {
+            AccessibilityServiceInfo info = s.getServiceInfo();
+            return info != null && (info.getCapabilities()
+                    & AccessibilityServiceInfo.CAPABILITY_CAN_REQUEST_FILTER_KEY_EVENTS) != 0;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** "Hold Menu" was switched on or off. */
+    static void holdMenuChanged() {
+        HomeRedirectService s = instance;
+        if (s != null) s.applyKeyFilter();
     }
 
     /** Start HomeKeyWatcher once READ_LOGS is granted; safe to call more than once. */
@@ -367,6 +401,82 @@ public class HomeRedirectService extends AccessibilityService {
         return false;
     }
 
+    // ---------------------------------------------------------------- sound
+
+    private final BroadcastReceiver sound = new BroadcastReceiver() {
+        public void onReceive(Context c, Intent i) {
+            if (i == null || soundCard == null) return;
+            // The Home button lives in this process too: nothing here may take it down.
+            try {
+                handle(i);
+            } catch (Throwable t) {
+                Log.w(TAG, "sound event: " + t);
+            }
+        }
+
+        private void handle(Intent i) {
+            if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(i.getAction())) {
+                soundCard.homePressed();
+                return;
+            }
+            if (!BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(i.getAction())) {
+                volumeLight.onBroadcast(i);
+                return;
+            }
+            volumeLight.outputSwitched();
+            BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+            soundCard.onDevice(d,
+                    i.getIntExtra(BluetoothProfile.EXTRA_PREVIOUS_STATE, BluetoothProfile.STATE_DISCONNECTED),
+                    i.getIntExtra(BluetoothProfile.EXTRA_STATE, BluetoothProfile.STATE_DISCONNECTED));
+        }
+    };
+
+    private void startSound() {
+        soundCard = new SoundCard(this, wm);
+        volumeLight = new VolumeLight(this, wm);
+        try {
+            IntentFilter f = new IntentFilter(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
+            f.addAction(VolumeLight.VOLUME);
+            f.addAction(VolumeLight.MUTE);
+            f.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+            registerReceiver(sound, f);
+        } catch (Throwable t) {
+            Log.w(TAG, "sound events: " + t);
+        }
+        applyKeyFilter();
+    }
+
+    /**
+     * Asks Android for key events only while "hold Menu" is on. With it off none reach this
+     * process. The capability itself has to be declared in accessibility_service_config.xml.
+     */
+    private void applyKeyFilter() {
+        try {
+            AccessibilityServiceInfo info = getServiceInfo();
+            if (info == null) return;
+            int flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+            int want = Prefs.holdMenu(this) ? info.flags | flag : info.flags & ~flag;
+            if (soundCard != null) soundCard.resetKeys();
+            if (want == info.flags) return;
+            info.flags = want;
+            setServiceInfo(info);
+            Log.i(TAG, "key filter " + ((want & flag) != 0 ? "on" : "off"));
+        } catch (Throwable t) {
+            Log.w(TAG, "key filter: " + t);
+        }
+    }
+
+    /** Only called while "hold Menu" is on. Must stay quick: every key waits for it. */
+    @Override
+    protected boolean onKeyEvent(KeyEvent e) {
+        try {
+            return soundCard != null && Prefs.holdMenu(this) && soundCard.onKey(e);
+        } catch (Throwable t) {
+            Log.w(TAG, "key: " + t);
+            return false;
+        }
+    }
+
     // ---------------------------------------------------------------- lifecycle
 
     // Fire OS 8 can report the same Amazon package changing over and over (seen with
@@ -452,6 +562,7 @@ public class HomeRedirectService extends AccessibilityService {
             f.addDataScheme("package");
             registerReceiver(pkgs, f);
         } catch (Throwable t) { }
+        startSound();
         AdbBridge.init(this);
         bindWatcher();
         scheduleBootMaintenance();
@@ -506,6 +617,9 @@ public class HomeRedirectService extends AccessibilityService {
     public void onDestroy() {
         cancelHide();
         detach();
+        try { unregisterReceiver(sound); } catch (Throwable t) { }
+        if (soundCard != null) soundCard.destroy();
+        if (volumeLight != null) volumeLight.hide();
         try { unregisterReceiver(pkgs); } catch (Throwable t) { }
         try { if (tvInputs != null) tvInputs.unregisterCallback(inputWatch); } catch (Throwable t) { }
         handler.removeCallbacks(pkgReload);
@@ -564,6 +678,8 @@ public class HomeRedirectService extends AccessibilityService {
             }
             attached = home.root;
             epoch++;
+            if (volumeLight != null) volumeLight.hide();
+            if (soundCard != null) soundCard.homeShown();
             home.closePanels();
             // Settings changed in the activity's grid (columns, sections, hidden tiles...)
             // would otherwise show here only after a restart.
@@ -767,6 +883,12 @@ public class HomeRedirectService extends AccessibilityService {
             CharSequence c = e.getClassName();
             if (c == null || !c.toString().endsWith("Activity")) return;
         }
+        // The sound card and the volume light are over an app, not instead of it.
+        if (getPackageName().contentEquals(p) && soundCard != null
+                && (soundCard.showing() || volumeLight.showing())) {
+            CharSequence c = e.getClassName();
+            if (c == null || !c.toString().startsWith(getPackageName())) return;
+        }
         lastForeground = p.toString();
 
         if (isSettingsWindow(p, e.getClassName())) {
@@ -791,6 +913,8 @@ public class HomeRedirectService extends AccessibilityService {
             // Usage tracking comes from these events, so PACKAGE_USAGE_STATS is not needed.
             if (!ours && !amazon && AppModel.hasApp(p.toString())) {
                 UsageTracker.record(this, p.toString());
+                // Opened while an update of ours installs: do not come back over it.
+                if (Prefs.updateStarted(this) != 0L) Prefs.setUpdateStarted(this, 0L);
                 handler.removeCallbacks(quietResort);
                 handler.postDelayed(quietResort, 1500L);
             }
