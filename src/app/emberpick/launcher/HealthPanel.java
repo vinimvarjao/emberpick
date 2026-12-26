@@ -42,9 +42,9 @@ public final class HealthPanel {
     /** Amazon's screensaver, the TV's default: its picture collection, or the user's own album. */
     private static final String SAVER_PKG = "com.amazon.ftv.screensaver";
 
-    private static final int OK = 0xFFA7D28F;
-    private static final int WARN = 0xFFE8C468;
-    private static final int BAD = 0xFFE89A8A;
+    private static final int OK = Theme.OK;
+    private static final int WARN = Theme.WARN;
+    private static final int BAD = Theme.BAD;
 
     private HealthPanel() { }
 

@@ -29,10 +29,10 @@ import java.util.Set;
  */
 public final class DebloatPanel {
 
-    private static final int OK = 0xFFA7D28F;
-    private static final int WARN = 0xFFE8C468;
-    private static final int BAD = 0xFFE89A8A;
-    private static final int MUTED = 0xFF7F8FA0;
+    private static final int OK = Theme.OK;
+    private static final int WARN = Theme.WARN;
+    private static final int BAD = Theme.BAD;
+    private static final int MUTED = Theme.MUTE;
 
 
     private DebloatPanel() { }

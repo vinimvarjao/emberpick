@@ -27,7 +27,7 @@ import android.os.SystemClock;
 import android.view.View;
 
 /**
- * The look shared by what Emberpick shows over other apps and by the home screen's focus: no
+ * The look shared by every page and by what Emberpick shows over other apps: no
  * boxes; the picture darkens softly where there is something to read, and what is selected or
  * in progress is lit, in the profile's accent.
  *
@@ -108,14 +108,87 @@ final class Glow {
             private final Paint p = new Paint(Paint.DITHER_FLAG);
             @Override protected void onBoundsChange(android.graphics.Rect b) {
                 p.setShader(new LinearGradient(b.left, 0, b.right, 0,
-                        new int[]{ 0x000D0A09, 0x660D0A09, 0xD90D0A09, 0xF80D0A09, 0xFC0D0A09 },
+                        new int[]{ 0x000D0A09, 0x660D0A09, 0xD90D0A09, 0xFC0D0A09, 0xFF0D0A09 },
                         new float[]{ 0f, .15f, .30f, .42f, 1f }, Shader.TileMode.CLAMP));
             }
             @Override public void draw(Canvas cv) { cv.drawRect(getBounds(), p); }
         };
     }
 
+    /**
+     * The ground of a sheet on the right edge: dark behind it, dissolving to the left over the
+     * page. It reaches past the view's left side by two thirds of its width, so what holds the
+     * view must not clip its children.
+     */
+    static Drawable sheet() {
+        final Drawable side = side();
+        return new Art() {
+            @Override protected void onBoundsChange(android.graphics.Rect b) {
+                side.setBounds(b.left - b.width() * 2 / 3, b.top, b.right, b.bottom);
+            }
+            @Override public void draw(Canvas cv) { side.draw(cv); }
+        };
+    }
+
     // ---------------------------------------------------------------- focus
+
+    /** Lets light fall outside a view: nothing around it clips it, up to the list that scrolls it. */
+    static void unclip(View v) {
+        for (android.view.ViewParent p = v.getParent(); p instanceof android.view.ViewGroup
+                && !(p instanceof android.widget.ScrollView)
+                && !(p instanceof android.widget.HorizontalScrollView); p = p.getParent()) {
+            ((android.view.ViewGroup) p).setClipChildren(false);
+            ((android.view.ViewGroup) p).setClipToPadding(false);
+        }
+    }
+
+    /** A focused button: brighter glass over a line of light. It needs 14 dp free below. */
+    static Drawable button(View v) { return button(v, 0); }
+
+    /** @param ring the colour of an edge that marks it as chosen, 0 for none */
+    static Drawable button(final View v, final int ring) {
+        unclip(v);
+        final float d = v.getResources().getDisplayMetrics().density;
+        final Under line = new Under(v, 6 * d, 8 * d, !(v.getBackground() instanceof Lit), true);
+        return new Lit(d, ring, line);
+    }
+
+    private static final class Lit extends Art {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float d;
+        private final int ring;
+        private final Under line;
+
+        Lit(float d, int ring, Under line) { this.d = d; this.ring = ring; this.line = line; }
+
+        @Override protected void onBoundsChange(android.graphics.Rect b) { line.setBounds(b); }
+
+        @Override public void draw(Canvas cv) {
+            RectF r = new RectF(getBounds());
+            float round = Theme.RADIUS * d;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Theme.GLASS_LIT);
+            cv.drawRoundRect(r, round, round, p);
+            if (ring != 0) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2 * d);
+                p.setColor(ring);
+                r.inset(d, d);
+                cv.drawRoundRect(r, round, round, p);
+            }
+            line.draw(cv);
+        }
+    }
+
+    /** A picture card in or out of focus, as on the home screen: it grows a little over a line of light. */
+    static void card(android.widget.FrameLayout v, boolean has) {
+        unclip(v);
+        float d = v.getResources().getDisplayMetrics().density;
+        v.setForeground(has ? new Under(v, 6 * d, 5 * d, true, true) : null);
+        float s = has ? 1.05f : 1f;
+        v.animate().cancel();
+        v.animate().scaleX(s).scaleY(s).setDuration(150).start();
+    }
 
     /** A focused row: a wash of light, and a lit bar at its start. */
     static Drawable row(Context c) {
@@ -140,7 +213,7 @@ final class Glow {
     }
 
     /**
-     * A focused tile or button on the home screen: a line of light that opens from the centre
+     * A focused tile or button: a line of light that opens from the centre
      * under it. Drawn as the view's foreground, which stays the size it was.
      */
     static final class Under extends Art {

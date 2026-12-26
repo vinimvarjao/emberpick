@@ -17,7 +17,6 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
-import android.widget.Toast;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -683,9 +682,8 @@ public class HomeGrid implements SettingsPanel.Host {
         if (target == null || !hideable(target)) return false;
         Prefs.setHidden(ctx, target.key(), true);
         try {
-            android.widget.Toast.makeText(ctx,
-                    target.label + " hidden - restore it in Settings",
-                    android.widget.Toast.LENGTH_SHORT).show();
+            Notice.show(ctx,
+                    ctx.getString(R.string.tm_hidden, target.label), false);
         } catch (Throwable t) { }
         layoutGen++;
         rebuild();
@@ -834,7 +832,10 @@ public class HomeGrid implements SettingsPanel.Host {
         View cell = cellsByKey.get(key);
         if (cell != null) style(cell, cell.hasFocus());
         try {
-            Toast.makeText(ctx, ctx.getString(R.string.tm_moving, label), Toast.LENGTH_LONG).show();
+            // At the end of the screen the tile is not at: the words must not cover what moves.
+            int[] at = new int[2];
+            if (cell != null) cell.getLocationInWindow(at);
+            Notice.show(ctx, ctx.getString(R.string.tm_moving, label), true, at[1] > root.getHeight() / 2);
         } catch (Throwable t) { }
     }
 
@@ -970,7 +971,11 @@ public class HomeGrid implements SettingsPanel.Host {
         int tc = look == null ? 0xFFFFFFFF : look.text;
         int lum = (android.graphics.Color.red(tc) * 3 + android.graphics.Color.green(tc) * 6
                 + android.graphics.Color.blue(tc)) / 10;
-        int scrim = lum > 140 ? 0x1F000000 : 0x99000000;
+        // The pages' words lie bare on it: a photo can be bright and busy anywhere.
+        int scrim = look == Backgrounds.PHOTO_LOOK ? 0xBF000000
+                : lum <= 140 ? 0x99000000
+                : look != null && look.from != look.to && !Backgrounds.REFLEX_ID.equals(look.id) ? 0x59000000
+                : 0x1F000000;
         return new android.graphics.drawable.LayerDrawable(new Drawable[] {
                 copy, new android.graphics.drawable.ColorDrawable(scrim) });
     }
@@ -982,7 +987,6 @@ public class HomeGrid implements SettingsPanel.Host {
             if (bg != null) v.setBackground(bg);
         }
         boolean sheet = Panel.SHEET_TAG.equals(v.getTag());
-        if (sheet) Panel.dressSheet(v, homeBackdrop());
         // Stop the grid, and any panel underneath, from stealing D-pad focus.
         gridFocusable(false);
         View under = panels.isEmpty() ? null : panels.get(panels.size() - 1);
@@ -1524,7 +1528,7 @@ public class HomeGrid implements SettingsPanel.Host {
 
     /** Cinema: the featured pick, which follows the focus along the picks. */
     private void addHero() {
-        hero = new Hero(ctx);
+        hero = new Hero(ctx, look == Backgrounds.PHOTO_LOOK);
         column.addView(hero.view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(208)));
     }
 
@@ -1552,7 +1556,7 @@ public class HomeGrid implements SettingsPanel.Host {
             TextView msg = new TextView(ctx);
             msg.setText(R.string.dc_recs_none);
             msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            msg.setTextColor(0xB3FFFFFF);
+            msg.setTextColor(Theme.SUB);
             column.addView(msg, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
@@ -1616,7 +1620,7 @@ public class HomeGrid implements SettingsPanel.Host {
         // Alone on its row, so Left or Right would otherwise jump to a tile in another row.
         stopAt(cell, true, true);
         GradientDrawable card = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] { 0xFF168494, 0xFF0A3642 });
+                new int[] { Theme.CARD, Theme.SURFACE });
         card.setCornerRadius(dp(8));
         cell.setBackground(card);
 
@@ -1643,7 +1647,7 @@ public class HomeGrid implements SettingsPanel.Host {
 
         TextView hint = new TextView(ctx);
         hint.setText(ctx.getString(R.string.home_livetv_hint));
-        hint.setTextColor(0xCCFFFFFF);
+        hint.setTextColor(Theme.SUB);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         text.addView(hint);
 
@@ -1655,7 +1659,7 @@ public class HomeGrid implements SettingsPanel.Host {
         if (it.glyph != 0) {
             ImageView ic = new ImageView(ctx);
             ic.setImageResource(it.glyph);
-            ic.setColorFilter(0xFFBFE9EE, android.graphics.PorterDuff.Mode.SRC_IN);
+            ic.setColorFilter(Theme.ACCENT, android.graphics.PorterDuff.Mode.SRC_IN);
             row.addView(ic, new LinearLayout.LayoutParams(dp(56), dp(56)));
         }
         row.addView(text, new LinearLayout.LayoutParams(
@@ -2069,20 +2073,20 @@ public class HomeGrid implements SettingsPanel.Host {
         List<String> pkgs = AppModel.reverted(ctx);
         if (pkgs.isEmpty()) return;
         if (!AdbBridge.canRun(ctx)) {
-            Toast.makeText(ctx, R.string.home_restore_failed, Toast.LENGTH_LONG).show();
+            Notice.show(ctx, R.string.home_restore_failed, true);
             showPanel(DebloatPanel.build(ctx, panelHost));
             return;
         }
         final String[] list = pkgs.toArray(new String[pkgs.size()]);
         String[] cmds = new String[list.length];
         for (int i = 0; i < list.length; i++) cmds[i] = AdbBridge.disableCommand(list[i]);
-        Toast.makeText(ctx, R.string.home_connecting, Toast.LENGTH_SHORT).show();
+        Notice.show(ctx, R.string.home_connecting, false);
         AdbBridge.runRetry(cmds, new AdbBridge.Callback() {
             public void onDone(boolean ok, String out) {
                 // Never started: nothing changed, so keep the tile and the record of what
                 // is still on, and say so. Forgetting them here would hide the problem.
                 if (!AdbBridge.ran(out)) {
-                    Toast.makeText(ctx, R.string.home_restore_failed, Toast.LENGTH_LONG).show();
+                    Notice.show(ctx, R.string.home_restore_failed, true);
                     return;
                 }
                 StringBuilder kept = new StringBuilder();
@@ -2097,8 +2101,7 @@ public class HomeGrid implements SettingsPanel.Host {
                 // Fire OS refuses some packages; the record is dropped so the tile does not
                 // come back for good, but the user is told.
                 if (kept.length() > 0) {
-                    Toast.makeText(ctx, ctx.getString(R.string.home_restore_refused, kept),
-                            Toast.LENGTH_LONG).show();
+                    Notice.show(ctx, ctx.getString(R.string.home_restore_refused, kept), true);
                 }
                 AppModel.reload(ctx);
                 rebuild();
@@ -2331,7 +2334,7 @@ public class HomeGrid implements SettingsPanel.Host {
         }
         if (f.getChildCount() > 0) move(f.getChildAt(0), grows ? FOCUS_SCALE : 1f, 0f, animate);
         if (name != null) {
-            name.setTextColor(focused ? COMPACT_TEXT : COMPACT_SUB);
+            name.setTextColor(focused ? COMPACT_TEXT : captionRest());
             move(name, 1f, lit ? dp(8) : 0f, animate);
         }
     }
@@ -2393,12 +2396,15 @@ public class HomeGrid implements SettingsPanel.Host {
         return it.type != AppModel.TYPE_MORE ? dp(CAPTION_DP) : 0;
     }
 
+    /** A photo can be pale right behind the names, so there they stay at full strength. */
+    private int captionRest() { return look == Backgrounds.PHOTO_LOOK ? COMPACT_TEXT : COMPACT_SUB; }
+
     /** The compact design's one way of naming a tile: a line under its picture. */
     private void addCaption(FrameLayout cell, String label) {
         TextView name = new TextView(ctx);
         name.setText(label);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        name.setTextColor(COMPACT_SUB);
+        name.setTextColor(captionRest());
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         name.setGravity(Gravity.BOTTOM);
@@ -2475,7 +2481,7 @@ public class HomeGrid implements SettingsPanel.Host {
         if (it.type == AppModel.TYPE_TITLE) {
             Cinemeta.Title t = Recs.title(it.pkg);
             if (t != null) DiscoverPanel.showTitle(ctx, panelHost, t);
-            else android.widget.Toast.makeText(ctx, R.string.dc_tile_gone, android.widget.Toast.LENGTH_SHORT).show();
+            else Notice.show(ctx, R.string.dc_tile_gone, false);
             return;
         }
         if (it.type == AppModel.TYPE_SHORTCUT && AppModel.SC_PROFILE.equals(it.cls)) {
@@ -2509,7 +2515,7 @@ public class HomeGrid implements SettingsPanel.Host {
                 if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
                 else ctx.startService(i);
             } catch (Throwable t) {
-                Toast.makeText(ctx, R.string.home_livetv_failed, Toast.LENGTH_SHORT).show();
+                Notice.show(ctx, R.string.home_livetv_failed, false);
             }
             return;
         }
@@ -2547,7 +2553,7 @@ public class HomeGrid implements SettingsPanel.Host {
             return;
         }
         if (AppModel.WSIW_PKG.equals(it.pkg)) {
-            Toast.makeText(ctx, R.string.home_wsiw_hint, Toast.LENGTH_LONG).show();
+            Notice.show(ctx, R.string.home_wsiw_hint, true);
             return;
         }
         AppModel.noteLaunched(ctx, it);
@@ -2580,7 +2586,7 @@ public class HomeGrid implements SettingsPanel.Host {
      */
     private void openTvSettings(int hintRes) {
         HomeRedirectService.suspend(30000L);
-        Toast.makeText(ctx, hintRes, Toast.LENGTH_LONG).show();
+        Notice.show(ctx, hintRes, true);
         Intent i = new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.LEANBACK_SETTINGS")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { ctx.startActivity(i); return; } catch (Throwable t) { }

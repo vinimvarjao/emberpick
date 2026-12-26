@@ -16,7 +16,6 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
 import android.view.View;
-import android.widget.Toast;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -99,13 +98,15 @@ final class BluetoothPanel implements BluetoothAudio.Listener {
     @Override public void changed() {
         if (!audio.ready()) return;
         for (Map.Entry<BluetoothDevice, Panel.Row> e : rows.entrySet()) {
-            int text = audio.connected(e.getKey()) ? R.string.bt_connected
+            boolean on = audio.connected(e.getKey());
+            int text = on ? R.string.bt_connected
                     : audio.connecting(e.getKey()) ? R.string.bt_connecting : R.string.bt_tap_connect;
             e.getValue().setValue(c.getString(text));
+            e.getValue().setCurrent(on);
         }
     }
 
     @Override public void failed(BluetoothDevice d) {
-        Toast.makeText(c, c.getString(R.string.bt_failed, BluetoothAudio.name(d)), Toast.LENGTH_LONG).show();
+        Notice.show(c, c.getString(R.string.bt_failed, BluetoothAudio.name(d)), true);
     }
 }

@@ -54,8 +54,8 @@ import java.util.concurrent.ExecutorService;
  */
 final class TitlePage {
 
-    private static final int TEXT = Theme.TEXT, SUB = Theme.SUB, WHY = Theme.ACCENT;
-    private static final int PILL = Theme.CARD, FOCUS_BG = Theme.CARD, FOCUS_TEXT = Theme.TEXT;
+    private static final int TEXT = Theme.TEXT, SUB = Theme.SUB;
+    private static final int PILL = Theme.GLASS;
     private static final int COLUMN = 520;
 
     private static final ExecutorService WORK = Net.pool(4);
@@ -96,9 +96,11 @@ final class TitlePage {
         info = Where.cachedInfo(base.id);
 
         root = new FrameLayout(c);
-        root.setBackgroundColor(0xFF0B1F38);
+        root.setBackgroundColor(Theme.BG);
         root.setTag(Panel.HOME_BG_TAG);
         root.setClickable(true);
+        // Clickable to swallow touches; that must not make it take the D-pad's focus itself.
+        root.setFocusable(false);
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
         art.setAlpha(0f);
@@ -106,6 +108,7 @@ final class TitlePage {
 
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFocusable(false);
         scroll.setClipToPadding(false);
         column = new LinearLayout(c);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -118,8 +121,8 @@ final class TitlePage {
         title = text(34, TEXT, 2, 0);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         meta = text(15, SUB, 2, 6);
-        why = text(15, WHY, 2, 6);
-        synopsis = text(16, 0xFFE6ECF2, 4, 12);
+        why = text(15, Theme.ACCENT, 2, 6);
+        synopsis = text(16, TEXT, 4, 12);
         synopsis.setLineSpacing(dp(3), 1f);
         credits = text(14, SUB, 3, 10);
 
@@ -137,7 +140,7 @@ final class TitlePage {
         status = text(14, SUB, 1, 6);
         status.setVisibility(View.GONE);
 
-        LinearLayout marks = row(12);
+        LinearLayout marks = row(18);
         marks.setGravity(Gravity.TOP);
         // Each cell is wider than its button: pull the row back so the buttons line up with the text.
         ((LinearLayout.LayoutParams) marks.getLayoutParams()).leftMargin = -dp(16);
@@ -154,9 +157,11 @@ final class TitlePage {
         similarHead.setVisibility(View.GONE);
         HorizontalScrollView hs = new HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
+        // A list that is still empty would take the focus and show it nowhere.
+        hs.setFocusable(false);
         hs.setClipToPadding(false);
         hs.setClipChildren(false);
-        hs.setPadding(dp(4), dp(10), dp(4), dp(10));
+        hs.setPadding(dp(4), dp(10), dp(4), dp(18));
         similar = new LinearLayout(c);
         similar.setClipChildren(false);
         similar.setClipToPadding(false);
@@ -218,8 +223,7 @@ final class TitlePage {
         v.setBackground(round(PILL));
         v.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View x, boolean has) {
-                v.setBackground(has ? Theme.focused(v, FOCUS_BG) : round(PILL));
-                v.setTextColor(has ? FOCUS_TEXT : TEXT);
+                v.setBackground(has ? Glow.button(v) : round(PILL));
                 if (has) toTop();
             }
         });
@@ -245,9 +249,9 @@ final class TitlePage {
                 boolean on = isOn(rating), has = v.isFocused();
                 GradientDrawable g = round(PILL);
                 if (on) g.setStroke(dp(2), color);
-                v.setBackground(has ? Theme.focused(v, FOCUS_BG) : g);
+                v.setBackground(has ? Glow.button(v, on ? color : 0) : g);
                 v.setSelected(on);
-                v.setColorFilter(on ? color : has ? FOCUS_TEXT : TEXT, PorterDuff.Mode.SRC_IN);
+                v.setColorFilter(on ? color : TEXT, PorterDuff.Mode.SRC_IN);
             }
         };
         paints.add(paint);
@@ -278,7 +282,8 @@ final class TitlePage {
         name.setText(label);
         name.setGravity(Gravity.CENTER);
         name.setMaxLines(2);
-        name.setPadding(0, dp(6), 0, 0);
+        // Below the line of light under a button in focus.
+        name.setPadding(0, dp(12), 0, 0);
         // The button already says it to a screen reader.
         name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         cell.addView(name);
@@ -366,7 +371,10 @@ final class TitlePage {
     private boolean gone() { return !root.isAttachedToWindow(); }
 
     private void load() {
-        watch.post(new Runnable() { public void run() { watch.requestFocus(); } });
+        watch.post(new Runnable() {
+            // An answer already known can have taken the button away by now.
+            public void run() { (watch.getVisibility() == View.VISIBLE ? watch : instead()).requestFocus(); }
+        });
         final Cinemeta.Title base = t;
         WORK.execute(new Runnable() {
             public void run() {
@@ -437,13 +445,15 @@ final class TitlePage {
                 stremio = false;
             } else {
                 boolean had = watch.isFocused();
-                View next = trailer.getVisibility() == View.VISIBLE ? trailer : firstMark;
-                if (had) next.requestFocus();
+                if (had) instead().requestFocus();
                 watch.setVisibility(View.GONE);
             }
         }
         if (stremio || !others.isEmpty() || !missing.isEmpty()) more.setVisibility(View.VISIBLE);
     }
+
+    /** Where the focus goes when there is nothing to watch the title with. */
+    private View instead() { return trailer.getVisibility() == View.VISIBLE ? trailer : firstMark; }
 
     private void openStremio() {
         DiscoverPanel.launch(c, Where.STREMIO_PKG, "Stremio", Where.stremioLink(t), t);
@@ -532,8 +542,7 @@ final class TitlePage {
         final FrameLayout card = new FrameLayout(c);
         card.setFocusable(true);
         card.setFocusableInTouchMode(true);
-        GradientDrawable ph = round(PILL);
-        ph.setCornerRadius(dp(8));
+        GradientDrawable ph = round(Theme.CARD);
         card.setBackground(ph);
         final TextView label = plain(14, SUB);
         label.setText(DiscoverPanel.shownName(x));
@@ -545,7 +554,7 @@ final class TitlePage {
         card.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         card.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                card.setForeground(has ? new HardFocus(dp(2), dp(5), dp(Theme.RADIUS), 0, Theme.TEXT) : null);
+                Glow.card(card, has);
                 if (has) scroll.smoothScrollTo(0, column.getHeight());
             }
         });

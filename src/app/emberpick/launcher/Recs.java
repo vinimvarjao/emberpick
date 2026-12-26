@@ -271,7 +271,7 @@ final class Recs {
     /** A tile with no picture yet: the title on a dark colour. */
     static Bitmap plainTile(Context c, String title, int w, int h) {
         Bitmap solid = Bitmap.createBitmap(16, 9, Bitmap.Config.ARGB_8888);
-        solid.eraseColor(0xFF26344F);
+        solid.eraseColor(Theme.CARD);
         return composeFrom(c, solid, title, w, h, null);
     }
 
@@ -347,7 +347,7 @@ final class Recs {
         Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(line);
-        edge.setColor(0xFF55555F);
+        edge.setColor(Theme.EDGE);
         cv.drawRoundRect(new RectF(line / 2f, line / 2f, w - line / 2f, h - line / 2f), r, r, edge);
         TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         tp.setColor(0xFFF4F4F0);

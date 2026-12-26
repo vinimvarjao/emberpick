@@ -771,6 +771,7 @@
   <string name="tm_hide">Hide</string>
   <string name="tm_hide_help">Only this launcher stops drawing it; nothing is disabled or uninstalled. Hidden tiles are listed under Settings → Home screen.</string>
   <string name="tm_moving">Moving %1$s: Left and Right move it, OK or Back puts it down.</string>
+  <string name="tm_hidden">%1$s is hidden. Bring it back in Settings.</string>
   <string name="set_pinned">Pinned tiles</string>
   <string name="set_pinned_sub">First in their row, in this order. Select one to unpin it.</string>
   <string name="set_pinned_none">Nothing is pinned. Press MENU on a tile (or hold Select) and choose Pin to front.</string>

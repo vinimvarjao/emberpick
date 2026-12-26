@@ -13,7 +13,6 @@
 package app.emberpick.launcher;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -37,7 +36,7 @@ import java.util.Locale;
  *
  * Two layouts. FULL fills the screen with the list on the left and, on the right, a pane
  * that explains whichever row has focus. SHEET is a narrow panel on the right edge over the
- * dimmed home screen, so changes to the grid show behind it, with the explanation under the
+ * home screen, so changes to the grid show behind it, with the explanation under the
  * list. Either way a note added straight after a row becomes that row's explanation instead
  * of a paragraph in the list.
  *
@@ -54,49 +53,15 @@ public class Panel {
      */
     public static final String HOME_BG_TAG = "emberpick:home-background";
 
-    /** Tag of a sheet, which the grid gives the part of the home background that lies behind it. */
+    /** Tag of a sheet, which leaves a full page under it in view. */
     public static final String SHEET_TAG = "emberpick:sheet";
 
-    /** Paints a sheet with the home background as it lies there, darkened a little, not a colour of its own. */
-    static void dressSheet(View root, final android.graphics.drawable.Drawable home) {
-        if (home == null) return;
-        final View sheet = ((ViewGroup) root).getChildAt(0);
-        final float r = root.getResources().getDisplayMetrics().density * 22;
-        sheet.setBackground(new android.graphics.drawable.Drawable() {
-            private final android.graphics.Path clip = new android.graphics.Path();
-            @Override protected void onBoundsChange(android.graphics.Rect b) {
-                clip.reset();
-                clip.addRoundRect(new android.graphics.RectF(b), new float[]{r, r, 0, 0, 0, 0, r, r},
-                        android.graphics.Path.Direction.CW);
-                invalidateSelf();
-            }
-            @Override public void draw(android.graphics.Canvas cv) {
-                cv.save();
-                cv.clipPath(clip);
-                cv.save();
-                cv.translate(-sheet.getLeft(), 0);
-                home.setBounds(0, 0, sheet.getRight(), sheet.getHeight());
-                home.draw(cv);
-                cv.restore();
-                // Dark for the text over a photo, then a light veil so it stands off the page.
-                cv.drawColor(0x59000000);
-                cv.drawColor(0x14FFFFFF);
-                cv.restore();
-            }
-            @Override public void getOutline(android.graphics.Outline o) { o.setRect(getBounds()); }
-            @Override public void setAlpha(int a) { }
-            @Override public void setColorFilter(android.graphics.ColorFilter f) { }
-            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-        });
-    }
-
-    private static final int NAVY = Theme.BG, SHEET_BG = Theme.SURFACE;
+    private static final int BG = Theme.BG;
     private static final int TEXT = Theme.TEXT, SUB = Theme.SUB, MUTE = Theme.MUTE;
-    private static final int HEAD = Theme.SUB, ROW_BG = Theme.CARD, PANE_BG = Theme.SURFACE;
-    private static final int FOCUS_BG = Theme.TEXT, FOCUS_TEXT = Theme.TEXT;
+    private static final int HEAD = Theme.SUB, FIELD_BG = Theme.CARD;
     private static final int DEFAULT_VALUE = Theme.SUB;
-    /** The outline of a row picked up to be moved. */
-    private static final int LIFT = Theme.ACCENT;
+    /** Where a row's words start: the list's own margin and the row's, in dp. */
+    private static final int LIST_PAD = 6, ROW_PAD = 18, WORDS = LIST_PAD + ROW_PAD;
 
     public final FrameLayout root;
     private final Context ctx;
@@ -136,9 +101,13 @@ public class Panel {
 
         TextView t = text(title, style == SHEET ? 24 : 28, TEXT);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        // The heading lines up with the words of the rows, which have no box of their own.
+        t.setPadding(dp(WORDS), 0, 0, 0);
         list.addView(t, lp(0, dp(2)));
         if (subtitle != null) {
-            list.addView(text(subtitle, 14, SUB), lp(0, dp(14)));
+            TextView sub = text(subtitle, 14, SUB);
+            sub.setPadding(dp(WORDS), 0, dp(ROW_PAD), 0);
+            list.addView(sub, lp(0, dp(14)));
         } else {
             // A fixed height: a bare View asked to wrap its content takes all the space left.
             list.addView(new View(c), new LinearLayout.LayoutParams(
@@ -149,8 +118,8 @@ public class Panel {
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(true);
         sv.setClipToPadding(false);
-        // Room for the focused row's lift, top and bottom.
-        sv.setPadding(dp(6), dp(6), dp(6), dp(12));
+        // Room for the light at a focused row's start.
+        sv.setPadding(dp(LIST_PAD), dp(6), dp(LIST_PAD), dp(12));
         column = new LinearLayout(c);
         column.setOrientation(LinearLayout.VERTICAL);
         sv.addView(column, new ScrollView.LayoutParams(
@@ -181,25 +150,22 @@ public class Panel {
         statusBox.setVisibility(View.GONE);
 
         if (style == SHEET) {
-            // Dim the home screen, which stays visible and live to the left.
-            root.setBackgroundColor(0x80000000);
+            // The home screen stays visible and live to the left, a little darker.
+            root.setBackgroundColor(0x59000000);
+            root.setClipChildren(false);
             root.setTag(SHEET_TAG);
 
             LinearLayout sheet = new LinearLayout(c);
             sheet.setOrientation(LinearLayout.VERTICAL);
-            sheet.setPadding(dp(28), dp(32), dp(28), dp(22));
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(SHEET_BG);
-            float r = dp(12);
-            bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
-            sheet.setBackground(bg);
-            sheet.setElevation(dp(16));
+            sheet.setPadding(dp(12), dp(32), dp(22), dp(22));
+            sheet.setBackground(Glow.sheet());
             sheet.setClipToPadding(false);
             sheet.addView(list, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
             LinearLayout foot = new LinearLayout(c);
             foot.setOrientation(LinearLayout.VERTICAL);
+            foot.setPadding(dp(WORDS), 0, dp(ROW_PAD), 0);
             View rule = new View(c);
             rule.setBackgroundColor(0x1FFFFFFF);
             foot.addView(rule, new LinearLayout.LayoutParams(
@@ -210,6 +176,7 @@ public class Panel {
             sheet.addView(foot, lp(dp(6), 0));
             helpBox = foot;
             helpBox.setVisibility(View.GONE);
+            statusBox.setPadding(dp(LIST_PAD), 0, dp(LIST_PAD), 0);
             sheet.addView(statusBox, lp(dp(10), 0));
 
             int screen = c.getResources().getDisplayMetrics().widthPixels;
@@ -221,22 +188,19 @@ public class Panel {
         } else {
             // Opaque, so the grid or a panel underneath does not show through. The grid swaps
             // this for the home screen's background when it shows the page.
-            root.setBackgroundColor(NAVY);
+            root.setBackgroundColor(BG);
             root.setTag(HOME_BG_TAG);
 
             LinearLayout split = new LinearLayout(c);
             split.setOrientation(LinearLayout.HORIZONTAL);
-            split.setPadding(dp(48), dp(36), dp(48), dp(32));
+            split.setPadding(dp(48 - WORDS), dp(36), dp(48), dp(32));
+            split.setClipToPadding(false);
             split.addView(list, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.MATCH_PARENT, 0.56f));
 
             LinearLayout pane = new LinearLayout(c);
             pane.setOrientation(LinearLayout.VERTICAL);
-            pane.setPadding(dp(28), dp(28), dp(28), dp(24));
-            GradientDrawable pbg = new GradientDrawable();
-            pbg.setColor(PANE_BG);
-            pbg.setCornerRadius(dp(Theme.RADIUS));
-            pane.setBackground(pbg);
+            pane.setPadding(dp(16), dp(62), 0, dp(4));
             pane.addView(helpTitle, lp(0, dp(10)));
             pane.addView(helpBody, lp(0, 0));
             pane.addView(new View(c), new LinearLayout.LayoutParams(
@@ -251,7 +215,8 @@ public class Panel {
             root.addView(split, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             animated = split;
-            helpTitle.setText(title);
+            // The page's own name is already over the list.
+            helpTitle.setVisibility(View.GONE);
             helpBody.setText(subtitle == null ? "" : subtitle);
         }
 
@@ -266,21 +231,16 @@ public class Panel {
         });
     }
 
-    /** Sheets slide in from the right edge; full pages fade in. */
+    /** Sheets fade in with a short slide from the right edge; full pages, with a shorter one. */
     private void enter() {
         if (style == SHEET) {
-            animated.setTranslationX(dp(420));
-            animated.animate().translationX(0f).setDuration(220)
+            // The whole page fades, not the sheet: a fading view is cut at its own edges, and
+            // the sheet's ground reaches past them.
+            root.setAlpha(0f);
+            root.animate().alpha(1f).setDuration(180).start();
+            animated.setTranslationX(dp(28));
+            animated.animate().translationX(0f).setDuration(240)
                     .setInterpolator(new DecelerateInterpolator(2f)).start();
-            root.getBackground().setAlpha(0);
-            final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(0, 255);
-            a.setDuration(220);
-            a.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
-                public void onAnimationUpdate(android.animation.ValueAnimator va) {
-                    root.getBackground().setAlpha((Integer) va.getAnimatedValue());
-                }
-            });
-            a.start();
         } else {
             animated.setAlpha(0f);
             animated.setTranslationX(dp(24));
@@ -296,6 +256,8 @@ public class Panel {
         TextView h = text(text.toUpperCase(Locale.US), 14, HEAD);
         h.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         h.setLetterSpacing(0.12f);
+        h.setPadding(dp(ROW_PAD), 0, 0, 0);
+        if (android.os.Build.VERSION.SDK_INT >= 28) h.setAccessibilityHeading(true);
         column.addView(h, lp(firstHeader ? dp(4) : dp(22), dp(8)));
         firstHeader = false;
         section = new Section();
@@ -320,6 +282,7 @@ public class Panel {
     public TextView addText(String text) {
         TextView n = text(text, 14, SUB);
         n.setLineSpacing(dp(3), 1f);
+        n.setPadding(dp(ROW_PAD), 0, dp(ROW_PAD), 0);
         column.addView(n, lp(dp(2), dp(12)));
         lastRow = null;
         return n;
@@ -336,18 +299,8 @@ public class Panel {
         e.setSingleLine(true);
         e.setFocusable(true);
         e.setFocusableInTouchMode(true);
-        e.setPadding(dp(16), dp(12), dp(16), dp(12));
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setColor(ROW_BG);
-        bg.setCornerRadius(dp(Theme.RADIUS));
-        bg.setStroke(dp(1), 0x33FFFFFF);
-        e.setBackground(bg);
-        // A field has no row highlight, so its rim shows where the focus is.
-        e.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            public void onFocusChange(View v, boolean has) {
-                bg.setStroke(dp(has ? 2 : 1), has ? FOCUS_BG : 0x33FFFFFF);
-            }
-        });
+        e.setPadding(dp(ROW_PAD), dp(12), dp(ROW_PAD), dp(12));
+        rim(e);
         // Up and Down are for the rows around the field, not for its one line of text: left
         // to the field, Down on a Fire TV remote never got out of it.
         final EditText field = e;
@@ -372,6 +325,20 @@ public class Panel {
         return e;
     }
 
+    /** A field keeps a box, since there is something to fill in; its rim is lit while it has the focus. */
+    private void rim(EditText e) {
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setColor(FIELD_BG);
+        bg.setCornerRadius(dp(Theme.RADIUS));
+        bg.setStroke(Math.max(1, dp(1)), Theme.EDGE);
+        e.setBackground(bg);
+        e.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            public void onFocusChange(View v, boolean has) {
+                bg.setStroke(Math.max(1, dp(has ? 2 : 1)), has ? Theme.ACCENT : Theme.EDGE);
+            }
+        });
+    }
+
     /** What a text field hands back when the keyboard's action key is pressed. */
     public interface Submit { void run(String text); }
 
@@ -390,11 +357,7 @@ public class Panel {
         e.setPadding(dp(18), dp(12), dp(18), dp(12));
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         e.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(Theme.RADIUS));
-        bg.setColor(0x26FFFFFF);
-        bg.setStroke(Math.max(1, dp(1)), 0x44FFFFFF);
-        e.setBackground(bg);
+        rim(e);
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             public boolean onEditorAction(TextView v, int action, android.view.KeyEvent ev) {
                 boolean go = action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
@@ -425,14 +388,16 @@ public class Panel {
         public void setOn(boolean v) { on = v; paint(); }
 
         void paint() {
-            GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(Theme.RADIUS));
-            bg.setColor(ROW_BG);
-            if (on) bg.setStroke(Math.max(2, dp(2)), onColor);
-            cell.setBackground(hasFocus ? Theme.focused(cell, ROW_BG) : bg);
-            int glyph = on ? onColor : hasFocus ? FOCUS_TEXT : SUB;
-            icon.setColorFilter(glyph, android.graphics.PorterDuff.Mode.SRC_IN);
-            caption.setTextColor(on ? (hasFocus ? FOCUS_TEXT : onColor) : hasFocus ? FOCUS_TEXT : SUB);
+            GradientDrawable bg = null;
+            if (on) {
+                bg = new GradientDrawable();
+                bg.setCornerRadius(dp(Theme.RADIUS));
+                bg.setStroke(Math.max(2, dp(2)), onColor);
+            }
+            cell.setBackground(hasFocus ? Glow.button(cell, on ? onColor : 0) : bg);
+            cell.setSelected(on);
+            icon.setColorFilter(on ? onColor : hasFocus ? TEXT : SUB, android.graphics.PorterDuff.Mode.SRC_IN);
+            caption.setTextColor(hasFocus ? TEXT : on ? onColor : SUB);
         }
     }
 
@@ -440,7 +405,7 @@ public class Panel {
     public LinearLayout addIconBar() {
         LinearLayout bar = new LinearLayout(ctx);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        column.addView(bar, lp(0, dp(6)));
+        column.addView(bar, lp(0, dp(14)));
         lastRow = null;
         return bar;
     }
@@ -520,7 +485,7 @@ public class Panel {
         cell.setFocusable(true);
         cell.setFocusableInTouchMode(true);
         cell.setMinimumHeight(dp(54));
-        cell.setPadding(dp(18), dp(12), dp(16), dp(12));
+        cell.setPadding(dp(ROW_PAD), dp(12), dp(16), dp(12));
 
         RowLine line = new RowLine(ctx);
         line.setOrientation(LinearLayout.HORIZONTAL);
@@ -533,7 +498,7 @@ public class Panel {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0f));
         line.name = l;
 
-        TextView badge = text("", 10, 0xFFE8C468);
+        TextView badge = text("", 12, Theme.WARN);
         badge.setLetterSpacing(0.08f);
         badge.setPadding(dp(8), dp(2), dp(8), dp(2));
         badge.setVisibility(View.GONE);
@@ -587,7 +552,7 @@ public class Panel {
         }
         row.paint();
 
-        column.addView(cell, lp(0, dp(6)));
+        column.addView(cell, lp(0, dp(2)));
         lastRow = row;
         return row;
     }
@@ -600,13 +565,13 @@ public class Panel {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x14FFFFFF);
+        bg.setColor(Theme.GLASS);
         bg.setCornerRadius(dp(Theme.RADIUS));
         box.setBackground(bg);
         box.setPadding(dp(14), dp(10), dp(14), dp(10));
         box.setFocusable(false);
 
-        TextView l = text(label.toUpperCase(Locale.US), 11, MUTE);
+        TextView l = text(label.toUpperCase(Locale.US), 12, MUTE);
         l.setLetterSpacing(0.1f);
         box.addView(l, lp(0, dp(2)));
         TextView v = text("", 15, DEFAULT_VALUE);
@@ -618,6 +583,14 @@ public class Panel {
         Row r = new Row(this, box, l, v, null, null, null, null);
         r.status = true;
         return r;
+    }
+
+    /** Draws the rows again, after the accent changed under them. */
+    void repaint() {
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View v = column.getChildAt(i);
+            if (v instanceof RowCell && ((RowCell) v).row != null) ((RowCell) v).row.paint();
+        }
     }
 
     public void focusFirst() {
@@ -649,7 +622,10 @@ public class Panel {
             helpBox.setVisibility(body == null || body.length() == 0 ? View.GONE : View.VISIBLE);
         } else {
             helpTitle.setText(r.label.getText());
-            String b = body != null ? body : (subtitle == null ? "" : subtitle);
+            // The subtitle is already over the list; it is not said again here.
+            String b = body == null ? "" : body;
+            // With nothing to explain, the name alone would only repeat the row.
+            helpTitle.setVisibility(b.length() == 0 ? View.GONE : View.VISIBLE);
             // The pane does not scroll, so the longest explanations get a smaller size.
             helpBody.setTextSize(TypedValue.COMPLEX_UNIT_SP,
                     b.length() > 700 ? 12 : b.length() > 420 ? 13 : 15);
@@ -704,6 +680,18 @@ public class Panel {
     private static final class RowCell extends FrameLayout {
         Row row;
         RowCell(Context c) { super(c); }
+        /** A screen reader cannot see the drawn switch or the lit dot. */
+        @Override public void onInitializeAccessibilityNodeInfo(
+                android.view.accessibility.AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            if (row == null) return;
+            if (row.toggle.getVisibility() == VISIBLE) {
+                info.setClassName("android.widget.Switch");
+                info.setCheckable(true);
+                info.setChecked(row.toggle.on);
+            }
+            info.setSelected(row.current);
+        }
         @Override public void setEnabled(boolean e) {
             if (!e && isFocused() && row != null) {
                 View next = focusSearch(View.FOCUS_DOWN);
@@ -786,7 +774,7 @@ public class Panel {
 
     /** A drawn on/off switch: the track takes the row's value colour. */
     private static final class Toggle extends View {
-        boolean on, light;
+        boolean on;
         int color = DEFAULT_VALUE;
         private final android.graphics.Paint paint =
                 new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -797,12 +785,10 @@ public class Panel {
         @Override protected void onDraw(android.graphics.Canvas canvas) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
             rect.set(0, 0, w, h);
-            int track = on ? color
-                    : (light ? 0x40000000 : 0x40FFFFFF);
-            paint.setColor(track);
+            paint.setColor(on ? color : Theme.EDGE);
             canvas.drawRoundRect(rect, r, r, paint);
             float inset = h * 0.14f, tr = r - inset;
-            paint.setColor(on ? Color.WHITE : (light ? 0xFFF7F9FC : 0xFFC9D4E0));
+            paint.setColor(on ? Theme.BG : Theme.TEXT);
             canvas.drawCircle(on ? w - r : r, r, tr, paint);
         }
     }
@@ -818,7 +804,7 @@ public class Panel {
         private final TextView chevron;
         private final Section section;
         private int valueColor = DEFAULT_VALUE;
-        private boolean focused, isSwitch, status, lifted;
+        private boolean focused, isSwitch, status, lifted, current;
         private String help;
         private Runnable onFocus;
 
@@ -864,6 +850,9 @@ public class Panel {
 
         /** Draw an "on"/"off" value as a switch; other values still show as text. */
         public Row asSwitch() { isSwitch = true; paint(); return this; }
+
+        /** Marks the one in use among several rows, with a lit dot. */
+        public Row setCurrent(boolean on) { current = on; paint(); return this; }
 
         /** Picked up to be moved: outlined until put down. */
         public void setLifted(boolean l) {
@@ -911,13 +900,16 @@ public class Panel {
                 return;
             }
             boolean enabled = cell.isEnabled();
-            GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(panel.dp(Theme.RADIUS));
-            bg.setColor(ROW_BG);
-            if (lifted) bg.setStroke(panel.dp(3), LIFT);
-            cell.setBackground(focused && !lifted ? Theme.focused(cell, ROW_BG) : bg);
+            GradientDrawable up = null;
+            if (lifted) {
+                up = new GradientDrawable();
+                up.setCornerRadius(panel.dp(Theme.RADIUS));
+                up.setColor(Theme.GLASS);
+                up.setStroke(panel.dp(3), Theme.ACCENT);
+            }
+            cell.setBackground(lifted ? up : focused ? Glow.row(panel.ctx) : null);
 
-            label.setTextColor(focused ? FOCUS_TEXT : TEXT);
+            label.setTextColor(TEXT);
             label.setTypeface(Typeface.create(focused ? "sans-serif-medium" : "sans-serif",
                     Typeface.NORMAL));
             int vc = valueColor;
@@ -925,11 +917,15 @@ public class Panel {
 
             String v = value.getText().toString();
             boolean sw = isSwitch && (v.equalsIgnoreCase("on") || v.equalsIgnoreCase("off"));
-            value.setVisibility(sw || v.length() == 0 ? View.GONE : View.VISIBLE);
+            value.setVisibility(sw || (v.length() == 0 && !current) ? View.GONE : View.VISIBLE);
+            value.setCompoundDrawablesWithIntrinsicBounds(null, null, current ? Glow.dot(panel.ctx) : null, null);
+            value.setCompoundDrawablePadding(v.length() == 0 ? 0 : panel.dp(8));
+            // Said to a screen reader, which cannot see the dot.
+            value.setContentDescription(!current ? null
+                    : v.length() == 0 ? panel.ctx.getString(R.string.bg_in_use) : v);
             toggle.setVisibility(sw ? View.VISIBLE : View.GONE);
             if (sw) {
                 toggle.on = v.equalsIgnoreCase("on");
-                toggle.light = false;
                 toggle.color = valueColor == DEFAULT_VALUE ? Theme.ACCENT : valueColor;
                 toggle.invalidate();
             }
@@ -937,12 +933,12 @@ public class Panel {
             if (badge.getVisibility() == View.VISIBLE) {
                 GradientDrawable b = new GradientDrawable();
                 b.setCornerRadius(panel.dp(20));
-                int bc = 0xFFE8C468;
+                int bc = Theme.WARN;
                 b.setStroke(Math.max(1, panel.dp(1)), bc);
                 badge.setBackground(b);
                 badge.setTextColor(bc);
             }
-            chevron.setTextColor(focused ? FOCUS_TEXT : MUTE);
+            chevron.setTextColor(focused ? TEXT : MUTE);
 
             float a = enabled ? 1f : 0.45f;
             label.setAlpha(a);

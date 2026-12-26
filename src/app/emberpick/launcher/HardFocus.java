@@ -21,7 +21,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 
 /**
- * The compact design's focus: a light border and a hard, unblurred shadow in the accent colour,
+ * A home tile picked up to be moved: a border and a hard, unblurred shadow in the accent colour,
  * down and to the right. Drawn as a view's foreground, past its edges, so nothing grows, moves
  * or animates. The inset leaves the caption under a tile outside the border.
  */

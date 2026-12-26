@@ -669,7 +669,7 @@ public final class AppModel {
             int id = r.getIdentifier(name, "drawable", pkg);
             if (id == 0) return null;
             Drawable d = r.getDrawable(id).mutate();
-            d.setColorFilter(0xFFE6EEF8, android.graphics.PorterDuff.Mode.SRC_IN);
+            d.setColorFilter(Theme.TEXT, android.graphics.PorterDuff.Mode.SRC_IN);
             return d;
         } catch (Throwable t) {
             return null;
@@ -730,7 +730,7 @@ public final class AppModel {
             int edge = icon.getPixel(1, icon.getHeight() / 2);
             // A round or transparent icon has no edge colour; use a neutral card instead.
             if ((edge >>> 24) < 0x80) {
-                cv.drawColor(0xFF2A333D);
+                cv.drawColor(Theme.CARD);
                 drawFitted(cv, icon, w, h, smooth);
                 smoothCorners(cv, dp(c, cornerDp(c)));
             return bmp;

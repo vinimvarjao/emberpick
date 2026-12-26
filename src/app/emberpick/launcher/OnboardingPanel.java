@@ -74,11 +74,8 @@ public final class OnboardingPanel {
 
     // The app's palette, shared with Panel/HomeGrid.
     private static final int NAVY = Theme.BG, SHEET_BG = Theme.SURFACE;
-    private static final int ROW = Theme.CARD, SHEET_ROW = Theme.CARD, FOCUS = Theme.CARD;
     private static final int HEAD = Theme.SUB, BODY = Theme.SUB, MUTE = Theme.MUTE;
-    private static final int WHITE = Theme.TEXT, OK = 0xFFA7D28F, WARN = 0xFFE8C468, BAD = 0xFFE89A8A;
-    private static final int GRAD1 = Theme.ACCENT, GRAD2 = Theme.ACCENT;
-    private static final int GLOW = 0x40FFD23F, GHOST_LINE = Theme.EDGE;
+    private static final int WHITE = Theme.TEXT, OK = Theme.OK, WARN = Theme.WARN, BAD = Theme.BAD;
 
     /** The steps. Saved in Prefs.wizardState, so a number is never changed or reused. */
     private static final int WELCOME = 0, CHOOSE = 1, HOME = 2, ADB = 3, DONE = 4, SIMPLE = 5,
@@ -253,6 +250,7 @@ public final class OnboardingPanel {
         };
         // Opaque for the setup steps; cleared for the sheet, so the home screen shows.
         root.setBackground(scrim);
+        root.setClipChildren(false);
         root.setClickable(true);
         // Clickable to swallow touches; that must not make it take the D-pad's focus itself.
         root.setFocusable(false);
@@ -319,8 +317,16 @@ public final class OnboardingPanel {
         f.scroll = stepScroll();
         f.scroll.setVerticalScrollBarEnabled(false);
         f.scroll.setFocusable(false);
-        body.addView(f.scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        // Wider than the text by the room the light at a focused card's start needs.
+        f.scroll.setClipToPadding(false);
+        f.scroll.setPadding(dp(26), 0, dp(26), 0);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        slp.leftMargin = slp.rightMargin = -dp(26);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+        body.setClipChildren(false);
+        body.addView(f.scroll, slp);
 
         f.content = new LinearLayout(c);
         f.content.setOrientation(LinearLayout.VERTICAL);
@@ -345,12 +351,7 @@ public final class OnboardingPanel {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(28), dp(26), dp(28), dp(22));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(SHEET_BG);
-        float r = dp(22);
-        bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
-        box.setBackground(bg);
-        box.setElevation(dp(16));
+        box.setBackground(Glow.sheet());
         box.setClipToPadding(false);
         box.setClipChildren(false);
         box.setVisibility(View.GONE);
@@ -490,7 +491,7 @@ public final class OnboardingPanel {
         if (!root.isAttachedToWindow()) { close.run(); return; }
         // The sheet slides off and the page fades, onto the home screen behind them.
         if (inSheet) {
-            sheet.box.animate().translationX(sheetW).setDuration(200L)
+            sheet.box.animate().translationX(sheetW * 5 / 3).setDuration(200L)
                     .setInterpolator(new AccelerateInterpolator(1.5f)).withEndAction(close).start();
         } else {
             root.animate().alpha(0f).setDuration(180L).withEndAction(close).start();
@@ -537,6 +538,11 @@ public final class OnboardingPanel {
         }
         buildDots();
         save();
+        // Back is bare until lit, so its word, not its edge, lines up with the step's text.
+        View back = actions.getChildAt(0);
+        if (back instanceof TextView && s(R.string.set_back).contentEquals(((TextView) back).getText())) {
+            ((LinearLayout.LayoutParams) back.getLayoutParams()).leftMargin = -back.getPaddingLeft();
+        }
         // Unless the step named one: its last button, which is the one that goes on.
         if (downTarget == null && actions.getChildCount() > 0) {
             downTarget = actions.getChildAt(actions.getChildCount() - 1);
@@ -600,14 +606,14 @@ public final class OnboardingPanel {
             }
         };
         if (toSheet) {
-            in.setTranslationX(sheetW);
+            in.setTranslationX(sheetW * 5 / 3);
             in.animate().translationX(0f).setDuration(300L)
                     .setInterpolator(new DecelerateInterpolator(2f)).start();
             out.animate().alpha(0f).setDuration(180L).withEndAction(gone).start();
         } else {
             in.setAlpha(0f);
             in.animate().alpha(1f).setDuration(220L).start();
-            out.animate().translationX(sheetW).setDuration(220L)
+            out.animate().translationX(sheetW * 5 / 3).setDuration(220L)
                     .setInterpolator(new AccelerateInterpolator(1.5f)).withEndAction(gone).start();
         }
         scrimAnim = ValueAnimator.ofInt(scrim.getAlpha(), toSheet ? 0 : 255);
@@ -630,7 +636,7 @@ public final class OnboardingPanel {
             boolean active = (i == pos);
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(dp(4));
-            g.setColor(active ? HEAD : (i < pos ? 0x66A3BDED : 0x33FFFFFF));
+            g.setColor(active ? Theme.ACCENT : i < pos ? Theme.MUTE : 0x33FFFFFF);
             d.setBackground(g);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     dp(active ? 26 : 9), dp(9));
@@ -1139,19 +1145,17 @@ public final class OnboardingPanel {
         b.setGravity(Gravity.CENTER);
         if (inSheet) b.setPadding(dp(22), dp(12), dp(22), dp(12));
         else b.setPadding(dp(26), dp(13), dp(26), dp(13));
-        final int rest = primary ? (inSheet ? 0x24FFFFFF : ROW) : Color.TRANSPARENT;
+        final int rest = primary ? Theme.GLASS : Color.TRANSPARENT;
         final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(8));
+        bg.setCornerRadius(dp(Theme.RADIUS));
         bg.setColor(rest);
-        if (!primary) bg.setStroke(dp(1), GHOST_LINE);
         b.setBackground(bg);
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
         b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(rest);
-                bg.setStroke((primary ? 0 : dp(1)), GHOST_LINE);
-                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
+                v.setBackground(has ? Glow.button(v) : bg);
+                b.setTextColor(primary || has ? WHITE : BODY);
             }
         });
         b.setOnClickListener(new View.OnClickListener() {
@@ -1160,27 +1164,30 @@ public final class OnboardingPanel {
         return b;
     }
 
-    /** One of a row of choices of which exactly one is in use, marked with a tick. */
+    /** One of a row of choices of which exactly one is in use, marked with a lit dot. */
     private View choicePill(String label, final boolean on, final Runnable onClick) {
         final TextView b = new TextView(c);
-        b.setText(on ? "✓  " + label : label);
+        b.setText(label);
+        if (on) {
+            b.setCompoundDrawablesWithIntrinsicBounds(Glow.dot(c), null, null, null);
+            b.setCompoundDrawablePadding(dp(6));
+        }
+        b.setSelected(on);
         b.setTextColor(on ? WHITE : BODY);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(Typeface.create(on ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(18), dp(9), dp(18), dp(9));
         final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(20));
-        bg.setColor(on ? ROW : Color.TRANSPARENT);
-        bg.setStroke(dp(1), on ? HEAD : GHOST_LINE);
+        bg.setCornerRadius(dp(Theme.RADIUS));
+        bg.setColor(on ? Theme.GLASS : Color.TRANSPARENT);
         b.setBackground(bg);
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
         b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor((on ? ROW : Color.TRANSPARENT));
-                bg.setStroke(dp(1), (on ? HEAD : GHOST_LINE));
-                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
+                v.setBackground(has ? Glow.button(v) : bg);
+                b.setTextColor(on || has ? WHITE : BODY);
             }
         });
         b.setOnClickListener(new View.OnClickListener() {
@@ -1194,10 +1201,6 @@ public final class OnboardingPanel {
         final FrameLayout cell = new FrameLayout(c);
         cell.setFocusable(true);
         cell.setFocusableInTouchMode(true);
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(10));
-        bg.setColor(ROW);
-        cell.setBackground(bg);
         cell.setPadding(dp(18), dp(16), dp(18), dp(16));
 
         LinearLayout row = new LinearLayout(c);
@@ -1215,7 +1218,10 @@ public final class OnboardingPanel {
         row.addView(check, klp);
         paintCheck(check, wanted(kind));
 
-        View g = glyph(glyph, dp(44));
+        TextView g = glyph(glyph, dp(44));
+        // Quieter than the tick beside it, which is what the press changes.
+        g.setTextColor(Theme.ACCENT);
+        ((GradientDrawable) g.getBackground()).setColor(Theme.GLASS);
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(44), dp(44));
         glp.rightMargin = dp(18);
         row.addView(g, glp);
@@ -1238,9 +1244,7 @@ public final class OnboardingPanel {
 
         cell.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(ROW);
-                bg.setStroke(0, 0);
-                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
+                v.setBackground(has ? Glow.row(c) : null);
             }
         });
         cell.setOnClickListener(new View.OnClickListener() {
@@ -1259,7 +1263,9 @@ public final class OnboardingPanel {
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(12);
+        lp.topMargin = dp(6);
+        // Bare until lit, so its tick, not its edge, lines up with the heading.
+        lp.leftMargin = -dp(18);
         cell.setLayoutParams(lp);
         return cell;
     }
@@ -1272,7 +1278,7 @@ public final class OnboardingPanel {
         check.setText(on ? "✓" : "");
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(6));
-        if (on) g.setColor(OK); else { g.setColor(Color.TRANSPARENT); g.setStroke(dp(2), 0x80A0B0C0); }
+        if (on) g.setColor(Theme.ACCENT); else { g.setColor(Color.TRANSPARENT); g.setStroke(dp(2), Theme.MUTE); }
         check.setBackground(g);
     }
 
@@ -1281,11 +1287,8 @@ public final class OnboardingPanel {
         LinearLayout m = new LinearLayout(c);
         m.setOrientation(LinearLayout.HORIZONTAL);
         m.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable back = new GradientDrawable();
-        back.setCornerRadius(dp(8));
-        back.setColor(0x0AFFFFFF);
-        m.setBackground(back);
-        m.setPadding(dp(14), dp(11), dp(16), dp(11));
+        // No box: it is read, not pressed.
+        m.setPadding(0, dp(6), 0, dp(6));
 
         TextView num = new TextView(c);
         num.setText(done ? "✓" : n);
@@ -1356,15 +1359,15 @@ public final class OnboardingPanel {
         return m;
     }
 
-    private View glyph(String s, int fontPx) {
+    private TextView glyph(String s, int fontPx) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setGravity(Gravity.CENTER);
         t.setTextColor(Theme.BG);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontPx * 0.5f);
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR, new int[]{ GRAD1, GRAD2 });
-        g.setCornerRadius(dp(10));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Theme.ACCENT);
+        g.setCornerRadius(dp(Theme.RADIUS));
         t.setBackground(g);
         int sz = fontPx;
         t.setLayoutParams(new LinearLayout.LayoutParams(sz, sz));
@@ -1375,7 +1378,7 @@ public final class OnboardingPanel {
         TextView t = new TextView(c);
         t.setText(s.toUpperCase(Locale.getDefault()));
         t.setTextColor(color);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         t.setLetterSpacing(0.08f);
         t.setSingleLine(true);
         t.setPadding(dp(8), dp(3), dp(8), dp(3));
@@ -1395,10 +1398,6 @@ public final class OnboardingPanel {
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setFocusable(true);
         cell.setFocusableInTouchMode(true);
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(12));
-        bg.setColor(SHEET_ROW);
-        cell.setBackground(bg);
         cell.setPadding(dp(14), dp(13), dp(14), dp(13));
 
         LinearLayout top = new LinearLayout(c);
@@ -1426,9 +1425,7 @@ public final class OnboardingPanel {
 
         cell.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                bg.setColor(SHEET_ROW);
-                bg.setStroke(0, 0);
-                v.setBackground(has ? Theme.focused(v, Theme.CARD) : bg);
+                v.setBackground(has ? Glow.row(c) : null);
             }
         });
         cell.setOnClickListener(new View.OnClickListener() {
@@ -1436,7 +1433,7 @@ public final class OnboardingPanel {
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(10);
+        lp.topMargin = dp(4);
         cell.setLayoutParams(lp);
         return cell;
     }
@@ -1454,7 +1451,7 @@ public final class OnboardingPanel {
         r.setText(on ? "✓" : "");
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        if (on) g.setColor(OK); else { g.setColor(Color.TRANSPARENT); g.setStroke(dp(2), 0x80A0B0C0); }
+        if (on) g.setColor(Theme.ACCENT); else { g.setColor(Color.TRANSPARENT); g.setStroke(dp(2), Theme.MUTE); }
         r.setBackground(g);
     }
 
@@ -1464,7 +1461,7 @@ public final class OnboardingPanel {
         h.setLetterSpacing(0.12f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = first ? dp(2) : dp(8);
+        lp.topMargin = first ? dp(2) : dp(14);
         h.setLayoutParams(lp);
         return h;
     }
@@ -1493,7 +1490,7 @@ public final class OnboardingPanel {
             hs.setClipToPadding(false);
             hs.setClipChildren(false);
             // The row runs to the sheet's edges, so the next tile shows cut off: more that way.
-            hs.setPadding(dp(8), dp(7), dp(8), dp(5));
+            hs.setPadding(dp(8), dp(7), dp(8), dp(15));
             LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             hlp.leftMargin = -dp(8);
@@ -1529,10 +1526,6 @@ public final class OnboardingPanel {
             cell.setFocusableInTouchMode(true);
             int ring = dp(3);
             cell.setPadding(ring, ring, ring, ring);
-            final GradientDrawable edge = new GradientDrawable();
-            edge.setCornerRadius(dp(11));
-            edge.setColor(Color.TRANSPARENT);
-            cell.setBackground(edge);
 
             ImageView img = new ImageView(c);
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1563,7 +1556,7 @@ public final class OnboardingPanel {
             mark.setTypeface(Typeface.DEFAULT_BOLD);
             GradientDrawable mg = new GradientDrawable();
             mg.setShape(GradientDrawable.OVAL);
-            mg.setColor(OK);
+            mg.setColor(Theme.ACCENT);
             mg.setStroke(dp(2), SHEET_BG);
             mark.setBackground(mg);
             FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(dp(22), dp(22),
@@ -1576,9 +1569,7 @@ public final class OnboardingPanel {
 
             cell.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 public void onFocusChange(View v, boolean has) {
-                    edge.setStroke(has ? dp(2) : 0, WHITE);
-                    v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(120L).start();
-                    v.setTranslationZ(has ? dp(6) : 0f);
+                    Glow.card(cell, has);
                     if (has) focused = name;
                     else if (name.equals(focused)) focused = null;
                     rest();

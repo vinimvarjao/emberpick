@@ -12,69 +12,24 @@
  */
 package app.emberpick.launcher;
 
-import android.graphics.Canvas;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.RectF;
-import android.graphics.drawable.Drawable;
-import android.view.View;
-
 /**
- * Emberpick's one look: near-black, flat cards with small corners, and a focus drawn as a light
- * border over a hard shadow in the accent colour. Every page takes its colours from here.
+ * Emberpick's one look: near-black and warm, with no boxes around things at rest. What is in
+ * focus or in use is lit in the profile's accent (Glow). Every page takes its colours from here.
  */
 final class Theme {
 
     static final int BG = 0xFF141110, SURFACE = 0xFF1D1917, CARD = 0xFF2B2421, EDGE = 0xFF6E625A;
     static final int TEXT = 0xFFF7F2EC, SUB = 0xFFC9BEB4, MUTE = 0xFFA2968C;
+    /** What a state is: working or done, needs a look, failed. Always beside words, never alone. */
+    static final int OK = 0xFFA7D28F, WARN = 0xFFE8C468, BAD = 0xFFE89A8A;
+    /** The ground of a button at rest, and of one in focus: light over whatever is behind. */
+    static final int GLASS = 0x1FFFFFFF, GLASS_LIT = 0x3DFFFFFF;
+    /** The watching profile's colour. It changes while the app runs: read it, never copy it to a constant. */
     static int ACCENT = HardFocus.ACCENT;
     /** Corner radius, in dp. */
     static final int RADIUS = 8;
 
     private Theme() { }
-
-    /**
-     * The focused state of a card-like view. The card keeps the view's size, so what is on it
-     * stays centred; the shadow falls outside, so the views around it are told not to clip it,
-     * up to the list that scrolls them.
-     */
-    static Drawable focused(View v, int fill) {
-        for (android.view.ViewParent p = v.getParent(); p instanceof android.view.ViewGroup
-                && !(p instanceof android.widget.ScrollView)
-                && !(p instanceof android.widget.HorizontalScrollView); p = p.getParent()) {
-            ((android.view.ViewGroup) p).setClipChildren(false);
-        }
-        return new Box(v.getResources().getDisplayMetrics().density, fill);
-    }
-
-    private static final class Box extends Drawable {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float d;
-        private final int fill;
-
-        Box(float d, int fill) { this.d = d; this.fill = fill; }
-
-        @Override public void draw(Canvas cv) {
-            android.graphics.Rect b = getBounds();
-            float s = 4 * d, r = RADIUS * d, stroke = 2 * d;
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(ACCENT);
-            cv.drawRoundRect(new RectF(b.left + s, b.top + s, b.right + s, b.bottom + s), r, r, paint);
-            RectF card = new RectF(b);
-            paint.setColor(fill);
-            cv.drawRoundRect(card, r, r, paint);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(stroke);
-            paint.setColor(TEXT);
-            card.inset(stroke / 2, stroke / 2);
-            cv.drawRoundRect(card, r, r, paint);
-        }
-
-        @Override public void setAlpha(int alpha) { }
-        @Override public void setColorFilter(ColorFilter filter) { }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-    }
 
     /**
      * A large drawing brought down to its size on screen, halving first. Shrinking it ten times

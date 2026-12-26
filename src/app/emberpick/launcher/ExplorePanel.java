@@ -47,8 +47,7 @@ import java.util.concurrent.Executors;
  */
 final class ExplorePanel {
 
-    private static final int NAVY = Theme.BG, TEXT = Theme.TEXT, SUB = Theme.SUB, MUTE = Theme.MUTE;
-    private static final int ROW_BG = Theme.CARD, FOCUS_BG = Theme.CARD, FOCUS_TEXT = Theme.TEXT, HEAD = Theme.ACCENT;
+    private static final int TEXT = Theme.TEXT, SUB = Theme.SUB, MUTE = Theme.MUTE;
     private static final int COLS = 5;
 
     private static final ExecutorService WORK = Net.pool(1);
@@ -106,18 +105,20 @@ final class ExplorePanel {
         this.forYou = forYou;
         this.grid = prefs(ctx).getBoolean("explore_grid", false);
         this.gap = dp(14);
-        int avail = ctx.getResources().getDisplayMetrics().widthPixels - 2 * dp(48) - 2 * dp(8);
+        int avail = ctx.getResources().getDisplayMetrics().widthPixels - 2 * dp(48);
         this.cardW = (avail - (COLS - 1) * gap) / COLS;
         this.cardH = cardW * 9 / 16;
 
         root = new FrameLayout(ctx);
-        root.setBackgroundColor(NAVY);
+        root.setBackgroundColor(Theme.BG);
         root.setTag(Panel.HOME_BG_TAG);
         root.setClickable(true);
 
         LinearLayout main = new LinearLayout(ctx);
         main.setOrientation(LinearLayout.VERTICAL);
         main.setPadding(dp(48), dp(30), dp(48), 0);
+        main.setClipToPadding(false);
+        main.setClipChildren(false);
 
         TextView title = text(ctx.getString(R.string.dc_explore), 28, TEXT);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -148,7 +149,9 @@ final class ExplorePanel {
         }
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.topMargin = dp(14);
-        clp.bottomMargin = dp(8);
+        clp.bottomMargin = dp(12);
+        // Bare until lit, so their words, not their edges, line up with the title.
+        clp.leftMargin = -dp(16);
         main.addView(chips, clp);
 
         scroll = new ScrollView(ctx);
@@ -161,10 +164,18 @@ final class ExplorePanel {
         content.setClipChildren(false);
         scroll.addView(content, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         main.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        alignList();
         root.addView(main, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         status = text("", 15, SUB);
-        status.setPadding(dp(4), dp(12), 0, dp(12));
+        // Focusable when it offers to try again.
+        status.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            public void onFocusChange(View v, boolean has) {
+                status.setBackground(has ? Glow.row(c) : null);
+                status.setTextColor(has ? TEXT : SUB);
+            }
+        });
+        alignList();
 
         scroll.getViewTreeObserver().addOnScrollChangedListener(new android.view.ViewTreeObserver.OnScrollChangedListener() {
             public void onScrollChanged() {
@@ -182,6 +193,15 @@ final class ExplorePanel {
                 UI.removeCallbacks(trim);
             }
         });
+    }
+
+    /** Cards line up with the title by their edge; a row has no edge, so by its poster. */
+    private void alignList() {
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) scroll.getLayoutParams();
+        lp.leftMargin = grid ? -dp(8) : -dp(8 + 14);
+        lp.rightMargin = -dp(8);
+        scroll.setLayoutParams(lp);
+        if (status != null) status.setPadding(dp(14), dp(12), dp(14), dp(12));
     }
 
     private TextView text(String s, int sp, int color) {
@@ -225,12 +245,8 @@ final class ExplorePanel {
         void set(String v) { value.setText(v); }
 
         void paint() {
-            GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(Theme.RADIUS));
-            bg.setColor(ROW_BG);
-            cell.setBackground(focused ? Theme.focused(cell, FOCUS_BG) : bg);
-            name.setTextColor(focused ? SUB : MUTE);
-            value.setTextColor(focused ? FOCUS_TEXT : TEXT);
+            cell.setBackground(focused ? Glow.button(cell) : null);
+            name.setTextColor(focused ? TEXT : SUB);
         }
     }
 
@@ -238,15 +254,15 @@ final class ExplorePanel {
 
     /** A filter's choices as a list, so they are all seen before one is taken. */
     private void pick(int title, String[] labels, int current, final Choice choice) {
-        Panel p = new Panel(c, c.getString(title), null);
+        Panel p = new Panel(c, c.getString(title), null, Panel.SHEET);
         for (int i = 0; i < labels.length; i++) {
             final int at = i;
-            p.addRow(labels[i], i == current ? "✓" : "", new Runnable() {
+            p.addRow(labels[i], "", new Runnable() {
                 public void run() {
                     host.closePanel();
                     choice.take(at);
                 }
-            });
+            }).setCurrent(i == current);
         }
         host.showPanel(p.root);
     }
@@ -301,16 +317,16 @@ final class ExplorePanel {
     }
 
     private void pickGenre() {
-        Panel p = new Panel(c, c.getString(R.string.dc_x_genre), null);
+        Panel p = new Panel(c, c.getString(R.string.dc_x_genre), null, Panel.SHEET);
         for (final String g : Explore.GENRES) {
             if (Explore.seriesOnly(g) && !kind.equals(Explore.ALL) && !kind.equals(Explore.SERIES)) continue;
-            p.addRow(Explore.genreName(c, g), g.equals(genre) ? "✓" : "", new Runnable() {
+            p.addRow(Explore.genreName(c, g), "", new Runnable() {
                 public void run() {
                     genre = g;
                     host.closePanel();
                     restart();
                 }
-            });
+            }).setCurrent(g.equals(genre));
         }
         host.showPanel(p.root);
     }
@@ -319,6 +335,7 @@ final class ExplorePanel {
         grid = !grid;
         prefs(c).edit().putBoolean("explore_grid", grid).apply();
         refreshChips();
+        alignList();
         clearItems();
         for (Cinemeta.Title t : shown) addItem(t);
         setStatus();
@@ -458,7 +475,7 @@ final class ExplorePanel {
         } else {
             cell = listRow(t);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = dp(8);
+            lp.bottomMargin = dp(4);
             content.addView(cell, content.getChildCount() - 1, lp);
         }
         cells.add(cell);
@@ -575,7 +592,7 @@ final class ExplorePanel {
         col.addView(name);
         col.addView(meta);
         col.addView(desc);
-        final TextView why = text(t.why, 14, HEAD);
+        final TextView why = text(t.why, 14, Theme.ACCENT);
         why.setSingleLine(true);
         why.setEllipsize(TextUtils.TruncateAt.END);
         if (t.why.isEmpty()) why.setVisibility(View.GONE);
@@ -584,13 +601,7 @@ final class ExplorePanel {
 
         final View.OnFocusChangeListener paint = new View.OnFocusChangeListener() {
             public void onFocusChange(View v, boolean has) {
-                GradientDrawable bg = new GradientDrawable();
-                bg.setCornerRadius(dp(Theme.RADIUS));
-                bg.setColor(ROW_BG);
-                row.setBackground(has ? Theme.focused(row, FOCUS_BG) : bg);
-                name.setTextColor(has ? FOCUS_TEXT : TEXT);
-                meta.setTextColor(SUB);
-                why.setTextColor(HEAD);
+                row.setBackground(has ? Glow.row(c) : null);
                 desc.setTextColor(has ? SUB : MUTE);
                 // Past what was fetched up front: the Portuguese text is fetched when the row is reached.
                 if (has && Where.cachedInfo(t.id) == null) fillText(t, name, desc);
@@ -696,8 +707,7 @@ final class ExplorePanel {
             view.setOnFocusChangeListener(new View.OnFocusChangeListener() {
                 public void onFocusChange(View v, boolean has) {
                     why.setVisibility(has && !t.why.isEmpty() ? View.VISIBLE : View.GONE);
-                    view.setForeground(has ? new HardFocus(dp(2), dp(5), dp(Theme.RADIUS), 0, Theme.TEXT) : null);
-                    view.setTranslationZ(has ? dp(8) : 0f);
+                    Glow.card(view, has);
                     if (has) maybeLoad();
                 }
             });

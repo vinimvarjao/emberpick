@@ -29,9 +29,9 @@ import java.util.regex.Pattern;
  */
 public final class PhotoPanel {
 
-    private static final int OK = 0xFFA7D28F;
-    private static final int WARN = 0xFFE8C468;
-    private static final int BAD = 0xFFE89A8A;
+    private static final int OK = Theme.OK;
+    private static final int WARN = Theme.WARN;
+    private static final int BAD = Theme.BAD;
 
     private static final String DIR = "/sdcard/Download";
     /**

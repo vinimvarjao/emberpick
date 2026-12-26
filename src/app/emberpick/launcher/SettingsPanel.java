@@ -60,10 +60,10 @@ public final class SettingsPanel {
             public void run() { host.showPanel(LookPanel.build(c, host)); }
         }).opens().setHelp(c.getString(R.string.lk_help));
         final Panel.Row home = p.addRow(c.getString(R.string.set_home), homeSummary(c), null).opens();
-        home.setValueColor(0xFF8FA3B8);
+        home.setValueColor(Theme.SUB);
         home.setHelp(c.getString(R.string.set_home_help));
         final Panel.Row look = p.addRow(c.getString(R.string.set_bg), Backgrounds.label(c), null).opens();
-        look.setValueColor(0xFF8FA3B8);
+        look.setValueColor(Theme.SUB);
         look.setHelp(c.getString(R.string.set_bg_help));
         // Summaries catch up when a sub-page changes something.
         final Runnable summaries = new Runnable() {
@@ -84,7 +84,7 @@ public final class SettingsPanel {
         }).opens().setHelp(c.getString(R.string.snd_help));
 
         final Panel.Row lang = p.addRow(c.getString(R.string.set_lang), Lang.label(c), null).opens();
-        lang.setValueColor(0xFF8FA3B8);
+        lang.setValueColor(Theme.SUB);
         lang.setHelp(c.getString(R.string.set_lang_help));
         lang.cell.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { host.showPanel(buildLanguage(c, host)); }
@@ -117,7 +117,7 @@ public final class SettingsPanel {
                 c.getString(ready ? R.string.set_setup_done
                         : Prefs.homeOffByUser(c) ? R.string.set_setup_off : R.string.set_setup_todo),
                 null).opens();
-        setup.setValueColor(ready ? 0xFFA7D28F : 0xFFE8C468);
+        setup.setValueColor(ready ? Theme.OK : Theme.WARN);
         setup.setHelp(c.getString(R.string.set_setup_help));
         setup.cell.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { host.showPanel(SetupPanel.build(c, host)); }
@@ -138,7 +138,7 @@ public final class SettingsPanel {
         SetupPanel.addTurnOffRow(c, p, new Runnable() {
             public void run() {
                 setup.setValue(c.getString(R.string.set_setup_off));
-                setup.setValueColor(0xFFE8C468);
+                setup.setValueColor(Theme.WARN);
             }
         });
         p.addNote(SetupPanel.turnOffHelp(c));
@@ -162,7 +162,7 @@ public final class SettingsPanel {
 
         final Panel.Row updates = p.addRow(c.getString(R.string.set_updates),
                 "v" + UpdateChecker.installedVersionName(c), null);
-        updates.setValueColor(0xFF8FA3B8);
+        updates.setValueColor(Theme.SUB);
         updates.cell.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { UpdatePanel.checkNow(c, host, updates); }
         });
@@ -474,7 +474,7 @@ public final class SettingsPanel {
                     slots[i].setLabel(rowName(c, row));
                     String off = rowOff(c, row);
                     slots[i].setValue(up ? c.getString(R.string.ro_moving) : off);
-                    slots[i].setValueColor(up ? LIFT_VALUE : off.length() > 0 ? MUTED : OK);
+                    slots[i].setValueColor(up ? Theme.ACCENT : off.length() > 0 ? MUTED : OK);
                     slots[i].setLifted(up);
                     slots[i].setHelp(up ? c.getString(R.string.ro_help_up)
                             : c.getString(R.string.ro_help) + (off.length() > 0 ? " " + c.getString(R.string.ro_help_off) : ""));
@@ -551,7 +551,7 @@ public final class SettingsPanel {
         return p.root;
     }
 
-    private static final int OK = 0xFFA7D28F, MUTED = 0xFF7F8FA0, LIFT_VALUE = 0xFF7FA8D8;
+    private static final int OK = Theme.OK, MUTED = Theme.MUTE;
 
     /** A row's name, as its header reads on the home screen. */
     private static String rowName(Context c, String row) {
@@ -624,8 +624,7 @@ public final class SettingsPanel {
                 boolean noFile = Backgrounds.photoFile(c) == null;
                 for (int i = 0; i < rows.size(); i++) {
                     boolean on = ids.get(i).equals(now);
-                    String v = on ? c.getString(R.string.bg_in_use) : "";
-                    boolean good = on;
+                    String v = "";
                     if (noFile && ids.get(i).equals(Backgrounds.PHOTO_ID)) {
                         v = c.getString(on ? R.string.bg_in_use_no_file : R.string.bg_no_file);
                     }
@@ -634,11 +633,10 @@ public final class SettingsPanel {
                         if (BingWallpaper.busy()) v = c.getString(R.string.bg_bing_loading);
                         else if (BingWallpaper.file(c) == null || BingWallpaper.stale(c)) {
                             v = c.getString(R.string.bg_bing_failed);
-                            good = false;
                         }
                     }
                     rows.get(i).setValue(v);
-                    rows.get(i).setValueColor(good ? IN_USE : 0xFF8FA3B8);
+                    rows.get(i).setCurrent(on);
                 }
             }
         };
@@ -731,7 +729,7 @@ public final class SettingsPanel {
         mark.run();
 
         final Panel.Row market = p.addRow(c.getString(R.string.bg_bing_market), BingWallpaper.marketLabel(c), null).opens();
-        market.setValueColor(0xFF8FA3B8);
+        market.setValueColor(Theme.SUB);
         market.setHelp(c.getString(R.string.bg_bing_market_help));
         market.cell.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -753,8 +751,6 @@ public final class SettingsPanel {
         });
         return p.root;
     }
-
-    private static final int IN_USE = 0xFFA7D28F;
 
     /** A preset's colours as a small rounded sample, edged so dark ones show on the page. */
     private static android.graphics.drawable.Drawable swatch(Context c, Backgrounds.Preset look) {
@@ -779,8 +775,7 @@ public final class SettingsPanel {
         for (int i = 0; i < Lang.CODES.length; i++) {
             final String code = Lang.CODES[i];
             final boolean on = code.equals(now);
-            final Panel.Row r = p.addRow(Lang.label(c, code), on ? c.getString(R.string.bg_in_use) : "", null);
-            r.setValueColor(on ? IN_USE : 0xFF8FA3B8);
+            final Panel.Row r = p.addRow(Lang.label(c, code), "", null).setCurrent(on);
             if (on) start = r.cell;
             r.cell.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -831,8 +826,7 @@ public final class SettingsPanel {
                 String now = BingWallpaper.chosenMarket(c);
                 for (int i = 0; i < rows.size(); i++) {
                     boolean on = codes.get(i).equals(now);
-                    rows.get(i).setValue(on ? c.getString(R.string.bg_in_use) : "");
-                    rows.get(i).setValueColor(on ? IN_USE : 0xFF8FA3B8);
+                    rows.get(i).setCurrent(on);
                 }
             }
         };
@@ -893,7 +887,7 @@ public final class SettingsPanel {
         final Runnable done = new Runnable() {
             public void run() {
                 setup.setValue(c.getString(R.string.set_setup_done));
-                setup.setValueColor(0xFFA7D28F);
+                setup.setValueColor(Theme.OK);
                 row.setValue(c.getString(R.string.v_on));
                 row.cell.setEnabled(false);
             }
@@ -947,6 +941,8 @@ public final class SettingsPanel {
                 }
                 // Live TV leaves the model when its app is switched off; still name it.
                 if (label.equals(AppModel.LIVETV_KEY)) label = c.getString(R.string.home_livetv);
+                // Not installed now: its package is the only name there is.
+                if (label.startsWith("app:")) label = label.substring(4);
                 rows.add(label);
                 rowKeys.add(k);
             }

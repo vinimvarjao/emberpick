@@ -26,7 +26,7 @@ import android.widget.LinearLayout;
  */
 final class Skeleton {
 
-    private static final int FILL = 0x2AFFFFFF, ROW = 0x14FFFFFF;
+    private static final int FILL = 0x2AFFFFFF;
 
     private Skeleton() { }
 
@@ -101,7 +101,6 @@ final class Skeleton {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             row.setPadding(dp(c, 14), dp(c, 10), dp(c, 16), dp(c, 10));
-            row.setBackground(shape(c, ROW, 12));
 
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(c, 54), dp(c, 81));
             plp.rightMargin = dp(c, 16);
@@ -116,7 +115,7 @@ final class Skeleton {
 
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = dp(c, 8);
+            lp.bottomMargin = dp(c, 4);
             all.addView(row, lp);
         }
         pulse(all);

@@ -27,9 +27,9 @@ import android.view.View;
  */
 public final class SetupPanel {
 
-    private static final int OK = 0xFFA7D28F;
-    private static final int WARN = 0xFFE8C468;
-    private static final int BAD = 0xFFE89A8A;
+    private static final int OK = Theme.OK;
+    private static final int WARN = Theme.WARN;
+    private static final int BAD = Theme.BAD;
 
     /** Shown with "Turn off the Home button" here and in Settings; Fire OS 6 has its own. */
     static String turnOffHelp(Context c) {

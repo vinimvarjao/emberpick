@@ -25,7 +25,7 @@ import android.graphics.RectF;
  */
 final class ShortcutIcons {
 
-    private static final int INK = 0xFFE6EEF5;
+    private static final int INK = Theme.TEXT;
 
     private ShortcutIcons() { }
 

@@ -19,7 +19,6 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ImageView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +89,7 @@ final class DiscoverPanel {
         p.addRow(c.getString(R.string.dc_now), "", new Runnable() {
             public void run() {
                 Cinemeta.Title t = Recs.pick(c, prof);
-                if (t == null) Toast.makeText(c, R.string.dc_now_none, Toast.LENGTH_LONG).show();
+                if (t == null) Notice.show(c, R.string.dc_now_none, true);
                 else openDetail(c, host, t);
             }
         }).opens().setHelp(c.getString(R.string.dc_now_help));
@@ -485,7 +484,7 @@ final class DiscoverPanel {
                 }
                 UI.post(new Runnable() {
                     public void run() {
-                        if (t.trailer.isEmpty()) Toast.makeText(c, R.string.dc_no_trailer, Toast.LENGTH_LONG).show();
+                        if (t.trailer.isEmpty()) Notice.show(c, R.string.dc_no_trailer, true);
                         else launch(c, Where.YOUTUBE_PKG, "YouTube", Where.trailerLink(t, name), t);
                     }
                 });
@@ -495,13 +494,13 @@ final class DiscoverPanel {
 
     private static Panel.Row menuRow(Context c, Panel p, final SettingsPanel.Host host, String label, boolean on,
                                      final Runnable after, final Runnable act) {
-        return p.addRow(label, on ? "✓" : "", new Runnable() {
+        return p.addRow(label, "", new Runnable() {
             public void run() {
                 act.run();
                 host.closePanel();
                 if (after != null) after.run();
             }
-        });
+        }).setCurrent(on);
     }
 
     // ------------------------------------------------------------------ one title
@@ -522,8 +521,7 @@ final class DiscoverPanel {
     static void launch(Context c, String pkg, String appName, String link, Cinemeta.Title t) {
         boolean direct = link != null && !link.isEmpty();
         if (!Where.open(c, pkg, link)) {
-            Toast.makeText(c, c.getString(direct ? R.string.dc_open_failed : R.string.dc_open_search, appName, t.name),
-                    Toast.LENGTH_LONG).show();
+            Notice.show(c, c.getString(direct ? R.string.dc_open_failed : R.string.dc_open_search, appName, t.name), true);
         }
     }
 }

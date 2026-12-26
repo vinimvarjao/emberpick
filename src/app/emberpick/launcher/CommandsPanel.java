@@ -28,8 +28,8 @@ import java.util.Enumeration;
  */
 public final class CommandsPanel {
 
-    private static final int OK = 0xFFA7D28F;
-    private static final int WARN = 0xFFE8C468;
+    private static final int OK = Theme.OK;
+    private static final int WARN = Theme.WARN;
 
     private CommandsPanel() { }
 

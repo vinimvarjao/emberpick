@@ -48,7 +48,7 @@ final class LookPanel {
         };
         final Runnable mark = new Runnable() {
             public void run() {
-                for (int i = 0; i < looks.length; i++) looks[i].setValue(i == Prefs.layout(c) ? "\u2713" : "");
+                for (int i = 0; i < looks.length; i++) looks[i].setCurrent(i == Prefs.layout(c));
                 if (size[0] != null) size[0].cell.setVisibility(Prefs.layout(c) == Look.CALM ? View.GONE : View.VISIBLE);
             }
         };
@@ -102,6 +102,7 @@ final class LookPanel {
                 Prefs.setAccent(c, (Prefs.accent(c) + 1) % Look.ACCENTS.length);
                 host.rebuildGrid();
                 paint.run();
+                p.repaint();
             }
         });
         final Panel.Row back = p.addRow(c.getString(R.string.set_bg), Backgrounds.label(c), null).opens();

@@ -35,13 +35,14 @@ final class ProfilesPanel {
         Panel p = new Panel(c, c.getString(R.string.dc_profile), null, Panel.SHEET);
         String now = Taste.selected(c);
         for (final String id : Taste.ids(c)) {
-            Panel.Row r = p.addRow(DiscoverPanel.name(c, id), id.equals(now) ? "\u2713" : "", new Runnable() {
+            Panel.Row r = p.addRow(DiscoverPanel.name(c, id), "", new Runnable() {
                 public void run() {
                     Taste.select(c, id);
                     host.closePanel();
                     host.rebuildGrid();
                 }
             });
+            r.setCurrent(id.equals(now));
             face(c, r, id);
         }
         p.addRow(c.getString(R.string.pf_manage), "", new Runnable() {
@@ -118,11 +119,11 @@ final class ProfilesPanel {
             public void run() {
                 for (int i = 0; i < choices.length; i++) {
                     android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-                    g.setColor(Theme.CARD);
+                    g.setColor(0);
                     g.setCornerRadius(AppModel.dp(c, Theme.RADIUS));
                     boolean on = Taste.FACES[i].equals(person.face), has = choices[i].isFocused();
                     if (on) g.setStroke(AppModel.dp(c, 2), Theme.ACCENT);
-                    choices[i].setBackground(has ? Theme.focused(choices[i], Theme.CARD) : g);
+                    choices[i].setBackground(has ? Glow.button(choices[i], on ? Theme.ACCENT : 0) : g);
                     choices[i].setSelected(on);
                 }
             }
@@ -133,7 +134,7 @@ final class ProfilesPanel {
                 line = new LinearLayout(c);
                 line.setGravity(Gravity.CENTER_HORIZONTAL);
                 line.setClipChildren(false);
-                p.addCustom(line, 4, 4);
+                p.addCustom(line, 0, 14);
             }
             final String f = Taste.FACES[i];
             ImageView v = new ImageView(c);

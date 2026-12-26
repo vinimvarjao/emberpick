@@ -14,6 +14,12 @@ package app.emberpick.launcher;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.Shader;
 import android.graphics.Outline;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
@@ -47,10 +53,15 @@ final class Hero {
     private String showing;
     private boolean released;
 
-    Hero(final Context c) {
+    /** @param photo whether the page behind is a photo, which the words need shade against */
+    Hero(final Context c, boolean photo) {
         this.c = c;
         view = new FrameLayout(c);
-        view.setBackgroundColor(Theme.SURFACE);
+        // No box: the words lie on the page, and the picture fades into it.
+        if (photo) {
+            view.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[] { 0xCC141110, 0x99141110, 0x00141110 }));
+        }
         view.setOutlineProvider(new ViewOutlineProvider() {
             public void getOutline(View v, Outline o) {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), AppModel.dp(c, Theme.RADIUS));
@@ -66,19 +77,11 @@ final class Hero {
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         view.addView(art, new FrameLayout.LayoutParams(AppModel.dp(c, 420),
                 ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
-        // The picture fades into the page where the words are.
-        View fade = new View(c);
-        fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] { Theme.SURFACE, 0x00000000 }));
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(AppModel.dp(c, 220),
-                ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END);
-        flp.rightMargin = AppModel.dp(c, 200);
-        view.addView(fade, flp);
         words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setGravity(Gravity.BOTTOM);
         int pad = AppModel.dp(c, 20);
-        words.setPadding(pad, pad, 0, pad);
+        words.setPadding(photo ? pad : 0, pad, 0, pad);
         title = line(words, 28, Theme.TEXT, 2);
         meta = line(words, 14, Theme.SUB, 1);
         why = line(words, 14, Theme.ACCENT, 3);
@@ -152,6 +155,25 @@ final class Hero {
         art.animate().alpha(1f).setDuration(FADE_MS).start();
     }
 
+    /** The picture dissolving to the left, over the half of it nearest the words. */
+    private static Bitmap faded(Bitmap src) {
+        if (src == null) return null;
+        try {
+            int w = src.getWidth(), h = src.getHeight();
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(out);
+            cv.drawBitmap(src, 0, 0, null);
+            src.recycle();
+            Paint p = new Paint();
+            p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+            p.setShader(new LinearGradient(0, 0, w * 0.52f, 0, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP));
+            cv.drawRect(0, 0, w, h, p);
+            return out;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private void load(final String id) {
         released = false;
         fadeOut();
@@ -160,8 +182,7 @@ final class Hero {
                 // Passed by already: the next one is what is wanted.
                 if (!id.equals(showing)) return;
                 File f = Backdrops.ensure(c, id);
-                final Bitmap b = f == null ? null : Recs.decode(f, AppModel.dp(c, 420),
-                        Bitmap.Config.RGB_565);
+                final Bitmap b = f == null ? null : faded(Recs.decode(f, AppModel.dp(c, 420)));
                 UI.post(new Runnable() {
                     public void run() { if (!released && id.equals(showing)) fadeIn(b); }
                 });

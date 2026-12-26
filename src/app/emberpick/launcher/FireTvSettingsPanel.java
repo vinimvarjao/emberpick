@@ -19,7 +19,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.view.View;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -343,19 +342,19 @@ public final class FireTvSettingsPanel {
 
     private static void openRest(final Context c) {
         if (!AdbBridge.canRun(c)) {
-            Toast.makeText(c, R.string.home_restore_failed, Toast.LENGTH_LONG).show();
+            Notice.show(c, R.string.home_restore_failed, true);
             return;
         }
         // In the list of what this app switched off, so the restore tile offers to undo it,
         // also when the launcher was switched off some other way than Debloat.
         Prefs.noteDisabled(c, AppModel.AMAZON_LAUNCHER, true);
         Prefs.setRestoreWatch(c, true);
-        Toast.makeText(c, R.string.home_connecting, Toast.LENGTH_SHORT).show();
+        Notice.show(c, R.string.home_connecting, false);
         AdbBridge.runRetry(new String[]{ AdbBridge.enableCommand(AppModel.AMAZON_LAUNCHER) },
                 new AdbBridge.Callback() {
             public void onDone(boolean ok, String out) {
                 if (Debloat.stateOf(c, AppModel.AMAZON_LAUNCHER) != Debloat.ENABLED) {
-                    Toast.makeText(c, R.string.home_restore_failed, Toast.LENGTH_LONG).show();
+                    Notice.show(c, R.string.home_restore_failed, true);
                     return;
                 }
                 openAllSettings(c);
