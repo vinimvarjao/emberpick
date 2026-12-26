@@ -178,6 +178,8 @@
     .som figure::before{display:none}
     .som figure img{display:block;width:100%;height:auto}
     .stage .hero-actions{align-items:center}
+    .stage h1{max-width:none;font-size:clamp(2.5rem,5.6vw,4.4rem);letter-spacing:-.05em;line-height:1.05;text-wrap:balance}
+    .stage h1 .fire{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -190,8 +192,8 @@
   </header>
   <main id="main">
     <div id="top" class="wrap stage">
-      <h1>One TV. Less <span class="fire">noise.</span></h1>
-      <p class="lead">An open-source home screen for Fire TV. Your apps and inputs, without ads or autoplay trailers. Recommendations and lists stay on your TV.</p>
+      <h1>An <span class="fire">ad-free</span> home screen<br> for Fire TV</h1>
+      <p class="lead">Just your apps and inputs, with no autoplay trailers. Open source, and your recommendations and lists stay on the TV.</p>
       <div class="hero-actions"><a class="button" href="https://github.com/vinimvarjao/emberpick/releases/latest">Get the APK</a><a class="quiet-link" href="#install">How to install</a></div>
       <p class="facts"><strong>GPL-3.0-or-later</strong> · free · no root · Fire OS 5+</p>
       <div class="tv"><div class="glow" aria-hidden="true"></div><img src="/img/home.webp" width="1600" height="900" alt="Emberpick home screen on Fire TV: apps, recommendations and the Watch later list, without ads" id="big" fetchpriority="high"></div>
