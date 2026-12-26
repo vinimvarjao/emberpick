@@ -2,6 +2,13 @@
 
 > Free, open-source replacement home screen for Amazon Fire TV and Fire TV Stick (Fire OS 5+, Android 5.1+). No ads, no account, no analytics; ratings, lists and searches stay on the device. GPL-3.0-or-later. Independent project, not affiliated with Amazon.
 
+## Features
+- Replaces the Fire TV home screen; the Home button works after a one-time ADB setup, no root
+- Recommendations from your own ratings, with the reason for each; profiles
+- Where to watch: which of your installed apps have a title
+- Speaker or headphone disconnect notice with one-press reconnect, and a volume light, over any app (not on Fire OS 6)
+- Reversible disabling of Amazon packages and a TV health check
+
 ## Pages
 - [English](https://emberpick.forjacorp.com/): overview, features, data handling and FAQ
 - [Português (Brasil)](https://emberpick.forjacorp.com/pt-br/): mesma página em português

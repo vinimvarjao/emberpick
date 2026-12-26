@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#101816">
+  <meta name="theme-color" content="#141110">
   <title>Emberpick — open-source home screen for Fire TV</title>
   <meta name="description" content="A quieter, open-source home screen for Amazon Fire TV: no ads, recommendations stored on the TV, where-to-watch lookup and reversible debloating. GPL-3.0-or-later.">
   <meta name="author" content="Vinícius Varjão">
@@ -31,13 +31,13 @@
   <style>
     :root {
       color-scheme: dark;
-      --ink: #e9eee9;
-      --muted: #aab7ae;
-      --base: #101816;
-      --panel: #18221e;
-      --line: #34423a;
-      --ember: #ff9d54;
-      --lime: #c4df91;
+      --ink: #f5efe9;
+      --muted: #bdb0a6;
+      --base: #141110;
+      --panel: #2b2421;
+      --line: #3d332d;
+      --ember: #ffae45;
+      --lime: #ffcb85;
       --width: 1120px;
     }
     * { box-sizing: border-box; }
@@ -67,7 +67,7 @@
     h1, h2, h3, p { margin-top: 0; }
     h1 { max-width: 10ch; margin-bottom: 22px; font-size: clamp(3.3rem, 7.5vw, 6.4rem); line-height: .96; letter-spacing: -.075em; font-weight: 760; }
     h1 .fire { color: var(--ember); }
-    .lead { max-width: 38rem; color: #c7d0c9; font-size: clamp(1.05rem, 1.7vw, 1.24rem); line-height: 1.65; }
+    .lead { max-width: 38rem; color: #d9cec5; font-size: clamp(1.05rem, 1.7vw, 1.24rem); line-height: 1.65; }
     .lead + .lead { margin-top: 16px; }
     .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 30px; }
     .button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; padding: 11px 19px; background: var(--ember); color: #20170f; font-weight: 750; text-decoration: none; border-radius: 3px; }
@@ -76,8 +76,8 @@
     .facts { margin-top: 30px; color: var(--muted); font-size: .9rem; }
     .facts strong { color: var(--ink); font-weight: 600; }
     figure { margin: 0; position: relative; }
-    figure::before { content: ""; position: absolute; inset: 7% -6% -7% 8%; border: 1px solid #52664f; pointer-events: none; }
-    figure img { position: relative; display: block; width: 100%; height: auto; border: 1px solid #546259; box-shadow: 14px 14px 0 #25332c; }
+    figure::before { content: ""; position: absolute; inset: 7% -6% -7% 8%; border: 1px solid #4a3d35; pointer-events: none; }
+    figure img { position: relative; display: block; width: 100%; height: auto; border: 1px solid #4a3d35; box-shadow: 14px 14px 0 #2b2421; }
     figcaption { position: relative; margin-top: 12px; color: var(--muted); font-size: .84rem; }
     .rule { border-top: 1px solid var(--line); }
     section.content { padding-block: 74px; }
@@ -89,9 +89,9 @@
     .feature + .feature { border-left: 1px solid var(--line); padding-left: 26px; }
     h3 { margin-bottom: 8px; font-size: 1.08rem; }
     .feature p { color: var(--muted); font-size: .95rem; }
-    .privacy { background: #18221e; }
+    .privacy { background: #1d1917; }
     .privacy-grid { display: grid; grid-template-columns: .75fr 1.25fr; gap: 40px; }
-    .privacy-copy { max-width: 44rem; color: #c7d0c9; }
+    .privacy-copy { max-width: 44rem; color: #d9cec5; }
     .privacy-copy p:last-child { margin-bottom: 0; }
     .faq { max-width: 850px; }
     .faq h2 { margin-bottom: 28px; }
@@ -136,7 +136,48 @@
     .cmd .copy { position:absolute; top:8px; right:8px; padding:5px 11px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-size:.8rem; cursor:pointer; }
     .install-body h3 { margin:26px 0 4px; font-size:1.05rem; }
     .install-body p { max-width:46rem; }
-    .shot { margin:0; } .shot img { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 20px 55px #14241a2e; }
+    .shot { margin:0; } .shot img { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 20px 55px #0005; }
+
+
+    main{overflow:clip}
+    .stage{position:relative;text-align:center;padding-block:64px 40px;isolation:isolate}
+    .stage h1{max-width:none;margin-inline:auto;font-size:clamp(2.8rem,6.5vw,5.2rem)}
+    .stage .lead{margin-inline:auto} .stage .hero-actions{justify-content:center}
+    .tv{max-width:960px;margin:46px auto 0;position:relative}
+    .tv img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #4a3d35;box-shadow:0 30px 90px #000a}
+    .glow{position:absolute;inset:-12% -6%;z-index:-1;filter:blur(90px);opacity:.55;background:var(--g,#8a3b22);transition:background .6s;border-radius:50%}
+    .picks{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:960px;margin:20px auto 0}
+    .picks button{padding:0;border:2px solid transparent;border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:.82rem;cursor:pointer}
+    .picks img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:6px}
+    .picks button[aria-pressed=true]{border-color:var(--ember);color:var(--ink)}
+    .row{display:grid;grid-template-columns:.8fr 1.6fr;gap:48px;align-items:center;padding-block:44px}
+    .row.flip{grid-template-columns:1.6fr .8fr} .row.flip>div{order:2}
+    .row h3{font-size:clamp(1.6rem,2.8vw,2.3rem);letter-spacing:-.04em;line-height:1.1} .row p{color:var(--muted)}
+    .row>img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #4a3d35}
+    @media(max-width:760px){.row,.row.flip{grid-template-columns:1fr;gap:18px}.row.flip>div{order:0}.picks{grid-template-columns:repeat(3,1fr)}}
+    .som{display:grid;gap:34px;padding:40px 34px;border-radius:14px;border:1px solid #4a3d35;background:radial-gradient(90% 80% at 80% 0,#4a2a14,#1d1917 70%)}
+    .som figure{margin:0;box-shadow:none} .som figure img{border:1px solid #6a5446;border-radius:12px;box-shadow:0 18px 44px #000a}
+    .som figure:first-child{width:min(100%,520px);justify-self:end} .som figcaption{text-align:center}
+    @media(max-width:760px){.som{padding:22px 16px}}
+
+    /* animações: só quando o visitante não pediu movimento reduzido */
+    .picks button{position:relative}
+    .picks i{position:absolute;left:6px;right:6px;bottom:-9px;height:3px;border-radius:3px;background:var(--ember);box-shadow:0 0 10px var(--ember);transform:scaleX(0);transform-origin:left}
+    @media(prefers-reduced-motion:no-preference){
+      .picks.auto button[aria-pressed=true] i{animation:tempo 5s linear forwards}
+      .picks.auto.pausa i{animation-play-state:paused!important}
+      #big.troca{animation:troca .45s ease}
+      .stage>h1,.stage>.lead,.stage>.hero-actions,.stage>.facts,.stage>.tv{animation:sobe .7s cubic-bezier(.2,.7,.2,1) backwards}
+      .stage>.lead{animation-delay:.08s}.stage>.hero-actions{animation-delay:.16s}.stage>.facts{animation-delay:.22s}.stage>.tv{animation-delay:.3s}
+      .rev{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+      .rev.visto{opacity:1;transform:none}
+    }
+    @keyframes tempo{to{transform:scaleX(1)}}
+    @keyframes troca{from{opacity:.25;transform:scale(.99)}}
+    @keyframes sobe{from{opacity:0;transform:translateY(18px)}}
+    .som figure::before{display:none}
+    .som figure img{display:block;width:100%;height:auto}
+    .stage .hero-actions{align-items:center}
 </style>
 </head>
 <body>
@@ -148,29 +189,15 @@
     </div>
   </header>
   <main id="main">
-    <div id="top" class="wrap hero">
-      <div class="hero-grid">
-        <div>
-          <h1>One TV.<br>Less <span class="fire">noise.</span></h1>
-          <p class="lead">An open-source home screen for Fire TV. Your apps and inputs, without ads or autoplay trailers. Recommendations and lists stay on your TV.</p>
-          <div class="hero-actions">
-            <a class="button" href="https://github.com/vinimvarjao/emberpick/releases/latest">Get the APK</a>
-            <a class="quiet-link" href="https://github.com/vinimvarjao/emberpick">Browse the source</a>
-          </div>
-          <p class="facts"><strong>GPL-3.0-or-later</strong> · free · no root · Fire OS 5+</p>
-        </div>
-        <figure>
-          <img src="/screenshots/home.jpg" width="800" height="450" alt="Emberpick home screen on Fire TV: apps, recommendations, the Watch later list, without ads." fetchpriority="high">
-          <figcaption>The Emberpick home screen</figcaption>
-        </figure>
-      </div>
+    <div id="top" class="wrap stage">
+      <h1>One TV. Less <span class="fire">noise.</span></h1>
+      <p class="lead">An open-source home screen for Fire TV. Your apps and inputs, without ads or autoplay trailers. Recommendations and lists stay on your TV.</p>
+      <div class="hero-actions"><a class="button" href="https://github.com/vinimvarjao/emberpick/releases/latest">Get the APK</a><a class="quiet-link" href="#install">How to install</a></div>
+      <p class="facts"><strong>GPL-3.0-or-later</strong> · free · no root · Fire OS 5+</p>
+      <div class="tv"><div class="glow" aria-hidden="true"></div><img src="/img/home.webp" width="1600" height="900" alt="Emberpick home screen on Fire TV: apps, recommendations and the Watch later list, without ads" id="big" fetchpriority="high"></div>
+      <div class="picks" role="group" aria-label="Choose a screen"><button type="button" data-shot="home" data-g="#8a3b22" data-alt="Emberpick home screen on Fire TV: apps, recommendations and the Watch later list, without ads" aria-pressed="true"><img src="/img/home-mini.webp" width="360" height="202" alt="">Home</button><button type="button" data-shot="cinema" data-g="#1f5a6e" data-alt="Cinema layout with one large suggestion, its rating and why it was suggested" aria-pressed="false"><img src="/img/cinema-mini.webp" width="360" height="202" alt="">Cinema</button><button type="button" data-shot="title" data-g="#6b4a9c" data-alt="Title page with synopsis, where to watch, trailer and rating buttons" aria-pressed="false"><img src="/img/title-mini.webp" width="360" height="202" alt="">Title</button><button type="button" data-shot="explore" data-g="#2f6b45" data-alt="Explore screen with filters and a list of suggested titles" aria-pressed="false"><img src="/img/explore-mini.webp" width="360" height="202" alt="">Explore</button><button type="button" data-shot="my-screen" data-g="#9a6a1c" data-alt="My screen page for choosing the home layout" aria-pressed="false"><img src="/img/my-screen-mini.webp" width="360" height="202" alt="">My screen</button></div>
     </div>
-    <section id="features" class="content rule">
-      <div class="wrap">
-        <div class="section-head"><h2>More than a launcher.</h2><p>No account or root required. Emberpick combines a replacement home screen with title discovery and Fire TV maintenance tools.</p></div>
-        <div class="features"><article class="feature"><h3>A home screen of your own</h3><p>Open your apps, HDMI and Composite inputs. Home can open Emberpick; setup requires ADB.</p></article><article class="feature"><h3>Find something to watch</h3><p>Rate titles for recommendations with a reason, look up where they stream and keep watch lists.</p></article><article class="feature"><h3>Reversible tools</h3><p>Disable selected Amazon packages without uninstalling them and inspect TV health. Anything Emberpick disables can be re-enabled.</p></article></div>
-      </div>
-    </section>
+    <section id="features" class="content rule"><div class="wrap"><div class="section-head"><h2>More than a launcher.</h2><p>No account or root required. Emberpick combines a replacement home screen with title discovery and Fire TV maintenance tools.</p></div><div class="row"><div><h3>Choose what to watch</h3><p>Rate titles and get suggestions with the reason. With two or more profiles, Together blends everyone’s taste.</p></div><img src="/img/cinema.webp" width="1600" height="900" alt="Choose what to watch" loading="lazy"></div><div class="row flip"><div><h3>See where to watch</h3><p>Search a title, see which of your apps have it and open it straight there.</p></div><img src="/img/title.webp" width="1600" height="900" alt="See where to watch" loading="lazy"></div><div class="row"><div><h3>Sound, over any app</h3><p>A card tells you when a speaker or headphones drop, and OK reconnects. A line of light shows the volume when the Fire TV controls it. Not available on Fire OS 6.</p></div><div class="som"><figure><img src="/img/som-cartao.webp" width="470" height="130" alt="A card reading that the Echo Dot disconnected, with OK to reconnect (app shown in Portuguese)" loading="lazy"><figcaption>Speaker dropped: the card appears in the corner and OK reconnects</figcaption></figure><figure><img src="/img/som-volume.webp" width="1240" height="52" alt="Amber line of light showing the volume level" loading="lazy"><figcaption>Volume changed: the line of light appears at the bottom</figcaption></figure></div></div><div class="row flip"><div><h3>Reversible tools</h3><p>Switch off Amazon packages without uninstalling anything and check the TV’s health.</p></div><img src="/img/tv-health.webp" width="1600" height="900" alt="Reversible tools" loading="lazy"></div></div></section>
     <section id="data" class="content privacy rule">
       <div class="wrap privacy-grid">
         <h2>What stays on the TV, stays on the TV.</h2>
@@ -213,5 +240,23 @@ adb shell pm grant app.emberpick.launcher android.permission.READ_LOGS</code></p
     </div>
   </footer>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var t=b.parentNode.querySelector('code').textContent,o=b.textContent;navigator.clipboard.writeText(t).then(function(){b.textContent=document.documentElement.lang==='pt-BR'?'Copiado':'Copied';setTimeout(function(){b.textContent=o},1500)})});</script>
+<script>
+(function(){
+var big=document.getElementById('big'),glow=document.querySelector('.glow'),picks=document.querySelector('.picks'),bs=[].slice.call(picks.querySelectorAll('button'));
+var calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+bs.forEach(function(b){b.appendChild(document.createElement('i'))});
+function preload(i){new Image().src='/img/'+bs[i%bs.length].dataset.shot+'.webp'}
+function pick(b){if(b.getAttribute('aria-pressed')==='true')return;big.src='/img/'+b.dataset.shot+'.webp';big.alt=b.dataset.alt;big.classList.remove('troca');void big.offsetWidth;big.classList.add('troca');glow.style.setProperty('--g',b.dataset.g);bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(picks.classList.contains('auto'))preload(bs.indexOf(b)+1)}
+/* escolheu na mão: para a troca automática */
+bs.forEach(function(b){['click','focus','mouseenter'].forEach(function(e){b.addEventListener(e,function(){picks.classList.remove('auto');pick(b)})})});
+if(calmo||!('IntersectionObserver' in window))return;
+picks.classList.add('auto');
+addEventListener('load',function(){preload(1)});
+picks.addEventListener('animationend',function(e){if(e.animationName==='tempo'){var i=bs.indexOf(e.target.parentNode);pick(bs[(i+1)%bs.length])}});
+new IntersectionObserver(function(es){picks.classList.toggle('pausa',!es[0].isIntersecting)}).observe(document.querySelector('.tv'));
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visto');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
+document.querySelectorAll('.row').forEach(function(r){if(!r.querySelector('.som')){r.classList.add('rev');io.observe(r)}});
+})();
+</script>
 </body>
 </html>
