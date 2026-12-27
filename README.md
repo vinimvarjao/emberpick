@@ -564,6 +564,13 @@ Amazon, Fire TV and Fire OS are trademarks of Amazon.com, Inc. Emberpick is an i
 project and is not affiliated with, endorsed by or sponsored by Amazon, TMDB, JustWatch or
 Stremio.
 
+## Also in the Ember family
+
+[**Embercine**](https://github.com/vinimvarjao/Embercine) is a media app for Android TV and Fire
+TV with Emberpick's warm, dark look: an unofficial fork of
+[NuvioTV](https://github.com/NuvioMedia/NuvioTV), GPL-3.0, with no content included. It is a
+separate app; Emberpick does not need it.
+
 ## Origin and credits
 
 Emberpick began as a copy of [Homestead](https://github.com/Sarg338/Homestead) by Sarg338 and

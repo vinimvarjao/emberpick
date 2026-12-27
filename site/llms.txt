@@ -18,6 +18,9 @@
 - [Latest release (APK)](https://github.com/vinimvarjao/emberpick/releases/latest)
 - [Security and data handling](https://github.com/vinimvarjao/emberpick/blob/main/SECURITY.md): which external services the app contacts
 
+## Related project
+- [Embercine](https://github.com/vinimvarjao/Embercine): media app for Android TV and Fire TV with the same look; unofficial NuvioTV fork, GPL-3.0, no content included
+
 ## Author
 - [Vinícius Varjão](https://vinimvarjao.forjacorp.com/en): website, bio and contact
 

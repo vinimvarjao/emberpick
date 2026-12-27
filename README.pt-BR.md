@@ -121,6 +121,13 @@ Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
 e Fire OS são marcas da Amazon.com, Inc.; o Emberpick é independente e não tem vínculo com a
 Amazon.
 
+## Também na família Ember
+
+[**Embercine**](https://github.com/vinimvarjao/Embercine) é um app de mídia para Android TV e
+Fire TV com o visual escuro e quente do Emberpick: um fork não oficial do
+[NuvioTV](https://github.com/NuvioMedia/NuvioTV), GPL-3.0, sem conteúdo incluído. É um app
+separado; o Emberpick não depende dele.
+
 ## Origem e créditos
 
 O Emberpick nasceu de uma cópia do [Homestead](https://github.com/Sarg338/Homestead), de
