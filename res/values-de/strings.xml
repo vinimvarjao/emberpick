@@ -877,4 +877,24 @@
   <string name="ac_home_help">Diese Option benötigt die eingeschaltete Home-Taste.</string>
   <string name="ac_app_help">Ein: wird beim Verlassen geschlossen. Aus: bleibt immer offen.</string>
   <string name="ac_wizard">Apps beim Verlassen schließen, damit der Fernseher schnell bleibt</string>
+
+  <!-- Continue watching (Watching.java) -->
+  <string name="cw_row">Weiterschauen</string>
+  <string name="cw_row_help">Eine Zeile auf dem Startbildschirm mit dem, was dieses Profil gerade schaut. Sie erscheint nur, wenn es etwas gibt. Wird nur auf dem Fernseher gespeichert.</string>
+  <string name="cw_names">Erkennen, was in den Apps läuft</string>
+  <string name="cw_names_help">Aus: Nur Titel, die aus Emberpick geöffnet wurden, kommen in die Zeile. Ein: Emberpick liest auch den Namen, den eine App Android für das Abgespielte meldet, und sucht ihn in den Filmdiensten. Nicht jede App meldet einen. Bildschirm und Benachrichtigungen werden nie gelesen.</string>
+  <string name="cw_names_link">Dafür ist die Verbindung zum Fernseher nötig. Richte sie in den Einstellungen ein und schalte dies dann erneut ein.</string>
+  <string name="cw_page">Über diesen Titel</string>
+  <string name="cw_move">In ein anderes Profil verschieben</string>
+  <string name="cw_move_help">Falls mit dem falschen Profil geschaut wurde.</string>
+  <string name="cw_moved">%1$s ist jetzt bei %2$s</string>
+  <string name="cw_finished">Zu Ende gesehen</string>
+  <string name="cw_finished_help">Entfernt den Titel aus der Zeile und fragt, wie er dir gefallen hat.</string>
+  <string name="cw_remove">Aus der Zeile entfernen</string>
+  <string name="cw_remove_help">Er kommt zurück, wenn du ihn wieder schaust.</string>
+  <string name="cw_ask">Wie hat dir %1$s gefallen?</string>
+  <string name="cw_ask_series">Gefällt dir %1$s?</string>
+  <string name="cw_ask_sub">%1$s, deine Antwort verbessert deine Vorschläge</string>
+  <string name="cw_ask_later">Nicht jetzt</string>
+  <string name="cw_ask_never">Zu diesem Titel nicht fragen</string>
 </resources>

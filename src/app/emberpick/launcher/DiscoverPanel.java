@@ -117,6 +117,7 @@ final class DiscoverPanel {
         p.addRow(c.getString(R.string.cw_row), c.getString(Prefs.watching(c) ? R.string.dc_on : R.string.dc_off), new Runnable() {
             public void run() {
                 Prefs.setWatching(c, !Prefs.watching(c));
+                if (!Prefs.watching(c)) Watching.stopNames(c);
                 host.rebuildGrid();
                 host.replacePanel(build(c, host));
             }

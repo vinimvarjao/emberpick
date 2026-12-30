@@ -877,4 +877,24 @@
   <string name="ac_home_help">此選項需要開啟主畫面按鈕。</string>
   <string name="ac_app_help">開啟：離開後關閉。關閉：一律保持開啟。</string>
   <string name="ac_wizard">離開後關閉應用程式，讓電視保持流暢</string>
+
+  <!-- Continue watching (Watching.java) -->
+  <string name="cw_row">繼續觀看</string>
+  <string name="cw_row_help">主畫面上的一列，顯示此個人檔案尚未看完的內容，有內容時才會出現。僅儲存在電視上。</string>
+  <string name="cw_names">辨識應用程式正在播放的內容</string>
+  <string name="cw_names_help">關閉：只有從 Emberpick 開啟的作品會加入此列。開啟：Emberpick 也會讀取應用程式向 Android 提供的播放名稱，並在影片服務中搜尋。並非每個應用程式都會提供。畫面內容和通知一律不會讀取。</string>
+  <string name="cw_names_link">此功能需要與電視的連線。請先在設定中完成，再重新開啟此選項。</string>
+  <string name="cw_page">關於此作品</string>
+  <string name="cw_move">移到其他個人檔案</string>
+  <string name="cw_move_help">用錯個人檔案觀看時使用。</string>
+  <string name="cw_moved">%1$s 已移至 %2$s</string>
+  <string name="cw_finished">我看完了</string>
+  <string name="cw_finished_help">從此列移除，並詢問您的感想。</string>
+  <string name="cw_remove">從此列移除</string>
+  <string name="cw_remove_help">再次觀看就會重新出現。</string>
+  <string name="cw_ask">您覺得 %1$s 如何？</string>
+  <string name="cw_ask_series">喜歡 %1$s 嗎？</string>
+  <string name="cw_ask_sub">%1$s，您的回答能讓推薦更準確</string>
+  <string name="cw_ask_later">稍後再說</string>
+  <string name="cw_ask_never">不要再詢問此作品</string>
 </resources>

@@ -44,6 +44,9 @@ public class TunnelVpnService extends VpnService {
     /** Per-packet tracing. Off for release - it would print handshake bytes to logcat. */
     private static final boolean TRACE = false;
 
+    /** Set when the caller connects by itself and no approval dialog may be raised. */
+    static final String EXTRA_QUIET = "quiet";
+
     static final String TUN_ADDR = "10.113.77.1";   // the tunnel interface (a local address)
     static final String FAKE_SRC = "10.113.77.7";    // the peer adbd sees: bound to no interface
     static final String VIRT_ADBD = "10.113.77.8";   // the address the app dials
@@ -79,13 +82,13 @@ public class TunnelVpnService extends VpnService {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        start();
+        start(intent != null && intent.getBooleanExtra(EXTRA_QUIET, false));
         return START_NOT_STICKY;
     }
 
-    private synchronized void start() {
+    private synchronized void start(boolean quiet) {
         if (running) {
-            connectThroughTunnel();     // already up - just (re)connect through it
+            if (!quiet) connectThroughTunnel();     // already up - just (re)connect through it
             return;
         }
         final String real = discoverRealAddr();
@@ -131,13 +134,14 @@ public class TunnelVpnService extends VpnService {
         active = true;
         Log.i(TAG, "tunnel up");
 
-        connectThroughTunnel();
+        // Started for quiet work, which connects by itself and must not raise a prompt.
+        if (!quiet) connectThroughTunnel();
     }
 
     /** Connect through the tunnel. Instant once the key is authorised. */
     private void connectThroughTunnel() {
         AdbBridge.init(getApplicationContext());
-        if (!AdbBridge.isQuiet()) AdbBridge.connect();
+        AdbBridge.connect();
     }
 
     // ---------------------------------------------------------------- the relay

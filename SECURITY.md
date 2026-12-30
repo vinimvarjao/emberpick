@@ -78,6 +78,8 @@ stayed in front, with sound playing, for a few minutes.
 **Recognise what plays in the apps** is off by default. With it on, once a minute while one of the
 supported video apps is in front, Emberpick reads the media session of that app: the names, video
 id, position, length and play state it published. Window contents and notifications are never read.
+Switching it off (or switching the row off) gives the notification access back over the ADB link;
+if the link is not available then, turn it off in the TV's settings.
 
 ## The accessibility service
 
@@ -161,8 +163,9 @@ app until it is opened again and keeps its data. It runs through the on-device t
 two minutes after you return to the home screen and only while the home screen is in front, on
 the TV apps you opened since. It never closes Emberpick, home screens, Amazon or system apps
 (except Prime Video, Netflix and YouTube, which some TVs ship that way), games, or any app that
-offers a VPN, a keyboard or an accessibility service. An app that is in front, or running a
-foreground service, is left alone. If the TV no longer accepts the ADB key it gives up without
+offers a VPN, a keyboard or an accessibility service. Nothing is closed unless the home screen still has focus, and an app
+running a foreground service (how Android apps usually play or download in the background) is
+left alone; a download done without one is not detected. If the TV no longer accepts the ADB key it gives up without
 raising the approval dialog, and it does not start while another VPN is running. To know what
 was opened it uses the window events described above; the list is kept in memory only.
 

@@ -23,8 +23,6 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 
-import java.io.FileDescriptor;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,6 +67,21 @@ public final class SessionAccess extends NotificationListenerService {
         return "settings put secure enabled_notification_listeners '" + (now.isEmpty() ? "" : now + ":") + name + "'";
     }
 
+    /** The shell command that takes it back, leaving every other listener as it is. */
+    static String disallowCommand(Context c) {
+        String name = me(c).flattenToString();
+        if (Build.VERSION.SDK_INT >= 27) return "cmd notification disallow_listener " + name;
+        String now = AdbBridge.cleanServices(
+                Settings.Secure.getString(c.getContentResolver(), "enabled_notification_listeners"));
+        StringBuilder rest = new StringBuilder();
+        for (String one : now.split(":")) {
+            if (one.isEmpty() || me(c).equals(ComponentName.unflattenFromString(one))) continue;
+            if (rest.length() > 0) rest.append(':');
+            rest.append(one);
+        }
+        return "settings put secure enabled_notification_listeners '" + rest + "'";
+    }
+
     private static List<MediaController> sessions(Context c) {
         try {
             MediaSessionManager m = (MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
@@ -109,30 +122,5 @@ public final class SessionAccess extends NotificationListenerService {
             if (p.duration > 0) p.position = Math.min(p.position, p.duration);
         }
         return p;
-    }
-
-    /**
-     * For finding out what an app says, from a computer only (Android lets no app call it):
-     * adb shell dumpsys activity service app.emberpick.launcher/.SessionAccess
-     */
-    @Override
-    protected void dump(FileDescriptor fd, PrintWriter w, String[] args) {
-        for (MediaController s : sessions(this)) {
-            w.println("session " + s.getPackageName());
-            MediaMetadata m = s.getMetadata();
-            if (m == null) continue;
-            for (String key : m.keySet()) {
-                Object v = null;
-                try { v = m.getText(key); } catch (Throwable ignored) { }
-                if (v == null) try { v = m.getLong(key); } catch (Throwable ignored) { }
-                w.println("  " + key + " = " + v);
-            }
-            if (s.getExtras() != null) w.println("  extras " + s.getExtras().keySet());
-            if (s.getQueue() != null) {
-                for (android.media.session.MediaSession.QueueItem q : s.getQueue()) {
-                    w.println("  queue " + q.getDescription().getMediaId() + " | " + q.getDescription());
-                }
-            }
-        }
     }
 }

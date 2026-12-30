@@ -873,4 +873,24 @@
   <string name="ac_home_help">Cette option nécessite que le bouton Accueil soit activé.</string>
   <string name="ac_app_help">Activé : fermée quand vous la quittez. Désactivé : toujours laissée ouverte.</string>
   <string name="ac_wizard">Fermer les applis en les quittant, pour garder la télé rapide</string>
+
+  <!-- Continue watching (Watching.java) -->
+  <string name="cw_row">Reprendre la lecture</string>
+  <string name="cw_row_help">Une ligne sur l’écran d’accueil avec ce que ce profil a en cours. Elle n’apparaît que s’il y a quelque chose. Conservée uniquement sur la télé.</string>
+  <string name="cw_names">Reconnaître ce qui est lu dans les applis</string>
+  <string name="cw_names_help">Désactivé : seuls les titres ouverts depuis Emberpick entrent dans la ligne. Activé : Emberpick lit aussi le nom qu’une appli donne à Android pour ce qu’elle lit, et le cherche dans les services de films. Toutes les applis n’en donnent pas. L’écran et les notifications ne sont jamais lus.</string>
+  <string name="cw_names_link">Il faut pour cela la connexion à la télé. Configurez-la dans les paramètres, puis réactivez cette option.</string>
+  <string name="cw_page">À propos de ce titre</string>
+  <string name="cw_move">Déplacer vers un autre profil</string>
+  <string name="cw_move_help">Si quelqu’un a regardé avec le mauvais profil.</string>
+  <string name="cw_moved">%1$s est maintenant avec %2$s</string>
+  <string name="cw_finished">Je l’ai terminé</string>
+  <string name="cw_finished_help">Le retire de la ligne et vous demande ce que vous en avez pensé.</string>
+  <string name="cw_remove">Retirer de la ligne</string>
+  <string name="cw_remove_help">Il revient si vous le regardez à nouveau.</string>
+  <string name="cw_ask">Qu’avez-vous pensé de %1$s ?</string>
+  <string name="cw_ask_series">%1$s vous plaît ?</string>
+  <string name="cw_ask_sub">%1$s, votre réponse améliore vos suggestions</string>
+  <string name="cw_ask_later">Pas maintenant</string>
+  <string name="cw_ask_never">Ne pas demander pour celui-ci</string>
 </resources>

@@ -63,6 +63,8 @@ final class AppCloser {
     private static Context app;
     private static boolean armed;
     private static int tries;
+    /** Changes whenever what was waiting is called off, so a batch already queued stops too. */
+    private static volatile int round;
 
     private static final Runnable DUE = new Runnable() {
         public void run() { armed = false; due(); }
@@ -104,6 +106,7 @@ final class AppCloser {
     private static void cancel() {
         MAIN.removeCallbacks(DUE);
         armed = false;
+        round++;
     }
 
     // ---------------------------------------------------------------- closing
@@ -114,7 +117,8 @@ final class AppCloser {
         // Something else is in front (an input, Fire OS's settings): the next return to the
         // home screen starts the wait again.
         if (!MainActivity.visible) return;
-        if (!linkReady(c)) return;
+        // Not linkReady: a connection that failed a moment ago is tried again.
+        if (!linkSetUp(c)) return;
         // Someone is using the link from one of our pages; do not get in between.
         if (AdbBridge.isBusy() || AdbBridge.isConnected()) { arm(LINK_BUSY_MS); return; }
         // Music carries on under the home screen. Waiting costs nothing, while asking which
@@ -122,13 +126,22 @@ final class AppCloser {
         if (playing(c)) { arm(PLAYING_MS); return; }
 
         List<String> cmds = new ArrayList<String>();
+        final List<String> names = new ArrayList<String>();
+        final String self = c.getPackageName();
         for (String pkg : new ArrayList<String>(OPENED)) {
             // Asked again: the user may have chosen to keep it open meanwhile.
             if (!closable(c, pkg) || Prefs.keepOpen(c).contains(pkg)) OPENED.remove(pkg);
-            else cmds.add(command(pkg));
+            else { cmds.add(command(pkg, self)); names.add(pkg); }
         }
         if (cmds.isEmpty()) return;
-        AdbBridge.runQuiet(cmds.toArray(new String[cmds.size()]), new AdbBridge.Callback() {
+        final int mine = round;
+        AdbBridge.runQuiet(cmds.toArray(new String[cmds.size()]), new AdbBridge.Guard() {
+            // Asked on the link's thread right before each app: connecting takes a while.
+            public boolean wanted(int i) {
+                return mine == round && MainActivity.visible && Prefs.closeApps(c)
+                        && !Prefs.keepOpen(c).contains(names.get(i));
+            }
+        }, new AdbBridge.Callback() {
             public void onDone(boolean ok, String out) { closed(out); }
         });
     }
@@ -154,24 +167,24 @@ final class AppCloser {
     }
 
     /**
-     * Checks and closes one app in a single command, so nothing can change in between: not
-     * while it is in front, and not while it runs a foreground service, which is how Android
-     * apps download or play in the background.
+     * Checks and closes one app in a single command, so nothing can change in between: only
+     * with the home screen still in focus, and not while the app runs a foreground service,
+     * which is how Android apps usually play or download in the background. A check that
+     * cannot be made keeps the app open.
      */
-    static String command(String root) {
+    static String command(String root, String self) {
         String[] pkgs = group(root);
-        StringBuilder front = new StringBuilder(), busy = new StringBuilder(), stop = new StringBuilder();
+        StringBuilder busy = new StringBuilder(), stop = new StringBuilder();
         for (int i = 0; i < pkgs.length; i++) {
             String p = pkgs[i];
-            if (i > 0) { front.append(" -e "); busy.append("; "); stop.append(" && "); }
-            else front.append("-e ");
-            front.append("' ").append(p).append("/'");
+            if (i > 0) { busy.append(" && "); stop.append(" && "); }
             busy.append("dumpsys activity services ").append(p);
-            stop.append("am force-stop ").append(p);
+            stop.append("am force-stop --user current ").append(p);
         }
-        return "if dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | grep -qF " + front
-                + "; then echo 'EP-KEPT " + root + " (in front)'"
-                + "; elif { " + busy + "; } | grep -qF 'isForeground=true'"
+        return "if ! dumpsys window | grep mCurrentFocus | grep -qF ' " + self + "/'"
+                + "; then echo 'EP-KEPT " + root + " (home not in front)'"
+                + "; elif ! S=$(" + busy + "); then echo 'EP-KEPT " + root + " (cannot tell)'"
+                + "; elif echo \"$S\" | grep -qF 'isForeground=true'"
                 + "; then echo 'EP-KEPT " + root + " (working)'"
                 + "; else " + stop + " && echo 'EP-CLOSED " + root + "'; fi";
     }
@@ -188,6 +201,12 @@ final class AppCloser {
     /** The link can be used without asking the user anything. */
     static boolean linkReady(Context c) {
         return debuggingOn(c) && AdbBridge.isReady(c) && !AdbBridge.keyRefused();
+    }
+
+    /** The link was set up and not refused, whatever its last attempt came to. */
+    private static boolean linkSetUp(Context c) {
+        return debuggingOn(c) && Prefs.adbEnabled(c) && Prefs.tunnelEnabled(c) && AdbCrypto.hasKey(c)
+                && !AdbBridge.keyRefused() && !AdbBridge.selfRefused();
     }
 
     static boolean debuggingOn(Context c) {

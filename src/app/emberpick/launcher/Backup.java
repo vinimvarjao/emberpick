@@ -54,9 +54,11 @@ final class Backup {
     }
 
     private static boolean allowed(Context c) {
-        return c.checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE")
+        // Through the package manager: checkSelfPermission is missing on Android 5.1.
+        PackageManager pm = c.getPackageManager();
+        return pm.checkPermission("android.permission.WRITE_EXTERNAL_STORAGE", c.getPackageName())
                 == PackageManager.PERMISSION_GRANTED
-                && c.checkSelfPermission("android.permission.READ_EXTERNAL_STORAGE")
+                && pm.checkPermission("android.permission.READ_EXTERNAL_STORAGE", c.getPackageName())
                 == PackageManager.PERMISSION_GRANTED;
     }
 

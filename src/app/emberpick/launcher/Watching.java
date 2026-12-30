@@ -174,7 +174,10 @@ final class Watching {
             if (p == null) root(c).put(profile, p = new JSONObject());
             p.put(e.id, e.json());
             List<Entry> all = all(c, profile);
-            for (int i = KEEP; i < all.size(); i++) p.remove(all.get(i).id);
+            // The one just written stays, even when a moved title is older than all the rest.
+            for (int i = all.size() - 1, extra = all.size() - KEEP; i >= 0 && extra > 0; i--) {
+                if (!all.get(i).id.equals(e.id)) { p.remove(all.get(i).id); extra--; }
+            }
         } catch (Exception ignored) { }
         save(c);
     }
@@ -441,7 +444,8 @@ final class Watching {
         if (!named && known == null) return;
         WORK.execute(new Runnable() {
             public void run() {
-                final SessionAccess.Play play = named ? SessionAccess.of(c, pkg) : null;
+                // Asked again: it may have been switched off while this waited.
+                final SessionAccess.Play play = named && namesOn(c) ? SessionAccess.of(c, pkg) : null;
                 Found f = null;
                 if (play != null && play.playing) {
                     try { f = resolve(c, play, pkg, known); }
@@ -452,7 +456,11 @@ final class Watching {
                 final Found found = f;
                 final int length = len;
                 UI.post(new Runnable() {
-                    public void run() { if (front && visit == v) heard(c, play, found, sound, length); }
+                    public void run() {
+                        if (front && visit == v && Prefs.watching(c) && (!named || namesOn(c))) {
+                            heard(c, play, found, sound, length);
+                        }
+                    }
                 });
             }
         });
@@ -738,12 +746,21 @@ final class Watching {
         return c.getString(!Prefs.watchingNames(c) ? R.string.dc_off : SessionAccess.allowed(c) ? R.string.dc_on : R.string.ac_needs_setup);
     }
 
+    /** Switches recognition off and gives the permission back, when the link can do that. */
+    static void stopNames(Context c) {
+        Prefs.setWatchingNames(c, false);
+        if (!SessionAccess.allowed(c)) return;
+        AdbBridge.init(c);
+        if (AppCloser.linkReady(c)) AdbBridge.runRetry(new String[] { SessionAccess.disallowCommand(c) }, null);
+    }
+
     /** Switches recognition inside the apps on or off; the first time, asks the TV for the permission. */
     static void toggleNames(final Context c, final Runnable after) {
         boolean on = !namesOn(c);
-        Prefs.setWatchingNames(c, on);
+        if (!on) { stopNames(c); after.run(); return; }
+        Prefs.setWatchingNames(c, true);
         after.run();
-        if (!on || SessionAccess.allowed(c)) return;
+        if (SessionAccess.allowed(c)) return;
         AdbBridge.init(c);
         if (!AppCloser.linkReady(c)) { Notice.show(c, R.string.cw_names_link, true); return; }
         AdbBridge.runRetry(new String[] { SessionAccess.allowCommand(c) }, new AdbBridge.Callback() {

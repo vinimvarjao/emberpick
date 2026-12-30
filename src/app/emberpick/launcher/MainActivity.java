@@ -34,7 +34,7 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
     private HomeGrid home;
     private boolean receiversOn = false;
     /** Whether the activity is on screen, and so using the shared background photo. */
-    static boolean visible;
+    static volatile boolean visible;
 
     private final BroadcastReceiver tick = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) { if (home != null) home.updateClock(); }

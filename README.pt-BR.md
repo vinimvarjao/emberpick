@@ -57,7 +57,8 @@ O Descobrir (Discover) já vem no launcher; não precisa de outro app nem de con
 4. **Explore** por tipo (filmes, séries, animação, documentários), gênero e ordem.
 5. **Listas** *Para ver depois* e *Para rever* ficam na tela inicial. Uma chave desliga os
    pedidos que a tela inicial faz sozinha.
-6. **Continuar assistindo** mostra, por perfil, o que está em andamento, e só aparece quando há algo.
+6. **Continuar assistindo** mostra, por perfil, o que está em andamento, e só aparece quando há algo
+   (no layout Calmo não aparece, porque ele mostra só os apps).
    Segure OK (ou Menu) num título para mover para outro perfil, marcar como terminado ou tirar da
    linha. Quando algo termina, o Emberpick pergunta o que você achou, e a resposta melhora as
    sugestões. Por padrão só conhece o que foi aberto por ele; *Reconhecer o que toca nos apps*

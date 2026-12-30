@@ -63,7 +63,7 @@ Discover is built into the launcher; it needs no other app and no account.
 5. **Lists.** *To watch later* and *To rewatch* (what you rated Loved or Liked) sit on the
    home screen next to the picks. A switch turns the home screen's own requests off.
 6. **Continue watching.** A row per profile with what it is in the middle of, shown only when
-   there is something. Hold OK (or Menu) on a title to move it to another profile, mark it as
+   there is something (not in the Calm layout, which shows just the apps). Hold OK (or Menu) on a title to move it to another profile, mark it as
    finished or remove it. When something ends, Emberpick asks what you thought, which feeds the
    picks. By default it knows only the titles opened from Emberpick; *Recognise what plays in the
    apps* (Discover) adds those started inside an app, if that app tells Android their name.
@@ -119,8 +119,8 @@ takes over if you give it a key. TMDB is optional: save a free key in
   sections show behind it as you make them.
 - **Closes apps when you leave them** (Settings → Close apps when you leave; off by default).
   About two minutes after you return to the home screen, the video apps you opened are closed,
-  so they stop using the TV's memory. Logins and data are kept. Apps that are playing or
-  downloading, and games, are left alone, and you can exempt any app. It uses the on-device
+  so they stop using the TV's memory. Logins and data are kept. Apps that are playing,
+  or running a background task such as a download, and games, are left alone, and you can exempt any app. It uses the on-device
   tunnel: switching it on asks for the two approvals, once. It does nothing while another VPN
   is on.
 - **Settings backup.** Your settings, ratings and lists are saved to

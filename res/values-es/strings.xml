@@ -838,4 +838,24 @@
   <string name="ac_home_help">Esta opción necesita el botón Inicio activado.</string>
   <string name="ac_app_help">Activado: se cierra al salir. Desactivado: siempre queda abierta.</string>
   <string name="ac_wizard">Cerrar las apps al salir de ellas, para que la tele vaya rápida</string>
+
+  <!-- Continue watching (Watching.java) -->
+  <string name="cw_row">Seguir viendo</string>
+  <string name="cw_row_help">Una fila en la pantalla de inicio con lo que este perfil tiene a medias. Solo aparece cuando hay algo. Se guarda solo en la tele.</string>
+  <string name="cw_names">Reconocer lo que se reproduce en las apps</string>
+  <string name="cw_names_help">Desactivado: en la fila solo entran los títulos abiertos desde Emberpick. Activado: Emberpick también lee el nombre que una app le da a Android de lo que reproduce y lo busca en los servicios de películas. No todas las apps lo dan. Nunca se leen la pantalla ni las notificaciones.</string>
+  <string name="cw_names_link">Para esto hace falta la conexión con la tele. Configúrala en Ajustes y vuelve a activar esta opción.</string>
+  <string name="cw_page">Sobre este título</string>
+  <string name="cw_move">Pasar a otro perfil</string>
+  <string name="cw_move_help">Para cuando alguien vio algo con el perfil equivocado.</string>
+  <string name="cw_moved">%1$s ahora está en %2$s</string>
+  <string name="cw_finished">Ya lo terminé</string>
+  <string name="cw_finished_help">Lo quita de la fila y te pregunta qué te pareció.</string>
+  <string name="cw_remove">Quitar de la fila</string>
+  <string name="cw_remove_help">Vuelve si lo ves de nuevo.</string>
+  <string name="cw_ask">¿Qué te pareció %1$s?</string>
+  <string name="cw_ask_series">¿Te está gustando %1$s?</string>
+  <string name="cw_ask_sub">%1$s, tu respuesta mejora tus sugerencias</string>
+  <string name="cw_ask_later">Ahora no</string>
+  <string name="cw_ask_never">No preguntar por este</string>
 </resources>

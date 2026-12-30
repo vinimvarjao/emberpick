@@ -66,6 +66,11 @@ public final class AdbBridge {
         void onDone(boolean ok, String output);
     }
 
+    /** Lets a queued batch be called off. Asked on the worker thread, before each command. */
+    interface Guard {
+        boolean wanted(int command);
+    }
+
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final List<Listener> LISTENERS = new ArrayList<Listener>();
 
@@ -194,13 +199,13 @@ public final class AdbBridge {
         worker.removeCallbacksAndMessages(null);
         worker.post(new Runnable() {
             public void run() {
-                runNow(commands, cb);
+                runNow(commands, null, cb);
             }
         });
     }
 
     /** Worker thread only. */
-    private static void runNow(String[] commands, Callback cb) {
+    private static void runNow(String[] commands, Guard guard, Callback cb) {
         if (!ensureConnected()) {
             finish(cb, false, detail);
             armIdleDisconnect();
@@ -211,6 +216,10 @@ public final class AdbBridge {
         // A refused command (e.g. a package Fire OS protects) must not skip the rest
         // of the batch; only a broken connection stops it.
         for (int i = 0; i < commands.length; i++) {
+            if (guard != null && !guard.wanted(i)) {
+                log.append("$ (called off)\n");
+                continue;
+            }
             try {
                 AdbConnection.Result r = conn.shell(commands[i]);
                 log.append("$ ").append(commands[i]).append('\n');
@@ -235,14 +244,14 @@ public final class AdbBridge {
      * run() for work the user did not just ask for. Never raises the TV's approval dialog
      * (a key the TV has forgotten fails as DENIED), and leaves anything already queued alone.
      */
-    static void runQuiet(final String[] commands, final Callback cb) {
+    static void runQuiet(final String[] commands, final Guard guard, final Callback cb) {
         init(app);
         if (worker == null) { finish(cb, false, "ADB is not available"); return; }
         worker.post(new Runnable() {
             public void run() {
                 quiet = true;
                 try {
-                    runNow(commands, cb);
+                    runNow(commands, guard, cb);
                 } finally {
                     // The idle teardown only follows a connection. Without one, nobody is
                     // there to see that the VPN was left on.
@@ -255,9 +264,6 @@ public final class AdbBridge {
 
     /** The TV refused our key, and no connection has worked since: only the user can allow it. */
     static boolean keyRefused() { return keyRefused; }
-
-    /** True while runQuiet works; the tunnel then leaves connecting to it. */
-    static boolean isQuiet() { return quiet; }
 
     /**
      * run(), tried again when the link never came up. The tunnel is torn down when idle, and
@@ -485,7 +491,8 @@ public final class AdbBridge {
         }
         if (!TunnelVpnService.prepareQuietly(app)) return;
         try {
-            app.startService(new Intent(app, TunnelVpnService.class));
+            app.startService(new Intent(app, TunnelVpnService.class)
+                    .putExtra(TunnelVpnService.EXTRA_QUIET, quiet));
         } catch (Throwable t) {
             Log.w(TAG, "could not start tunnel: " + t);
             return;
@@ -493,6 +500,8 @@ public final class AdbBridge {
         for (int i = 0; i < 40 && !TunnelVpnService.isActive(); i++) {
             try { Thread.sleep(75); } catch (InterruptedException ignored) { }
         }
+        // Too slow for work nobody is waiting on: do not leave it to come up later.
+        if (quiet && !TunnelVpnService.isActive()) TunnelVpnService.stop(app);
     }
 
     private static void publish(final int s, final String d) {

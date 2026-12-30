@@ -310,13 +310,19 @@ public final class SettingsPanel {
         final AdbBridge.Listener follow = new AdbBridge.Listener() {
             public void onAdbState(int state, String detail) { paint.run(); }
         };
-        p.root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            public void onViewAttachedToWindow(View v) { AdbBridge.addListener(follow); }
-            public void onViewDetachedFromWindow(View v) { AdbBridge.removeListener(follow); }
-        });
-        p.root.getViewTreeObserver().addOnWindowFocusChangeListener(
+        final android.view.ViewTreeObserver.OnWindowFocusChangeListener back =
                 new android.view.ViewTreeObserver.OnWindowFocusChangeListener() {
             public void onWindowFocusChanged(boolean has) { if (has) paint.run(); }
+        };
+        p.root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            public void onViewAttachedToWindow(View v) {
+                AdbBridge.addListener(follow);
+                v.getViewTreeObserver().addOnWindowFocusChangeListener(back);
+            }
+            public void onViewDetachedFromWindow(View v) {
+                AdbBridge.removeListener(follow);
+                v.getViewTreeObserver().removeOnWindowFocusChangeListener(back);
+            }
         });
 
         // What was opened is known from the Home button's service.
