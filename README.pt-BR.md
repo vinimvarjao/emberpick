@@ -9,9 +9,9 @@ Home. Também ajuda a escolher o que assistir: mostra em quais dos seus apps um 
 disponível e sugere novos a partir do que você avaliou.** Sem root, nada é desinstalado, tudo
 pode ser desfeito. [English](README.md) · Português (Brasil)
 
-<img src="screenshots/home.jpg" alt="Tela inicial do Emberpick numa Fire TV Stick: seus apps numa fileira, depois Recomendados e Para ver depois, sem anúncios." width="800">
+<img src="screenshots/home.jpg" alt="Tela inicial do Emberpick numa Fire TV Stick: seus apps numa fileira, depois Continuar assistindo e Recomendados, sem anúncios." width="800">
 
-<img src="screenshots/cinema.jpg" alt="O jeito Cinema: uma sugestão grande no alto, com ano, nota e o motivo, e as recomendações embaixo." width="400"> <img src="screenshots/my-screen.jpg" alt="A página Minha tela, com os jeitos Estante, Cinema, Janela e Calma." width="400">
+<img src="screenshots/cinema.jpg" alt="O jeito Cinema: o título em foco grande no alto, com Continuar assistindo e as recomendações embaixo." width="400"> <img src="screenshots/my-screen.jpg" alt="A página Minha tela, com os jeitos Estante, Cinema, Janela e Calma." width="400">
 
 ## Resumo
 
@@ -64,7 +64,7 @@ O Descobrir (Discover) já vem no launcher; não precisa de outro app nem de con
    sugestões. Por padrão só conhece o que foi aberto por ele; *Reconhecer o que toca nos apps*
    (Descobrir) inclui o que começa dentro de um app, se o app informar o nome ao Android.
 
-<img src="screenshots/title.jpg" alt="Página de um título no Emberpick: sinopse, em qual dos seus apps assistir, trailer, botões de avaliação e o motivo da sugestão." width="400"> <img src="screenshots/explore.jpg" alt="Explorar no Emberpick: filtros e lista de títulos sugeridos, cada um com o motivo." width="400">
+<img src="screenshots/title.jpg" alt="Página de um título no Emberpick: sinopse, em qual dos seus apps assistir, botões de avaliação." width="400"> <img src="screenshots/explore.jpg" alt="Explorar no Emberpick: filtros e lista de títulos sugeridos, cada um com a sinopse." width="400">
 
 Os títulos vêm do Cinemeta (catálogo do Stremio) e as imagens do Metahub. O *onde assistir*
 vem da API **não oficial** do JustWatch, que pode quebrar sem aviso; quando isso acontece, o

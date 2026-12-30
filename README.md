@@ -39,12 +39,12 @@ undoable. English · [Português (Brasil)](README.pt-BR.md)
 - **Checks the TV's health:** animation speed, ad-tracking settings, the screensaver, which
   Amazon telemetry packages are running, free memory and storage.
 
-<img src="screenshots/home.jpg" alt="Emberpick home screen on a Fire TV Stick: the user's apps in one row, then a Recommended for you row and a Watch later row, with the profile, Search, Explore, Bluetooth, TV settings and Customize buttons at the top. No ads." width="800">
+<img src="screenshots/home.jpg" alt="Emberpick home screen on a Fire TV Stick: the user's apps in one row, then a Continue watching row and a Recommended for you row, with the profile, Search, Explore, Bluetooth, TV settings and Customize buttons at the top. No ads." width="800">
 
 Emberpick on a Fire TV Stick, in the **Shelf** layout (Portuguese interface; it follows the
 TV's language).
 
-<img src="screenshots/cinema.jpg" alt="The Cinema layout: a suggestion large at the top with its year, rating and why it was picked, and the recommendations row below it." width="400"> <img src="screenshots/my-screen.jpg" alt="The My screen page over the home screen, listing the Shelf, Cinema, Window and Calm layouts and a size setting." width="400">
+<img src="screenshots/cinema.jpg" alt="The Cinema layout: the focused title large at the top, with the Continue watching and recommendation rows below it." width="400"> <img src="screenshots/my-screen.jpg" alt="The My screen page over the home screen, listing the Shelf, Cinema, Window and Calm layouts and a size setting." width="400">
 
 ## How do the recommendations work?
 
@@ -68,7 +68,7 @@ Discover is built into the launcher; it needs no other app and no account.
    picks. By default it knows only the titles opened from Emberpick; *Recognise what plays in the
    apps* (Discover) adds those started inside an app, if that app tells Android their name.
 
-<img src="screenshots/title.jpg" alt="A title page in Emberpick: synopsis, a button that says which of your apps has it (Netflix, subscription), trailer, rating buttons and the reason it was suggested." width="400"> <img src="screenshots/explore.jpg" alt="Explore in Emberpick: filters for kind, genre, order and layout, then a list of suggested titles with the reason under each one." width="400">
+<img src="screenshots/title.jpg" alt="A title page in Emberpick: synopsis, a button that says which of your apps has it (Netflix, subscription), and rating buttons." width="400"> <img src="screenshots/explore.jpg" alt="Explore in Emberpick: filters for kind, genre, order and layout, then a list of suggested titles with their synopses." width="400">
 
 Titles come from Cinemeta (the Stremio catalogue) and pictures from Metahub. *Where to watch*
 comes from JustWatch's **unofficial** API, so it can break without notice; when it does, TMDB
