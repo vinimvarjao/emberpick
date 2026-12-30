@@ -748,18 +748,21 @@ final class Watching {
 
     /** The permission was asked for and the answer has not come. */
     private static boolean granting;
-    /** One try per process, or a link that keeps failing would raise the VPN on every visit. */
-    private static boolean leftoverTried;
+    /** Spaces the tries out, or a link that keeps failing would raise the VPN on every visit. */
+    private static final long LEFTOVER_MS = 5 * 60_000L;
+    private static long leftoverAt;
 
     /**
      * Takes back a permission that outlived the switch: the revocation waits in a queue that
      * later work on the link empties.
      */
     static void revokeLeftover(final Context c) {
-        if (leftoverTried || Prefs.watchingNames(c) || !SessionAccess.allowed(c)) return;
+        if (Prefs.watchingNames(c) || !SessionAccess.allowed(c)) return;
+        long now = SystemClock.elapsedRealtime();
+        if (leftoverAt != 0L && now - leftoverAt < LEFTOVER_MS) return;
         AdbBridge.init(c);
         if (!AppCloser.linkReady(c)) return;
-        leftoverTried = true;
+        leftoverAt = now;
         AdbBridge.runQuiet(new String[] { SessionAccess.disallowCommand(c) }, new AdbBridge.Guard() {
             public boolean wanted(int i) { return !Prefs.watchingNames(c); }
         }, null);
@@ -768,7 +771,7 @@ final class Watching {
     /** Switches recognition off and gives the permission back, when the link can do that. */
     static void stopNames(Context c) {
         Prefs.setWatchingNames(c, false);
-        leftoverTried = false;
+        leftoverAt = 0L;
         if (!SessionAccess.allowed(c)) return;
         AdbBridge.init(c);
         if (AppCloser.linkReady(c)) AdbBridge.runRetry(new String[] { SessionAccess.disallowCommand(c) }, null);
