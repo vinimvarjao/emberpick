@@ -824,4 +824,18 @@
   <string name="snd_failed_ok">elegir otra salida</string>
   <string name="snd_restart">Reinicia la tele una vez para que empiece a funcionar.</string>
   <string name="snd_no_answer">%1$s no responde</string>
+
+  <!-- Close apps when you leave -->
+  <string name="ac_title">Cerrar apps al salir</string>
+  <string name="ac_help">Unos dos minutos después de volver a la pantalla de inicio, se cierran las apps de vídeo que abriste. Así se libera memoria y la tele va más rápida. Se conservan las sesiones y los datos.</string>
+  <string name="ac_switch">Cerrar apps</string>
+  <string name="ac_switch_help">Las apps empiezan desde el principio al volver a abrirlas. No se cierra una app que está reproduciendo o descargando algo, ni los juegos.</string>
+  <string name="ac_needs_setup">Falta configurar</string>
+  <string name="ac_link">Conexión con la tele</string>
+  <string name="ac_link_debug">activa la depuración</string>
+  <string name="ac_link_help">Pulsa OK y aprueba los dos avisos en pantalla: una VPN local y la depuración. Marca «Permitir siempre» en el segundo. Solo se hace una vez.</string>
+  <string name="ac_setup_help">La conexión no sale de la tele y se apaga sola después de cada uso. Con otra VPN activa, las apps no se cierran.</string>
+  <string name="ac_home_help">Esta opción necesita el botón Inicio activado.</string>
+  <string name="ac_app_help">Activado: se cierra al salir. Desactivado: siempre queda abierta.</string>
+  <string name="ac_wizard">Cerrar las apps al salir de ellas, para que la tele vaya rápida</string>
 </resources>

@@ -859,4 +859,18 @@
   <string name="snd_failed_ok">choisir une autre sortie</string>
   <string name="snd_restart">Redémarrez la télé une fois pour que cela fonctionne.</string>
   <string name="snd_no_answer">%1$s ne répond pas</string>
+
+  <!-- Close apps when you leave -->
+  <string name="ac_title">Fermer les applis en quittant</string>
+  <string name="ac_help">Environ deux minutes après le retour à l’écran d’accueil, les applis vidéo ouvertes sont fermées. Cela libère de la mémoire et garde la télé rapide. Les connexions et les données sont conservées.</string>
+  <string name="ac_switch">Fermer les applis</string>
+  <string name="ac_switch_help">Les applis repartent du début à la prochaine ouverture. Une appli qui lit ou télécharge quelque chose n’est pas fermée, les jeux non plus.</string>
+  <string name="ac_needs_setup">À configurer</string>
+  <string name="ac_link">Connexion à la télé</string>
+  <string name="ac_link_debug">activez le débogage</string>
+  <string name="ac_link_help">Appuyez sur OK et acceptez les deux demandes : un VPN local, puis le débogage. Cochez « Toujours autoriser » sur la seconde. Une seule fois suffit.</string>
+  <string name="ac_setup_help">La connexion reste dans la télé et se coupe après chaque utilisation. Si un autre VPN est actif, les applis ne sont pas fermées.</string>
+  <string name="ac_home_help">Cette option nécessite que le bouton Accueil soit activé.</string>
+  <string name="ac_app_help">Activé : fermée quand vous la quittez. Désactivé : toujours laissée ouverte.</string>
+  <string name="ac_wizard">Fermer les applis en les quittant, pour garder la télé rapide</string>
 </resources>

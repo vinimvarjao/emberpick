@@ -294,6 +294,36 @@ final class Where {
         }
     }
 
+    /** The IMDb id and Cinemeta type of the title with exactly this name in Brazil, or null. */
+    static String[] idOf(String name) throws IOException {
+        if (justWatchOff()) return null;
+        String want = Watching.norm(name);
+        try {
+            String query = "query($title:String!){popularTitles(country:\"BR\",filter:{searchQuery:$title},first:8)"
+                    + "{edges{node{objectType content(country:\"BR\",language:\"pt-BR\"){title externalIds{imdbId}}}}}}";
+            JSONObject body = new JSONObject().put("query", query)
+                    .put("variables", new JSONObject().put("title", name));
+            JSONObject root = new JSONObject(Net.post("https://apis.justwatch.com/graphql", body.toString(), 1024 * 1024));
+            JSONObject data = root.optJSONObject("data");
+            JSONObject popular = data == null ? null : data.optJSONObject("popularTitles");
+            JSONArray edges = popular == null ? null : popular.optJSONArray("edges");
+            for (int i = 0; edges != null && i < edges.length(); i++) {
+                JSONObject node = edges.getJSONObject(i).optJSONObject("node");
+                JSONObject content = node == null ? null : node.optJSONObject("content");
+                JSONObject ids = content == null ? null : content.optJSONObject("externalIds");
+                String id = ids == null ? "" : ids.optString("imdbId");
+                if (!id.matches("tt\\d{5,12}") || !Watching.norm(content.optString("title")).equals(want)) continue;
+                return new String[] { id, "SHOW".equals(node.optString("objectType")) ? "series" : "movie" };
+            }
+            return null;
+        } catch (IOException e) {
+            noteJustWatch(e);
+            throw e;
+        } catch (org.json.JSONException e) {
+            throw new IOException("bad response");
+        }
+    }
+
     /** One offer per service, the cheapest way first. */
     static List<Offer> find(String imdbId, String title) throws IOException {
         return parse(request(imdbId, title), imdbId);

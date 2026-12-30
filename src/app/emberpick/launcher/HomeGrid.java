@@ -374,7 +374,9 @@ public class HomeGrid implements SettingsPanel.Host {
             }
         }
         if (open) {
-            Cinemeta.Title t = Recs.title(it.pkg);
+            Watching.Entry going = Watching.inRow(it) ? Watching.current(ctx, it.pkg) : null;
+            Cinemeta.Title t = going != null ? going.title() : Recs.title(it.pkg);
+            if (going != null) t.why = Watching.appName(ctx, going.pkg);
             int r = dp(Theme.RADIUS);
             LinearLayout box = new LinearLayout(ctx);
             box.setTag(DETAILS_TAG);
@@ -721,6 +723,12 @@ public class HomeGrid implements SettingsPanel.Host {
     private boolean showTileMenu() {
         if (focusedKey == null || Prefs.simpleMode(ctx) || pillsByKey.containsKey(focusedKey)) {
             return false;
+        }
+        if (focusedKey.startsWith("cw:") && cellsByKey.containsKey(focusedKey)) {
+            Watching.Entry e = Watching.current(ctx, focusedKey.substring(3));
+            if (e == null) return false;
+            Watching.showMenu(ctx, panelHost, e);
+            return true;
         }
         if (focusedKey.startsWith("tt:") && cellsByKey.containsKey(focusedKey)) {
             Cinemeta.Title t = Recs.title(focusedKey.substring(3));
@@ -1126,6 +1134,17 @@ public class HomeGrid implements SettingsPanel.Host {
     }
 
     /** A setting changed from a panel in this grid; the other grid catches up via syncOrder(). */
+    /** What the grids show has changed while neither is in front: each redraws as it comes up. */
+    static void outOfDate() { layoutGen++; }
+
+    /** Asks what the profile thought of something it finished, if nothing else is open. */
+    void askOpinion() {
+        if (!panels.isEmpty() || moving != null || Prefs.simpleMode(ctx) || !Prefs.watching(ctx)
+                || !root.hasWindowFocus()) return;
+        Watching.Entry e = Watching.due(ctx);
+        if (e != null) Watching.showAsk(ctx, panelHost, e);
+    }
+
     public void rebuildGrid() {
         layoutGen++;
         AppModel.invalidateMetrics();
@@ -1451,9 +1470,11 @@ public class HomeGrid implements SettingsPanel.Host {
         int n = Math.min(cols, tv.size());
         boolean picks = Prefs.homePicks(ctx);
         if (liveTv != null) addLiveTvTile(liveTv);
-        if (layout == Look.CINEMA && picks) {
-            addHero();
-            addRecs();
+        // What the profile is in the middle of comes before the picks.
+        if (layout == Look.CINEMA) {
+            if (picks) addHero();
+            addWatching();
+            if (picks) addRecs();
         }
         if (layout == Look.BOTTOM) addClockSpace();
         // Cinema has nothing between the two, so its apps are one section, filled in below.
@@ -1464,6 +1485,7 @@ public class HomeGrid implements SettingsPanel.Host {
             // Where a Home press lands, unless the picks come first.
             if (dockKeys.isEmpty()) for (AppModel.Item it : tv.subList(0, n)) dockKeys.add(it.key());
         }
+        if (layout != Look.CINEMA) addWatching();
         if (layout != Look.CINEMA && picks) addRecs();
         List<AppModel.Item> grid = new ArrayList<AppModel.Item>();
         List<String> order = Prefs.rowOrder(ctx);
@@ -1585,7 +1607,8 @@ public class HomeGrid implements SettingsPanel.Host {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else {
             addTileGrid(items);
-            if (hero != null) {
+            // Unless "Continue watching" is above, and already has the focus and the top.
+            if (hero != null && dockKeys.isEmpty()) {
                 for (int i = 0; i < items.size() - 1; i++) dockKeys.add(items.get(i).key());
                 hero.show(items.get(0).pkg, items.get(0).label);
                 reflected = items.get(0).banner;
@@ -1597,6 +1620,36 @@ public class HomeGrid implements SettingsPanel.Host {
         else reflectTitle();
         addList(Lists.LATER, R.string.dc_later_row);
         addList(Lists.REWATCH, R.string.dc_rewatch_row);
+    }
+
+    /** Puts a title in Cinema's featured card; one being watched says in which app. */
+    private void feature(AppModel.Item it) {
+        Watching.Entry going = Watching.inRow(it) ? Watching.current(ctx, it.pkg) : null;
+        if (going == null) {
+            hero.show(it.pkg, it.label);
+            return;
+        }
+        Cinemeta.Title t = going.title();
+        t.why = Watching.appName(ctx, going.pkg);
+        hero.show(it.pkg, it.label, t);
+    }
+
+    /** What the profile is in the middle of; no row while there is nothing. */
+    private void addWatching() {
+        final String prof = Taste.selected(ctx);
+        List<AppModel.Item> items = Watching.items(ctx, AppModel.cellW(ctx), AppModel.cellH(ctx),
+                AppModel.columns(ctx), new Runnable() {
+                    public void run() { if (panels.isEmpty() && Taste.selected(ctx).equals(prof)) rebuild(); }
+                });
+        if (items.isEmpty()) return;
+        rowHeaders.put("watching", addHeader(ctx.getString(R.string.cw_row), column.getChildCount() == 0));
+        addTileGrid(items);
+        // Cinema: the row is the first under the featured pick, so a Home press lands on it.
+        if (hero != null) {
+            for (AppModel.Item it : items) dockKeys.add(it.key());
+            feature(items.get(0));
+            reflected = items.get(0).banner;
+        }
     }
 
     /** A row for one of the lists (watch later, rewatch), left out while the list is empty. */
@@ -2236,11 +2289,11 @@ public class HomeGrid implements SettingsPanel.Host {
                     focusedKey = it.key();
                     reflect(it);
                     if (it.type == AppModel.TYPE_TITLE) {
-                        if (hero != null) hero.show(it.pkg, it.label);
+                        if (hero != null) feature(it);
                         else openDetails(v, it, true);
                     }
                     if (dockKeys.contains(it.key()) && Look.layout(ctx) != Look.SHELF) keepAtTop();
-                    if (it.type == AppModel.TYPE_TITLE) SeenPicks.focused(ctx, Taste.selected(ctx), it.pkg);
+                    if (it.type == AppModel.TYPE_TITLE && !Watching.inRow(it)) SeenPicks.focused(ctx, Taste.selected(ctx), it.pkg);
                     style(v, true, true);
                     if (v == topTile) keepAtTop();
                 } else {
@@ -2274,6 +2327,7 @@ public class HomeGrid implements SettingsPanel.Host {
      * these, it lifts its cover waiting for an app that never comes.
      */
     private boolean opensPanel(AppModel.Item it) {
+        if (Watching.inRow(it)) return !Watching.direct(ctx, it.pkg);
         if (it.type == AppModel.TYPE_SETTINGS || it.type == AppModel.TYPE_HEALTH
                 || it.type == AppModel.TYPE_DISCOVER || it.type == AppModel.TYPE_TITLE
                 || it.type == AppModel.TYPE_MORE || it.type == AppModel.TYPE_RESTORE) return true;
@@ -2476,6 +2530,13 @@ public class HomeGrid implements SettingsPanel.Host {
         }
         if (it.type == AppModel.TYPE_SHORTCUT && AppModel.SC_EXPLORE.equals(it.cls)) {
             ExplorePanel.open(ctx, panelHost, true);
+            return;
+        }
+        if (Watching.inRow(it)) {
+            Watching.Entry e = Watching.current(ctx, it.pkg);
+            if (e == null) Notice.show(ctx, R.string.dc_tile_gone, false);
+            else if (Watching.direct(ctx, it.pkg)) Watching.resume(ctx, it.pkg);
+            else DiscoverPanel.showTitle(ctx, panelHost, e.title());
             return;
         }
         if (it.type == AppModel.TYPE_TITLE) {

@@ -38,6 +38,9 @@ pode ser desfeito. [English](README.md) · Português (Brasil)
   nele. Também lista onde mais ele está (assinatura, grátis com anúncios, aluguel ou compra).
 - **Desinfla com segurança.** Desliga dezenas de pacotes da Amazon já avaliados, cada um com
   uma descrição simples. Nada é desinstalado e qualquer pacote pode ser religado.
+- **Fecha os apps ao sair** (opcional, desligado por padrão). Cerca de dois minutos depois que
+  você volta para a tela inicial, fecha os apps de vídeo que você abriu, para liberar memória.
+  Logins e dados são mantidos, e dá para escolher apps que ficam abertos.
 - **Confere a saúde da TV:** velocidade das animações, rastreamento de anúncios, protetor de
   tela, quais pacotes de telemetria da Amazon estão rodando, memória e armazenamento livres.
 
@@ -54,6 +57,11 @@ O Descobrir (Discover) já vem no launcher; não precisa de outro app nem de con
 4. **Explore** por tipo (filmes, séries, animação, documentários), gênero e ordem.
 5. **Listas** *Para ver depois* e *Para rever* ficam na tela inicial. Uma chave desliga os
    pedidos que a tela inicial faz sozinha.
+6. **Continuar assistindo** mostra, por perfil, o que está em andamento, e só aparece quando há algo.
+   Segure OK (ou Menu) num título para mover para outro perfil, marcar como terminado ou tirar da
+   linha. Quando algo termina, o Emberpick pergunta o que você achou, e a resposta melhora as
+   sugestões. Por padrão só conhece o que foi aberto por ele; *Reconhecer o que toca nos apps*
+   (Descobrir) inclui o que começa dentro de um app, se o app informar o nome ao Android.
 
 <img src="screenshots/title.jpg" alt="Página de um título no Emberpick: sinopse, em qual dos seus apps assistir, trailer, botões de avaliação e o motivo da sugestão." width="400"> <img src="screenshots/explore.jpg" alt="Explorar no Emberpick: filtros e lista de títulos sugeridos, cada um com o motivo." width="400">
 

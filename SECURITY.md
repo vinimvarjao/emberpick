@@ -13,6 +13,7 @@ are.
 | `WRITE_SECURE_SETTINGS` | Optional. TV Health applies animation-scale and ad-tracking settings | Declared but not held unless you grant it with `pm grant` (or the on-device tunnel grants it). Without it those pages are read-only and show the command instead. |
 | `READ_LOGS` | Optional. Lets Emberpick cover Amazon's home screen before it appears, and makes Home work while Amazon's home screen is showing | Declared but not held unless you grant it with `pm grant` (setup does this over the tunnel). See *The system log* below. |
 | `SYSTEM_ALERT_WINDOW` | Fallback only | The overlay normally uses `TYPE_ACCESSIBILITY_OVERLAY`, which needs no permission. Declared for devices that refuse that window type. |
+| Notification access | Optional. **Recognise what plays in the apps** | Not held unless you switch that option on (Discover), which allows it over the ADB link. Android asks for it before an app may see other apps' media sessions, the only thing Emberpick uses it for. The access itself would also allow reading notifications; Emberpick has no code that does. See *What is being watched* below. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | Bluetooth page, Bluetooth notice, sound output list | Lists paired devices, and connects or disconnects a speaker or headphones only when you press OK. While Emberpick runs it is also told by Android when a Bluetooth audio device connects or disconnects, to show the notice (which can be turned off) and the volume light. Nothing is recorded or sent anywhere. |
 | `PACKAGE_USAGE_STATS` | Optional, unused in practice | Ordering is tracked internally; this is only read if the appop happens to be granted, to pick up launches predating install. |
 | `RECEIVE_BOOT_COMPLETED` | Open the launcher at boot | |
@@ -59,10 +60,24 @@ The app has these network behaviours, and no others:
   Your ratings, lists and searches stay on the TV, except that they are part of the settings
   backup below.
 
+  With **Recognise what plays in the apps** on, the name an app gives for what it is playing is
+  searched for in Cinemeta and, if needed, JustWatch, so those services see that name.
+
 There is no telemetry, no crash reporting and no analytics of any kind.
 
 `android:allowBackup="false"` — so `adb backup` cannot lift the app's private data, which
 includes the ADB key described below.
+
+## What is being watched
+
+The *Continue watching* row keeps, per profile and on the TV only, the titles in progress: name,
+app, minutes watched and when. It is not part of the settings backup. Switching the row off in
+Discover stops the recording. A title gets in when it was opened from Emberpick and its app then
+stayed in front, with sound playing, for a few minutes.
+
+**Recognise what plays in the apps** is off by default. With it on, once a minute while one of the
+supported video apps is in front, Emberpick reads the media session of that app: the names, video
+id, position, length and play state it published. Window contents and notifications are never read.
 
 ## The accessibility service
 
@@ -127,7 +142,7 @@ you want it.
 
 ## Package changes
 
-The only package-state changes the app makes are `pm disable-user --user 0` and `pm enable`.
+The only lasting package changes the app makes are `pm disable-user --user 0` and `pm enable`.
 It does not call `pm uninstall` anywhere, and it does not clear app data. Every change is reversible, and
 Setup records which packages *this app* disabled so "undo everything" restores exactly
 those and nothing else.
@@ -138,6 +153,18 @@ TV input services that drive HDMI, the registered home screens, active device ad
 the enabled accessibility services are all queried from the platform and excluded, on top
 of a fixed list of core components. `com.amazon.ceviche` is permanently excluded because
 disabling it crash-loops Amazon's launcher.
+
+### Closing apps
+
+*Close apps when you leave* (Settings, off by default) also runs `am force-stop`, which ends an
+app until it is opened again and keeps its data. It runs through the on-device tunnel, about
+two minutes after you return to the home screen and only while the home screen is in front, on
+the TV apps you opened since. It never closes Emberpick, home screens, Amazon or system apps
+(except Prime Video, Netflix and YouTube, which some TVs ship that way), games, or any app that
+offers a VPN, a keyboard or an accessibility service. An app that is in front, or running a
+foreground service, is left alone. If the TV no longer accepts the ADB key it gives up without
+raising the approval dialog, and it does not start while another VPN is running. To know what
+was opened it uses the window events described above; the list is kept in memory only.
 
 ## The background photo endpoint
 

@@ -863,4 +863,18 @@
   <string name="snd_failed_ok">選擇其他輸出</string>
   <string name="snd_restart">請重新啟動電視一次，此功能才會生效。</string>
   <string name="snd_no_answer">%1$s 沒有回應</string>
+
+  <!-- Close apps when you leave -->
+  <string name="ac_title">離開後關閉應用程式</string>
+  <string name="ac_help">返回主畫面約兩分鐘後，會關閉您開啟過的影音應用程式，以釋放記憶體並保持電視流暢。登入狀態和資料都會保留。</string>
+  <string name="ac_switch">關閉應用程式</string>
+  <string name="ac_switch_help">再次開啟時，應用程式會從頭啟動。正在播放或下載的應用程式不會被關閉，遊戲也不會。</string>
+  <string name="ac_needs_setup">需要設定</string>
+  <string name="ac_link">與電視的連線</string>
+  <string name="ac_link_debug">請開啟偵錯</string>
+  <string name="ac_link_help">按下 OK，並允許畫面上的兩個提示：本機 VPN 和偵錯。請在第二個提示勾選「一律允許」。只需設定一次。</string>
+  <string name="ac_setup_help">連線不會離開電視，每次使用後會自動關閉。其他 VPN 開啟時，不會關閉應用程式。</string>
+  <string name="ac_home_help">此選項需要開啟主畫面按鈕。</string>
+  <string name="ac_app_help">開啟：離開後關閉。關閉：一律保持開啟。</string>
+  <string name="ac_wizard">離開後關閉應用程式，讓電視保持流暢</string>
 </resources>

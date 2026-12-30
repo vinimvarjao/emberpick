@@ -863,4 +863,18 @@
   <string name="snd_failed_ok">andere Ausgabe wählen</string>
   <string name="snd_restart">Starte den Fernseher einmal neu, damit dies funktioniert.</string>
   <string name="snd_no_answer">%1$s antwortet nicht</string>
+
+  <!-- Close apps when you leave -->
+  <string name="ac_title">Apps beim Verlassen schließen</string>
+  <string name="ac_help">Etwa zwei Minuten nach der Rückkehr zum Startbildschirm werden die geöffneten Video-Apps geschlossen. Das gibt Speicher frei und hält den Fernseher schnell. Anmeldungen und Daten bleiben erhalten.</string>
+  <string name="ac_switch">Apps schließen</string>
+  <string name="ac_switch_help">Apps starten beim nächsten Öffnen von vorn. Eine App, die gerade etwas abspielt oder herunterlädt, bleibt offen, Spiele ebenso.</string>
+  <string name="ac_needs_setup">Einrichtung nötig</string>
+  <string name="ac_link">Verbindung zum Fernseher</string>
+  <string name="ac_link_debug">Debugging aktivieren</string>
+  <string name="ac_link_help">Drücke OK und bestätige die beiden Hinweise: ein lokales VPN und das Debugging. Wähle beim zweiten „Immer zulassen“. Das ist nur einmal nötig.</string>
+  <string name="ac_setup_help">Die Verbindung bleibt im Fernseher und schaltet sich nach jeder Nutzung selbst ab. Ist ein anderes VPN aktiv, werden keine Apps geschlossen.</string>
+  <string name="ac_home_help">Diese Option benötigt die eingeschaltete Home-Taste.</string>
+  <string name="ac_app_help">Ein: wird beim Verlassen geschlossen. Aus: bleibt immer offen.</string>
+  <string name="ac_wizard">Apps beim Verlassen schließen, damit der Fernseher schnell bleibt</string>
 </resources>

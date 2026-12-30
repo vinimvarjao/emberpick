@@ -168,7 +168,7 @@ public final class AppModel {
             if (type == TYPE_SETTINGS) return "sys:settings";
             if (type == TYPE_HEALTH) return "sys:health";
             if (type == TYPE_DISCOVER) return "sys:discover";
-            if (type == TYPE_TITLE) return "tt:" + pkg;
+            if (type == TYPE_TITLE) return (Watching.ROW.equals(cls) ? "cw:" : "tt:") + pkg;
             if (type == TYPE_MORE) return "sys:more:" + cls;
             return "app:" + pkg;
         }

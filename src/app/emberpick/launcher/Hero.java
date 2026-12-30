@@ -100,9 +100,15 @@ final class Hero {
     }
 
     void show(final String id, String label) {
-        if (id == null || id.equals(showing)) return;
+        show(id, label, Recs.title(id));
+    }
+
+    void show(final String id, String label, Cinemeta.Title t) {
+        if (id == null) return;
+        // The same title can be in two rows, with different words.
+        String line = t == null ? "" : t.why;
+        if (id.equals(showing) && line.contentEquals(why.getText())) return;
         showing = id;
-        Cinemeta.Title t = Recs.title(id);
         title.setText(label);
         String m = "";
         if (t != null) {

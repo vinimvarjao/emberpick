@@ -910,6 +910,10 @@ public class HomeRedirectService extends AccessibilityService {
         // Another app took the screen: remove the overlay so it does not cover it.
         if (!amazonHome) {
             boolean ours = getPackageName().contentEquals(p);
+            if (!ours && !amazon) {
+                AppCloser.appInFront(this, p.toString());
+                Watching.appInFront(this, p.toString());
+            }
             // Usage tracking comes from these events, so PACKAGE_USAGE_STATS is not needed.
             if (!ours && !amazon && AppModel.hasApp(p.toString())) {
                 UsageTracker.record(this, p.toString());

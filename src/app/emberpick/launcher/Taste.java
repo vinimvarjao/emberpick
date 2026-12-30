@@ -225,6 +225,7 @@ final class Taste {
         savePeople(c);
         root(c).remove(id);
         save(c);
+        Watching.drop(c, id);
         laterRoot(c).remove(id);
         laterRoot(c).remove(HIDDEN + id);
         saveLater(c);

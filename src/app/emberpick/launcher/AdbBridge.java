@@ -76,6 +76,7 @@ public final class AdbBridge {
     private static volatile int state = IDLE;
     private static volatile String detail = "";
     private static volatile String fingerprint;
+    private static volatile boolean quiet, keyRefused;
 
     private AdbBridge() { }
 
@@ -193,37 +194,70 @@ public final class AdbBridge {
         worker.removeCallbacksAndMessages(null);
         worker.post(new Runnable() {
             public void run() {
-                if (!ensureConnected()) {
-                    finish(cb, false, detail);
-                    armIdleDisconnect();
-                    return;
-                }
-                StringBuilder log = new StringBuilder();
-                boolean ok = true;
-                // A refused command (e.g. a package Fire OS protects) must not skip the rest
-                // of the batch; only a broken connection stops it.
-                for (int i = 0; i < commands.length; i++) {
-                    try {
-                        AdbConnection.Result r = conn.shell(commands[i]);
-                        log.append("$ ").append(commands[i]).append('\n');
-                        if (r.output.length() > 0) log.append(r.output).append('\n');
-                        if (!r.ok()) {
-                            ok = false;
-                            log.append("(exit ").append(r.code).append(")\n");
-                        }
-                    } catch (Throwable t) {
-                        ok = false;
-                        log.append("! ").append(t).append('\n');
-                        dropConnection();
-                        publish(ERROR, String.valueOf(t.getMessage()));
-                        break;
-                    }
-                }
-                finish(cb, ok, log.toString());
-                armIdleDisconnect();
+                runNow(commands, cb);
             }
         });
     }
+
+    /** Worker thread only. */
+    private static void runNow(String[] commands, Callback cb) {
+        if (!ensureConnected()) {
+            finish(cb, false, detail);
+            armIdleDisconnect();
+            return;
+        }
+        StringBuilder log = new StringBuilder();
+        boolean ok = true;
+        // A refused command (e.g. a package Fire OS protects) must not skip the rest
+        // of the batch; only a broken connection stops it.
+        for (int i = 0; i < commands.length; i++) {
+            try {
+                AdbConnection.Result r = conn.shell(commands[i]);
+                log.append("$ ").append(commands[i]).append('\n');
+                if (r.output.length() > 0) log.append(r.output).append('\n');
+                if (!r.ok()) {
+                    ok = false;
+                    log.append("(exit ").append(r.code).append(")\n");
+                }
+            } catch (Throwable t) {
+                ok = false;
+                log.append("! ").append(t).append('\n');
+                dropConnection();
+                publish(ERROR, String.valueOf(t.getMessage()));
+                break;
+            }
+        }
+        finish(cb, ok, log.toString());
+        armIdleDisconnect();
+    }
+
+    /**
+     * run() for work the user did not just ask for. Never raises the TV's approval dialog
+     * (a key the TV has forgotten fails as DENIED), and leaves anything already queued alone.
+     */
+    static void runQuiet(final String[] commands, final Callback cb) {
+        init(app);
+        if (worker == null) { finish(cb, false, "ADB is not available"); return; }
+        worker.post(new Runnable() {
+            public void run() {
+                quiet = true;
+                try {
+                    runNow(commands, cb);
+                } finally {
+                    // The idle teardown only follows a connection. Without one, nobody is
+                    // there to see that the VPN was left on.
+                    if (conn == null) stopTunnelIfActive();
+                    quiet = false;
+                }
+            }
+        });
+    }
+
+    /** The TV refused our key, and no connection has worked since: only the user can allow it. */
+    static boolean keyRefused() { return keyRefused; }
+
+    /** True while runQuiet works; the tunnel then leaves connecting to it. */
+    static boolean isQuiet() { return quiet; }
 
     /**
      * run(), tried again when the link never came up. The tunnel is torn down when idle, and
@@ -361,7 +395,7 @@ public final class AdbBridge {
             }
             ensureTunnelIfEnabled();
             final boolean[] prompted = { false };
-            conn = AdbConnection.open(app, crypto, new AdbConnection.ApprovalListener() {
+            conn = AdbConnection.open(app, crypto, quiet ? null : new AdbConnection.ApprovalListener() {
                 public void onAwaitingApproval(String fp) {
                     fingerprint = fp;
                     prompted[0] = true;
@@ -381,9 +415,11 @@ public final class AdbBridge {
                     public void run() { HomeRedirectService.endSuspend(); }
                 });
             }
+            keyRefused = false;
             publish(CONNECTED, conn.banner());
             return true;
         } catch (AdbConnection.AdbException e) {
+            if (e.reason == AdbConnection.FAIL_DENIED) keyRefused = true;
             Log.w(TAG, "adb connect failed (" + e.reason + "): " + e.getMessage());
             publish(mapReason(e.reason), e.getMessage());
             return false;

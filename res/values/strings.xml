@@ -996,4 +996,38 @@
   <string name="snd_failed_ok">choose another output</string>
   <string name="snd_restart">Restart the TV once for this to start working.</string>
   <string name="snd_no_answer">%1$s did not answer</string>
+
+  <!-- Close apps when you leave -->
+  <string name="ac_title">Close apps when you leave</string>
+  <string name="ac_help">About two minutes after you return to the home screen, the video apps you opened are closed, which frees memory and keeps the TV fast. Logins and data are kept.</string>
+  <string name="ac_switch">Close apps</string>
+  <string name="ac_switch_help">Apps start from the beginning when you open them again. An app that is playing or downloading is left alone, and so are games.</string>
+  <string name="ac_needs_setup">Needs setup</string>
+  <string name="ac_link">Connection to the TV</string>
+  <string name="ac_link_debug">turn on debugging</string>
+  <string name="ac_link_help">Press OK and approve the two prompts on the screen: a local VPN, then debugging. Tick “Always allow” on the second. You only do this once.</string>
+  <string name="ac_setup_help">The connection stays inside the TV and turns itself off after each use. While another VPN is on, apps are not closed.</string>
+  <string name="ac_home_help">This option needs the Home button to be on.</string>
+  <string name="ac_app_help">On: closed when you leave it. Off: always left open.</string>
+  <string name="ac_wizard">Close apps when you leave them, to keep the TV fast</string>
+
+  <!-- Continue watching (Watching.java) -->
+  <string name="cw_row">Continue watching</string>
+  <string name="cw_row_help">A row on the home screen with what this profile is in the middle of. It appears only when there is something. Kept on the TV only.</string>
+  <string name="cw_names">Recognise what plays in the apps</string>
+  <string name="cw_names_help">Off, only titles opened from Emberpick enter the row. On, Emberpick also reads the name an app gives Android for what it is playing, and looks that name up in the movie services. Not every app gives one. The screen and notifications are never read.</string>
+  <string name="cw_names_link">This needs the connection to the TV itself. Set it up in Settings, then switch this on again.</string>
+  <string name="cw_page">About this title</string>
+  <string name="cw_move">Move to another profile</string>
+  <string name="cw_move_help">For when someone watched with the wrong profile selected.</string>
+  <string name="cw_moved">%1$s is now with %2$s</string>
+  <string name="cw_finished">I finished it</string>
+  <string name="cw_finished_help">Takes it off the row and asks what you thought.</string>
+  <string name="cw_remove">Remove from the row</string>
+  <string name="cw_remove_help">It comes back if you watch it again.</string>
+  <string name="cw_ask">What did you think of %1$s?</string>
+  <string name="cw_ask_series">Enjoying %1$s?</string>
+  <string name="cw_ask_sub">%1$s, your answer improves your picks</string>
+  <string name="cw_ask_later">Not now</string>
+  <string name="cw_ask_never">Don\'t ask about this one</string>
 </resources>

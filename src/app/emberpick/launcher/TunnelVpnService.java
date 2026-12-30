@@ -137,7 +137,7 @@ public class TunnelVpnService extends VpnService {
     /** Connect through the tunnel. Instant once the key is authorised. */
     private void connectThroughTunnel() {
         AdbBridge.init(getApplicationContext());
-        AdbBridge.connect();
+        if (!AdbBridge.isQuiet()) AdbBridge.connect();
     }
 
     // ---------------------------------------------------------------- the relay

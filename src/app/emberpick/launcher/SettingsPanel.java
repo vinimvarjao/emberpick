@@ -150,6 +150,18 @@ public final class SettingsPanel {
             public void run() { host.showPanel(HealthPanel.build(c, host)); }
         }).opens().setHelp(c.getString(R.string.set_health_help));
 
+        final Panel.Row close = p.addRow(c.getString(R.string.ac_title), closeLabel(c), null).opens();
+        close.setValueColor(Theme.SUB);
+        close.setHelp(c.getString(R.string.ac_help));
+        close.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { host.showPanel(buildCloseApps(c, host)); }
+        });
+        // Changed on the page this row opens; repaint it on the way back.
+        close.cell.setOnFocusChangeListener(chain(close.cell.getOnFocusChangeListener(),
+                new Runnable() {
+                    public void run() { close.setValue(closeLabel(c)); }
+                }));
+
         p.addRow(c.getString(R.string.set_debloat),
                 c.getResources().getQuantityString(R.plurals.set_debloat_value,
                         Prefs.disabledByUs(c).size(), Prefs.disabledByUs(c).size()), new Runnable() {
@@ -224,6 +236,112 @@ public final class SettingsPanel {
         p.addRow("Bluetooth", "", new Runnable() {
             public void run() { host.showPanel(BluetoothPanel.build(c, host)); }
         }).opens();
+        p.addRow(c.getString(R.string.set_back), "", new Runnable() {
+            public void run() { host.closePanel(); }
+        });
+        return p.root;
+    }
+
+    // ---------------------------------------------------------------- close apps
+
+    private static String closeLabel(Context c) {
+        if (!Prefs.closeApps(c)) return c.getString(R.string.v_off);
+        return c.getString(AppCloser.linkReady(c) && HomeRedirectService.running()
+                ? R.string.v_on : R.string.ac_needs_setup);
+    }
+
+    /** Close apps when you leave: the switch, what is missing for it, and the exceptions. */
+    private static View buildCloseApps(final Context c, final Host host) {
+        final Panel p = new Panel(c, c.getString(R.string.ac_title), null, Panel.SHEET);
+        p.addText(c.getString(R.string.ac_help));
+
+        final List<Panel.Row> apps = new ArrayList<Panel.Row>();
+        final Panel.Row on = p.addRow(c.getString(R.string.ac_switch), onOff(Prefs.closeApps(c)), null).asSwitch();
+        on.setHelp(c.getString(R.string.ac_switch_help));
+
+        // It works through the connection to the TV itself. Switching it on asks for that
+        // straight away; this row says how it stands, and asks again.
+        AdbBridge.init(c);
+        final Panel.Row link = p.addRow(c.getString(R.string.ac_link), "", null);
+        final Runnable paint = new Runnable() {
+            public void run() {
+                boolean n = Prefs.closeApps(c);
+                on.setValue(onOff(n));
+                for (int i = 0; i < apps.size(); i++) {
+                    apps.get(i).cell.setVisibility(n ? View.VISIBLE : View.GONE);
+                }
+                boolean ready = AppCloser.linkReady(c), debug = AppCloser.debuggingOn(c);
+                link.cell.setVisibility(n ? View.VISIBLE : View.GONE);
+                int st = AdbBridge.state();
+                link.setValue(ready ? c.getString(R.string.setup_ready)
+                        : !debug ? c.getString(R.string.ac_link_debug)
+                        : AdbBridge.isBusy() ? AdbBridge.describe(c, st)
+                        : AdbBridge.keyRefused() ? c.getString(R.string.adb_denied)
+                        : c.getString(R.string.ac_needs_setup));
+                link.setValueColor(ready ? Theme.OK : Theme.WARN);
+                link.setHelp(ready ? c.getString(R.string.ac_setup_help)
+                        : debug ? c.getString(R.string.ac_link_help)
+                        : c.getString(R.string.onb_dbg_step2) + "\n\n" + c.getString(R.string.onb_dbg_note));
+            }
+        };
+        final Runnable connect = new Runnable() {
+            public void run() {
+                if (AppCloser.linkReady(c) || AdbBridge.isBusy()) return;
+                // A Fire OS setting only the user can switch on.
+                if (!AppCloser.debuggingOn(c)) SetupPanel.openDeviceSettings(c);
+                else SetupPanel.startTunnel(c);
+            }
+        };
+        link.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { connect.run(); }
+        });
+        on.cell.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean n = !Prefs.closeApps(c);
+                Prefs.setCloseApps(c, n);
+                if (!n) AppCloser.stop();
+                paint.run();
+                // With debugging off this row stays put, so its text can be read first.
+                if (n && AppCloser.debuggingOn(c)) connect.run();
+                else if (n && !AppCloser.linkReady(c)) link.cell.requestFocus();
+            }
+        });
+        // Follows the connection, and what was changed in Fire OS's settings meanwhile.
+        final AdbBridge.Listener follow = new AdbBridge.Listener() {
+            public void onAdbState(int state, String detail) { paint.run(); }
+        };
+        p.root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            public void onViewAttachedToWindow(View v) { AdbBridge.addListener(follow); }
+            public void onViewDetachedFromWindow(View v) { AdbBridge.removeListener(follow); }
+        });
+        p.root.getViewTreeObserver().addOnWindowFocusChangeListener(
+                new android.view.ViewTreeObserver.OnWindowFocusChangeListener() {
+            public void onWindowFocusChanged(boolean has) { if (has) paint.run(); }
+        });
+
+        // What was opened is known from the Home button's service.
+        if (!HomeRedirectService.running()) {
+            p.addRow(c.getString(R.string.set_home_on), "", new Runnable() {
+                public void run() { host.showPanel(SetupPanel.build(c, host)); }
+            }).opens().setHelp(c.getString(R.string.ac_home_help));
+        }
+
+        List<AppModel.Item> items = AppCloser.candidates(c);
+        for (int i = 0; i < items.size(); i++) {
+            final String pkg = AppCloser.root(items.get(i).pkg);
+            final Panel.Row r = p.addRow(items.get(i).label, onOff(!Prefs.keepOpen(c).contains(pkg)), null).asSwitch();
+            r.setHelp(c.getString(R.string.ac_app_help));
+            r.cell.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    boolean keep = !Prefs.keepOpen(c).contains(pkg);
+                    Prefs.setKeepOpen(c, pkg, keep);
+                    r.setValue(onOff(!keep));
+                }
+            });
+            apps.add(r);
+        }
+        paint.run();
+
         p.addRow(c.getString(R.string.set_back), "", new Runnable() {
             public void run() { host.closePanel(); }
         });

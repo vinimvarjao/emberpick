@@ -74,6 +74,8 @@ public final class Prefs {
     private static final String K_VOLUME_LIGHT = "volume_light";
     private static final String K_BT_NOTICE = "bluetooth_notice";
     private static final String K_HOLD_MENU = "hold_menu";
+    private static final String K_CLOSE_APPS = "close_apps";
+    private static final String K_KEEP_OPEN = "close_apps_keep";
 
     public static final int SORT_LAST_USED = 0;
     public static final int SORT_ALPHA = 1;
@@ -315,6 +317,22 @@ public final class Prefs {
         sp(c).edit().putBoolean(K_HOLD_MENU, v).apply();
     }
 
+    /** Close TV apps a while after the user is back on the home screen (AppCloser). */
+    static boolean closeApps(Context c) { return sp(c).getBoolean(K_CLOSE_APPS, false); }
+    static void setCloseApps(Context c, boolean v) {
+        sp(c).edit().putBoolean(K_CLOSE_APPS, v).apply();
+    }
+
+    /** The apps AppCloser leaves alone, by AppCloser.root name. */
+    static Set<String> keepOpen(Context c) {
+        return new HashSet<String>(sp(c).getStringSet(K_KEEP_OPEN, Collections.<String>emptySet()));
+    }
+    static void setKeepOpen(Context c, String pkg, boolean keep) {
+        Set<String> s = keepOpen(c);
+        if (keep) s.add(pkg); else s.remove(pkg);
+        sp(c).edit().putStringSet(K_KEEP_OPEN, s).apply();
+    }
+
     public static boolean reapplyOnBoot(Context c) { return sp(c).getBoolean(K_REAPPLY, true); }
     public static void setReapplyOnBoot(Context c, boolean v) {
         sp(c).edit().putBoolean(K_REAPPLY, v).apply();
@@ -500,6 +518,14 @@ public final class Prefs {
     public static void setHomePicks(Context c, boolean v) {
         sp(c).edit().putBoolean(own(c, K_HOME_PICKS), v).apply();
     }
+
+    /** The "Continue watching" row, and so noticing what is watched at all. */
+    static boolean watching(Context c) { return sp(c).getBoolean("watching", true); }
+    static void setWatching(Context c, boolean v) { sp(c).edit().putBoolean("watching", v).apply(); }
+
+    /** Also recognise what is started inside the apps, from Android's media sessions. Off by default. */
+    static boolean watchingNames(Context c) { return sp(c).getBoolean("watching_names", false); }
+    static void setWatchingNames(Context c, boolean v) { sp(c).edit().putBoolean("watching_names", v).apply(); }
 
     /** Epoch millis of the last automatic check; used to throttle to once a day. */
     public static long lastUpdateCheck(Context c) { return sp(c).getLong(K_UPD_LASTCHECK, 0L); }

@@ -101,7 +101,7 @@ final class Lists {
         return out;
     }
 
-    private static void complete(final Context c, List<Cinemeta.Title> titles, final Runnable onNew) {
+    static void complete(final Context c, List<Cinemeta.Title> titles, final Runnable onNew) {
         final List<Cinemeta.Title> todo = new ArrayList<Cinemeta.Title>();
         long now = System.currentTimeMillis();
         synchronized (Lists.class) {

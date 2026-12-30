@@ -996,4 +996,38 @@
   <string name="snd_failed_ok">escolher outra saída</string>
   <string name="snd_restart">Reinicie a TV uma vez para isto começar a funcionar.</string>
   <string name="snd_no_answer">%1$s não respondeu</string>
+
+  <!-- Close apps when you leave -->
+  <string name="ac_title">Fechar apps ao sair</string>
+  <string name="ac_help">Cerca de dois minutos depois que você volta para a tela inicial, os apps de vídeo que você abriu são fechados. Isso libera memória e deixa a TV mais rápida. Logins e dados são mantidos.</string>
+  <string name="ac_switch">Fechar apps</string>
+  <string name="ac_switch_help">Os apps começam do início quando você os abre de novo. Um app que está tocando ou baixando algo não é fechado, nem os jogos.</string>
+  <string name="ac_needs_setup">Falta configurar</string>
+  <string name="ac_link">Conexão com a TV</string>
+  <string name="ac_link_debug">ative a depuração</string>
+  <string name="ac_link_help">Pressione OK e aprove os dois avisos na tela: uma VPN local e a depuração. Marque “Sempre permitir” no segundo. É só uma vez.</string>
+  <string name="ac_setup_help">A conexão não sai da TV e se desliga sozinha depois de cada uso. Com outra VPN ligada, os apps não são fechados.</string>
+  <string name="ac_home_help">Esta opção precisa do botão Home ativado.</string>
+  <string name="ac_app_help">Ligado: é fechado quando você sai dele. Desligado: fica sempre aberto.</string>
+  <string name="ac_wizard">Fechar os apps quando você sair deles, para a TV ficar rápida</string>
+
+  <!-- Continue watching (Watching.java) -->
+  <string name="cw_row">Continuar assistindo</string>
+  <string name="cw_row_help">Uma linha na tela inicial com o que este perfil está assistindo. Só aparece quando há algo. Fica guardado só na TV.</string>
+  <string name="cw_names">Reconhecer o que toca nos apps</string>
+  <string name="cw_names_help">Desligado, só entram na linha os títulos abertos pelo Emberpick. Ligado, o Emberpick também lê o nome que o app informa ao Android sobre o que está tocando e procura esse nome nos serviços de filmes. Nem todo app informa. A tela e as notificações nunca são lidas.</string>
+  <string name="cw_names_link">Isto precisa da conexão com a própria TV. Configure em Configurações e ligue de novo.</string>
+  <string name="cw_page">Sobre este título</string>
+  <string name="cw_move">Mover para outro perfil</string>
+  <string name="cw_move_help">Para quando alguém assistiu com o perfil errado selecionado.</string>
+  <string name="cw_moved">%1$s agora está com %2$s</string>
+  <string name="cw_finished">Já terminei</string>
+  <string name="cw_finished_help">Tira da linha e pergunta o que você achou.</string>
+  <string name="cw_remove">Tirar da linha</string>
+  <string name="cw_remove_help">Volta se você assistir de novo.</string>
+  <string name="cw_ask">O que você achou de %1$s?</string>
+  <string name="cw_ask_series">Está gostando de %1$s?</string>
+  <string name="cw_ask_sub">%1$s, sua resposta melhora as suas sugestões</string>
+  <string name="cw_ask_later">Agora não</string>
+  <string name="cw_ask_never">Não perguntar sobre este</string>
 </resources>

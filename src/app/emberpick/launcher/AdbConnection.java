@@ -307,15 +307,16 @@ final class AdbConnection implements Closeable {
                     } catch (Exception e) {
                         throw new AdbException(FAIL_IO, "cannot sign the adb token", e);
                     }
+                } else if (approval == null) {
+                    // Nobody to ask: offering the key would raise the TV's dialog.
+                    throw new AdbException(FAIL_DENIED, "the TV does not know our key");
                 } else if (!offeredKey) {
                     // The signature was not recognised, so offer the public key. adbd now
                     // puts its approval dialog on the television and blocks until answered.
                     offeredKey = true;
                     socket.setSoTimeout(APPROVAL_TIMEOUT_MS);
-                    if (approval != null) {
-                        try { approval.onAwaitingApproval(crypto.fingerprint()); }
-                        catch (Throwable ignored) { }
-                    }
+                    try { approval.onAwaitingApproval(crypto.fingerprint()); }
+                    catch (Throwable ignored) { }
                     send(A_AUTH, AUTH_RSAPUBLICKEY, 0, crypto.publicKeyPayload(ctx));
                 } else {
                     throw new AdbException(FAIL_DENIED, "the TV rejected our key");

@@ -148,6 +148,8 @@ public final class OnboardingPanel {
     private boolean debugOn, homeOn, adbLinked;
     private int cleanState = CLEAN_IDLE;
     private int cleanDone, cleanTotal;
+    private View closePill;              // "Close apps when you leave", on the ADB step
+    private boolean closePillPressed;
     private TextView menuHint;           // the Menu x5 try-out line on the SIMPLE step
     private boolean menuTried;
     private final HomeGrid.MenuTaps menuTaps = new HomeGrid.MenuTaps();
@@ -815,6 +817,8 @@ public final class OnboardingPanel {
         content.addView(wrapMargin(chip, dp(14), dp(4)));
         content.addView(note(s(R.string.onb_adb_note)));
         if (cleanState == CLEAN_IDLE) updateChip(); else paintClean();
+        // The same connection can also close apps on the way out; offered once it is there.
+        if (adbLinked) content.addView(wrapMargin(closeAppsPill(), dp(14), dp(4)));
 
         actions.addView(button(s(R.string.set_back), false, new Runnable() { public void run() { back(); } }));
         actions.addView(gap());
@@ -837,7 +841,23 @@ public final class OnboardingPanel {
             actions.addView(space(dp(10)));
         }
         actions.addView(cont);
-        focusTarget = act != null ? act : cont;
+        focusTarget = closePillPressed ? closePill : act != null ? act : cont;
+        closePillPressed = false;
+    }
+
+    /** "Close apps when you leave", on or off. Nothing changes until it is pressed. */
+    private View closeAppsPill() {
+        final boolean on = Prefs.closeApps(c);
+        closePill = choicePill(s(R.string.ac_wizard) + ": " + s(on ? R.string.v_on : R.string.v_off),
+                on, new Runnable() {
+            public void run() {
+                Prefs.setCloseApps(c, !on);
+                if (on) AppCloser.stop();
+                closePillPressed = true;     // the step is drawn again; stay on the pill
+                render();
+            }
+        });
+        return closePill;
     }
 
     private void buildSimple() {

@@ -62,6 +62,11 @@ Discover is built into the launcher; it needs no other app and no account.
    (trending or for you), as a list or as thumbnails.
 5. **Lists.** *To watch later* and *To rewatch* (what you rated Loved or Liked) sit on the
    home screen next to the picks. A switch turns the home screen's own requests off.
+6. **Continue watching.** A row per profile with what it is in the middle of, shown only when
+   there is something. Hold OK (or Menu) on a title to move it to another profile, mark it as
+   finished or remove it. When something ends, Emberpick asks what you thought, which feeds the
+   picks. By default it knows only the titles opened from Emberpick; *Recognise what plays in the
+   apps* (Discover) adds those started inside an app, if that app tells Android their name.
 
 <img src="screenshots/title.jpg" alt="A title page in Emberpick: synopsis, a button that says which of your apps has it (Netflix, subscription), trailer, rating buttons and the reason it was suggested." width="400"> <img src="screenshots/explore.jpg" alt="Explore in Emberpick: filters for kind, genre, order and layout, then a list of suggested titles with the reason under each one." width="400">
 
@@ -112,6 +117,12 @@ takes over if you give it a key. TMDB is optional: save a free key in
   rest, each opened straight from Emberpick where the TV allows it.
 - **Settings opens over the home screen**, so changes to the background, columns, clock and
   sections show behind it as you make them.
+- **Closes apps when you leave them** (Settings → Close apps when you leave; off by default).
+  About two minutes after you return to the home screen, the video apps you opened are closed,
+  so they stop using the TV's memory. Logins and data are kept. Apps that are playing or
+  downloading, and games, are left alone, and you can exempt any app. It uses the on-device
+  tunnel: switching it on asks for the two approvals, once. It does nothing while another VPN
+  is on.
 - **Settings backup.** Your settings, ratings and lists are saved to
   `/sdcard/Emberpick/settings-backup.json` and come back after a reinstall. This needs storage
   access to be granted; see [SECURITY.md](SECURITY.md).
@@ -431,6 +442,8 @@ comment explaining why it exists. Read it before changing the class.
 | Sound | `SoundCard` (the Bluetooth notice and the output list, over any app), `VolumeLight`, `BluetoothAudio` (connects and disconnects; also used by `BluetoothPanel`) |
 | Pages | `Panel` (the settings page: a sheet over the home screen, or a full page with an explanation pane), `OnboardingPanel` (first-run setup), `SetupPanel`, `SettingsPanel`, `HealthPanel` (TV Health), `DebloatPanel`, `CommandsPanel`, `UpdatePanel`, `PhotoPanel` (choose a photo on the TV) |
 | ADB | `AdbBridge` (one worker thread, link state, command batches), `AdbConnection` (the client), `AdbCrypto` (the key), `TunnelVpnService` and `VpnSetupActivity` (the on-device tunnel) |
+| Closing apps | `AppCloser` (when to close, which apps, and the shell command that checks and closes) |
+| Continue watching | `Watching` (what each profile is in the middle of, and the opinion asked at the end), `SessionAccess` (the media sessions of the video apps) |
 | Debloat list | `Debloat` (the package catalogue, the never-touch lists, live locks) |
 | Updates | `UpdateChecker` (the GitHub repo is `UpdateChecker.REPO`), `UpdateInstaller`, `UpdateFileProvider` |
 | Preferences | `Prefs` |

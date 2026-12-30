@@ -114,6 +114,24 @@ final class DiscoverPanel {
                 host.replacePanel(build(c, host));
             }
         }).setHelp(c.getString(R.string.dc_home_picks_help));
+        p.addRow(c.getString(R.string.cw_row), c.getString(Prefs.watching(c) ? R.string.dc_on : R.string.dc_off), new Runnable() {
+            public void run() {
+                Prefs.setWatching(c, !Prefs.watching(c));
+                host.rebuildGrid();
+                host.replacePanel(build(c, host));
+            }
+        }).setHelp(c.getString(R.string.cw_row_help));
+        if (Prefs.watching(c)) {
+            final Panel.Row names = p.addRow(c.getString(R.string.cw_names), Watching.namesLabel(c), null);
+            names.setHelp(c.getString(R.string.cw_names_help));
+            names.cell.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    Watching.toggleNames(c, new Runnable() {
+                        public void run() { names.setValue(Watching.namesLabel(c)); }
+                    });
+                }
+            });
+        }
         p.addHeader(c.getString(R.string.dc_sources));
         p.addText(c.getString(Tmdb.available(c) ? R.string.dc_tmdb_on : R.string.dc_tmdb_off));
         p.addText(c.getString(R.string.dc_credits));
@@ -520,6 +538,7 @@ final class DiscoverPanel {
 
     static void launch(Context c, String pkg, String appName, String link, Cinemeta.Title t) {
         boolean direct = link != null && !link.isEmpty();
+        if (!pkg.equals(Where.YOUTUBE_PKG)) Watching.opened(c, pkg, link, t);
         if (!Where.open(c, pkg, link)) {
             Notice.show(c, c.getString(direct ? R.string.dc_open_failed : R.string.dc_open_search, appName, t.name), true);
         }

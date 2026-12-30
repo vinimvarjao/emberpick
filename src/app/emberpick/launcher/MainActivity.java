@@ -135,6 +135,8 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
             return;
         }
 
+        AppCloser.homeInFront(this);
+        Watching.homeInFront();
         HomeRedirectService.setLiveActivity(this);
         HomeWatchService.setLiveActivity(this);
         // Back from a settings, VPN or approval screen: Home should work again straight away.
@@ -171,6 +173,9 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
                     + " rows=" + java.util.Arrays.toString(selRows));
         }
         maybeCheckForUpdate();
+        // Once the overlay has lifted and the focus has settled.
+        getWindow().getDecorView().removeCallbacks(askOpinion);
+        getWindow().getDecorView().postDelayed(askOpinion, 1800L);
 
         // Lift the overlay once this activity has laid out behind it. The service copies
         // the overlay's selection just before lifting, so late moves are kept.
@@ -184,9 +189,14 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
         if (home != null) home.updateClock();
     }
 
+    private final Runnable askOpinion = new Runnable() {
+        public void run() { if (home != null) home.askOpinion(); }
+    };
+
     @Override
     protected void onPause() {
         super.onPause();
+        getWindow().getDecorView().removeCallbacks(askOpinion);
         Backup.save(this);
         // Something else is coming to the front; cancel the overlay hide we scheduled.
         HomeRedirectService.cancelPendingHide();
