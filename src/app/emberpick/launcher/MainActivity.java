@@ -137,6 +137,7 @@ public class MainActivity extends Activity implements HomeGrid.Listener {
 
         AppCloser.homeInFront(this);
         Watching.homeInFront();
+        Watching.revokeLeftover(this);
         HomeRedirectService.setLiveActivity(this);
         HomeWatchService.setLiveActivity(this);
         // Back from a settings, VPN or approval screen: Home should work again straight away.

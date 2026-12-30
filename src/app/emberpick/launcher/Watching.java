@@ -746,9 +746,29 @@ final class Watching {
         return c.getString(!Prefs.watchingNames(c) ? R.string.dc_off : SessionAccess.allowed(c) ? R.string.dc_on : R.string.ac_needs_setup);
     }
 
+    /** The permission was asked for and the answer has not come. */
+    private static boolean granting;
+    /** One try per process, or a link that keeps failing would raise the VPN on every visit. */
+    private static boolean leftoverTried;
+
+    /**
+     * Takes back a permission that outlived the switch: the revocation waits in a queue that
+     * later work on the link empties.
+     */
+    static void revokeLeftover(final Context c) {
+        if (leftoverTried || Prefs.watchingNames(c) || !SessionAccess.allowed(c)) return;
+        AdbBridge.init(c);
+        if (!AppCloser.linkReady(c)) return;
+        leftoverTried = true;
+        AdbBridge.runQuiet(new String[] { SessionAccess.disallowCommand(c) }, new AdbBridge.Guard() {
+            public boolean wanted(int i) { return !Prefs.watchingNames(c); }
+        }, null);
+    }
+
     /** Switches recognition off and gives the permission back, when the link can do that. */
     static void stopNames(Context c) {
         Prefs.setWatchingNames(c, false);
+        leftoverTried = false;
         if (!SessionAccess.allowed(c)) return;
         AdbBridge.init(c);
         if (AppCloser.linkReady(c)) AdbBridge.runRetry(new String[] { SessionAccess.disallowCommand(c) }, null);
@@ -756,15 +776,18 @@ final class Watching {
 
     /** Switches recognition inside the apps on or off; the first time, asks the TV for the permission. */
     static void toggleNames(final Context c, final Runnable after) {
-        boolean on = !namesOn(c);
+        // A second OK while the grant waits takes the first one back.
+        boolean on = !namesOn(c) && !(granting && Prefs.watchingNames(c));
         if (!on) { stopNames(c); after.run(); return; }
         Prefs.setWatchingNames(c, true);
         after.run();
         if (SessionAccess.allowed(c)) return;
         AdbBridge.init(c);
         if (!AppCloser.linkReady(c)) { Notice.show(c, R.string.cw_names_link, true); return; }
+        granting = true;
         AdbBridge.runRetry(new String[] { SessionAccess.allowCommand(c) }, new AdbBridge.Callback() {
             public void onDone(boolean ok, String out) {
+                granting = false;
                 // Switched off while this waited: what was just granted goes back.
                 if (!Prefs.watchingNames(c)) stopNames(c);
                 else if (!SessionAccess.allowed(c)) Notice.show(c, R.string.cw_names_link, true);
