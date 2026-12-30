@@ -177,15 +177,18 @@ final class AppCloser {
         StringBuilder busy = new StringBuilder(), stop = new StringBuilder();
         for (int i = 0; i < pkgs.length; i++) {
             String p = pkgs[i];
-            if (i > 0) { busy.append(" && "); stop.append(" && "); }
-            busy.append("dumpsys activity services ").append(p);
+            if (i > 0) stop.append(" && ");
+            // dumpsys can fail and still exit 0: only an answer with its heading counts.
+            busy.append("s=$(dumpsys activity services ").append(p)
+                    .append(") && echo \"$s\" | grep -qF 'ACTIVITY MANAGER SERVICES' && S=\"$S$s\" && ");
             stop.append("am force-stop --user current ").append(p);
         }
-        return "if ! dumpsys window | grep mCurrentFocus | grep -qF ' " + self + "/'"
-                + "; then echo 'EP-KEPT " + root + " (home not in front)'"
-                + "; elif ! S=$(" + busy + "); then echo 'EP-KEPT " + root + " (cannot tell)'"
+        // The focus is asked last, right before closing: the other questions take a moment.
+        return "S=; if ! { " + busy + "true; }; then echo 'EP-KEPT " + root + " (cannot tell)'"
                 + "; elif echo \"$S\" | grep -qF 'isForeground=true'"
                 + "; then echo 'EP-KEPT " + root + " (working)'"
+                + "; elif ! dumpsys window | grep mCurrentFocus | grep -qF ' " + self + "/'"
+                + "; then echo 'EP-KEPT " + root + " (home not in front)'"
                 + "; else " + stop + " && echo 'EP-CLOSED " + root + "'; fi";
     }
 

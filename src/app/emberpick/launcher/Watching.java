@@ -765,7 +765,9 @@ final class Watching {
         if (!AppCloser.linkReady(c)) { Notice.show(c, R.string.cw_names_link, true); return; }
         AdbBridge.runRetry(new String[] { SessionAccess.allowCommand(c) }, new AdbBridge.Callback() {
             public void onDone(boolean ok, String out) {
-                if (!SessionAccess.allowed(c)) Notice.show(c, R.string.cw_names_link, true);
+                // Switched off while this waited: what was just granted goes back.
+                if (!Prefs.watchingNames(c)) stopNames(c);
+                else if (!SessionAccess.allowed(c)) Notice.show(c, R.string.cw_names_link, true);
                 after.run();
             }
         });

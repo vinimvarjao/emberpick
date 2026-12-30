@@ -135,7 +135,8 @@ public class TunnelVpnService extends VpnService {
         Log.i(TAG, "tunnel up");
 
         // Started for quiet work, which connects by itself and must not raise a prompt.
-        if (!quiet) connectThroughTunnel();
+        if (quiet) AdbBridge.quietTunnelUp();
+        else connectThroughTunnel();
     }
 
     /** Connect through the tunnel. Instant once the key is authorised. */

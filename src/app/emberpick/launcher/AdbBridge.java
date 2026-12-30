@@ -262,6 +262,16 @@ public final class AdbBridge {
         });
     }
 
+    /** A tunnel started for quiet work came up, maybe after that work had given up on it. */
+    static void quietTunnelUp() {
+        if (worker == null) return;
+        worker.post(new Runnable() {
+            public void run() {
+                if (conn == null) stopTunnelIfActive();
+            }
+        });
+    }
+
     /** The TV refused our key, and no connection has worked since: only the user can allow it. */
     static boolean keyRefused() { return keyRefused; }
 
