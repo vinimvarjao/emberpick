@@ -1,6 +1,6 @@
 # Emberpick
 
-> Free, open-source replacement home screen for Amazon Fire TV and Fire TV Stick (Fire OS 5+, Android 5.1+). No ads, no account, no analytics; ratings, lists and searches stay on the device. GPL-3.0-or-later. Independent project, not affiliated with Amazon.
+> Free, open-source replacement home screen for Amazon Fire TV and Fire TV Stick (Fire OS 5+, Android 5.1+). No ads, no account, no analytics; ratings, lists and searches stay on the device. GPL-3.0-or-later.
 
 ## Features
 - Replaces the Fire TV home screen; the Home button works after a one-time ADB setup, no root

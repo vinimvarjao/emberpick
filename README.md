@@ -571,11 +571,9 @@ it would for an ordinary app.
 ## Data sources and trademarks
 
 Catalogue by [Cinemeta](https://v3-cinemeta.strem.io) (Stremio), pictures by Metahub, and
-where to watch by [JustWatch](https://www.justwatch.com) (unofficial API, no affiliation).
+where to watch by [JustWatch](https://www.justwatch.com) (unofficial API).
 This product uses the TMDB API but is not endorsed or certified by TMDB.
-Amazon, Fire TV and Fire OS are trademarks of Amazon.com, Inc. Emberpick is an independent
-project and is not affiliated with, endorsed by or sponsored by Amazon, TMDB, JustWatch or
-Stremio.
+Amazon, Fire TV and Fire OS are trademarks of Amazon.com, Inc.
 
 ## Also in the Ember family
 

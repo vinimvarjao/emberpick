@@ -125,10 +125,9 @@ foi relatado lá, em aparelhos reais.
 ## Licença, dados e créditos
 
 GPL-3.0-or-later; veja [LICENSE](LICENSE) e [NOTICE](NOTICE). Catálogo do Cinemeta
-(Stremio), imagens do Metahub, onde assistir pelo JustWatch (API não oficial, sem vínculo).
+(Stremio), imagens do Metahub, onde assistir pelo JustWatch (API não oficial).
 Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Amazon, Fire TV
-e Fire OS são marcas da Amazon.com, Inc.; o Emberpick é independente e não tem vínculo com a
-Amazon.
+e Fire OS são marcas da Amazon.com, Inc.
 
 ## Também na família Ember
 
