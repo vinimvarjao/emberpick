@@ -132,7 +132,7 @@ e Fire OS são marcas da Amazon.com, Inc.
 ## Também na família Ember
 
 [**Embercine**](https://github.com/vinimvarjao/Embercine) é um app de mídia para Android TV e
-Fire TV com o visual escuro e quente do Emberpick: um fork não oficial do
+Fire TV com o visual escuro e quente do Emberpick: baseado no
 [NuvioTV](https://github.com/NuvioMedia/NuvioTV), GPL-3.0, sem conteúdo incluído. É um app
 separado; o Emberpick não depende dele.
 

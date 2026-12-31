@@ -578,7 +578,7 @@ Amazon, Fire TV and Fire OS are trademarks of Amazon.com, Inc.
 ## Also in the Ember family
 
 [**Embercine**](https://github.com/vinimvarjao/Embercine) is a media app for Android TV and Fire
-TV with Emberpick's warm, dark look: an unofficial fork of
+TV with Emberpick's warm, dark look: based on
 [NuvioTV](https://github.com/NuvioMedia/NuvioTV), GPL-3.0, with no content included. It is a
 separate app; Emberpick does not need it.
 
